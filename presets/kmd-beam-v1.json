@@ -4,6 +4,7 @@
   "Landscape": true,
   "AllowedScaleDenominators": [ 5, 10, 15, 20, 25, 40, 50, 75, 100 ],
   "ForcedScaleDenominator": null,
+  "PreferredScaleDenominator": 10,
   "DimensionReserveMm": 80,
   "ChainDimensionsOnly": true,
   "IncludeHoleMarks": true,

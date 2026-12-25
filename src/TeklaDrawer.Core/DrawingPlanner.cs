@@ -38,24 +38,31 @@ namespace TeklaDrawer
 
             var plan = new DrawingPlan();
             plan.RulesName = rules.Name;
-            plan.SheetFormat = string.IsNullOrWhiteSpace(rules.SheetFormat) ? "A3" : rules.SheetFormat;
+            if (string.IsNullOrWhiteSpace(rules.SheetFormat) && !string.IsNullOrWhiteSpace(beam.SheetFormat))
+                rules.SheetFormat = beam.SheetFormat;
+            plan.SheetFormat = string.IsNullOrWhiteSpace(rules.SheetFormat)
+                ? (string.IsNullOrWhiteSpace(beam.SheetFormat) ? "A3" : beam.SheetFormat)
+                : rules.SheetFormat;
 
             NormalizeBeam(beam);
             CollectMainPartPositions(beam, plan);
 
-            var sheet = rules.ResolveSheet();
             var layout = MeasureLayout(beam, rules);
-            plan.Scale = ChooseScale(layout.Width, layout.Height, sheet, rules);
-            ApplyShortening(beam, layout, sheet, plan, rules);
+            SelectLayout(beam, layout, plan, rules);
 
             var front = PlanFrontView(beam, rules);
             var longitudinal = PlanLongitudinalView(beam, rules);
             var sections = PlanCrossSections(beam, rules);
 
+            front.Shortening = ShorteningForView(front, plan, rules);
+            longitudinal.Shortening = ShorteningForView(longitudinal, plan, rules);
             plan.Views.Add(front);
             plan.Views.Add(longitudinal);
             foreach (var section in sections)
+            {
+                section.Shortening = ShorteningForView(section, plan, rules);
                 plan.Views.Add(section);
+            }
 
             Flatten(plan);
 
@@ -89,6 +96,9 @@ namespace TeklaDrawer
                     beam.Front.Bounds = new Bounds2(0, 0, beam.Length, beam.Height);
             }
 
+            if (beam.Front != null && beam.Front.Bounds.Valid)
+                beam.Length = Math.Max(beam.Length, beam.Front.Bounds.Width);
+
             if (beam.Length <= 0)
             {
                 if (beam.Front != null && beam.Front.Bounds.Valid)
@@ -96,6 +106,9 @@ namespace TeklaDrawer
                 else
                     beam.Length = InferLength(beam);
             }
+
+            if (beam.MainPartLength <= 0)
+                beam.MainPartLength = InferMainPartLength(beam);
 
             if (beam.Height <= 0)
             {
@@ -106,7 +119,12 @@ namespace TeklaDrawer
             }
 
             if (beam.FlangeWidth <= 0)
-                beam.FlangeWidth = beam.Height;
+            {
+                if (beam.Longitudinal != null && beam.Longitudinal.Bounds.Valid && beam.Longitudinal != beam.Front)
+                    beam.FlangeWidth = beam.Longitudinal.Bounds.Height;
+                else
+                    beam.FlangeWidth = beam.Height;
+            }
 
             InferMissingSides(beam);
             EnsureMainParts(beam);
@@ -199,6 +217,17 @@ namespace TeklaDrawer
             return max;
         }
 
+        private static double InferMainPartLength(BeamAssembly beam)
+        {
+            double max = 0;
+            foreach (var part in beam.MainParts)
+            {
+                if (part != null && part.Bounds.Valid)
+                    max = Math.Max(max, part.Bounds.Width);
+            }
+            return max > 0 ? max : beam.Length;
+        }
+
         private static double InferHeight(BeamAssembly beam)
         {
             double min = double.MaxValue;
@@ -253,59 +282,180 @@ namespace TeklaDrawer
             return size;
         }
 
-        private static ScaleChoice ChooseScale(double width, double height, SheetFormat sheet, DrawingRules rules)
+        private static void SelectLayout(
+            BeamAssembly beam,
+            LayoutSize layout,
+            DrawingPlan plan,
+            DrawingRules rules)
+        {
+            double targetDenominator = ResolveTargetScaleDenominator(rules);
+            var scaleCandidates = ScaleCandidates(targetDenominator, rules);
+            var sheetCandidates = SheetFormat.FormatsFrom(plan.SheetFormat);
+            var stations = CollectAllStations(beam, rules.StationToleranceMm);
+
+            ScaleChoice lastScale = GostScale.FromDenominator(scaleCandidates[scaleCandidates.Count - 1]);
+            SheetFormat lastSheet = SheetFormat.Parse(sheetCandidates[sheetCandidates.Count - 1], rules.Landscape);
+
+            for (int s = 0; s < scaleCandidates.Count; s++)
+            {
+                var scale = GostScale.FromDenominator(scaleCandidates[s]);
+                for (int f = 0; f < sheetCandidates.Count; f++)
+                {
+                    var sheet = SheetFormat.Parse(sheetCandidates[f], rules.Landscape);
+                    lastScale = scale;
+                    lastSheet = sheet;
+
+                    if (SheetFit.Fits(layout.Width, layout.Height, scale, sheet))
+                    {
+                        ApplyLayoutChoice(plan, scale, sheet, CreateShorteningState(
+                            false,
+                            beam.Length,
+                            beam.Length,
+                            "Вид помещается на лист при выбранном масштабе."));
+                        if (s > 0)
+                            plan.Warnings.Add("Масштаб уменьшен только после усечения и увеличения формата листа.");
+                        else if (f > 0)
+                            plan.Warnings.Add("Формат листа увеличен, чтобы сохранить масштаб " + scale.Label + ".");
+                        return;
+                    }
+
+                    if (!rules.ShortenOnlyWhenViewDoesNotFit)
+                        continue;
+
+                    var shortening = SheetFit.ComputeShortening(
+                        beam.Length,
+                        layout.Height,
+                        scale,
+                        sheet,
+                        stations,
+                        rules.DimensionReserveMm);
+                    ApplyTeklaShorteningFlags(shortening);
+                    if (!shortening.Applied)
+                        continue;
+
+                    double shortenedWidth = shortening.RemainingLength + rules.DimensionReserveMm;
+                    if (!SheetFit.Fits(shortenedWidth, layout.Height, scale, sheet))
+                        continue;
+
+                    ApplyLayoutChoice(plan, scale, sheet, shortening);
+                    if (s > 0)
+                        plan.Warnings.Add("Масштаб уменьшен только после усечения и увеличения формата листа.");
+                    else if (f > 0)
+                        plan.Warnings.Add("Формат листа увеличен, чтобы сохранить масштаб " + scale.Label + ".");
+                    return;
+                }
+            }
+
+            plan.Scale = lastScale;
+            plan.SheetFormat = lastSheet.Name;
+            plan.ShorteningApplied = false;
+            plan.Shortening = CreateShorteningState(
+                false,
+                beam.Length,
+                beam.Length,
+                "Компоновка не помещается даже на наибольший формат с усечением.");
+            plan.Warnings.Add(plan.Shortening.Reason);
+        }
+
+        private static void ApplyLayoutChoice(DrawingPlan plan, ScaleChoice scale, SheetFormat sheet, ViewShortening shortening)
+        {
+            plan.Scale = scale;
+            plan.SheetFormat = sheet.Name;
+            plan.Shortening = shortening;
+            plan.ShorteningApplied = shortening != null && shortening.Applied;
+        }
+
+        private static double ResolveTargetScaleDenominator(DrawingRules rules)
         {
             if (rules.ForcedScaleDenominator.HasValue)
             {
                 double forced = rules.ForcedScaleDenominator.Value;
                 if (!GostScale.IsStandardDenominator(forced))
                     throw new InvalidOperationException("Forced scale is not in the GOST 2.302 series.");
-                return GostScale.FromDenominator(forced);
+                return forced;
             }
 
-            return GostScale.SelectLargestFitting(width, height, sheet, rules.AllowedScaleDenominators);
+            if (rules.PreferredScaleDenominator > 0 && GostScale.IsStandardDenominator(rules.PreferredScaleDenominator))
+                return rules.PreferredScaleDenominator;
+
+            return 10;
         }
 
-        private static void ApplyShortening(
-            BeamAssembly beam,
-            LayoutSize layout,
-            SheetFormat sheet,
-            DrawingPlan plan,
-            DrawingRules rules)
+        private static List<double> ScaleCandidates(double targetDenominator, DrawingRules rules)
         {
-            bool fits = SheetFit.Fits(layout.Width, layout.Height, plan.Scale, sheet);
-            if (fits)
+            var series = new List<double>();
+            series.Add(targetDenominator);
+
+            if (rules.AllowedScaleDenominators != null)
             {
-                plan.ShorteningApplied = false;
-                plan.Shortening = new ViewShortening
+                var smaller = new List<double>();
+                foreach (var denominator in rules.AllowedScaleDenominators)
                 {
-                    Applied = false,
-                    OriginalLength = beam.Length,
-                    RemainingLength = beam.Length,
-                    Reason = "Вид помещается на лист при выбранном масштабе."
-                };
-                return;
+                    if (!GostScale.IsStandardDenominator(denominator))
+                        continue;
+                    if (denominator > targetDenominator + 1e-9)
+                        smaller.Add(denominator);
+                }
+                smaller.Sort();
+                foreach (var denominator in smaller)
+                {
+                    if (!series.Contains(denominator))
+                        series.Add(denominator);
+                }
             }
 
-            if (!rules.ShortenOnlyWhenViewDoesNotFit)
+            return series;
+        }
+
+        private static ViewShortening ShorteningForView(ViewPlan view, DrawingPlan plan, DrawingRules rules)
+        {
+            if (view == null)
+                return CreateShorteningState(false, 0, 0, "Вид помещается на лист при выбранном масштабе.");
+
+            if (string.Equals(view.Role, "Section", StringComparison.OrdinalIgnoreCase))
             {
-                plan.Warnings.Add("Усечение отключено правилами.");
-                return;
+                double length = view.ModelBounds.Valid ? Math.Max(view.ModelBounds.Width, view.ModelBounds.Height) : 0;
+                return CreateShorteningState(false, length, length, "Поперечное сечение помещается на лист.");
             }
 
-            var stations = CollectAllStations(beam, rules.StationToleranceMm);
-            var shortening = SheetFit.ComputeShortening(
-                beam.Length,
-                layout.Height,
-                plan.Scale,
-                sheet,
-                stations,
-                rules.DimensionReserveMm);
+            if (plan.Shortening != null && plan.Shortening.Applied && plan.Scale != null)
+            {
+                var sheet = SheetFormat.Parse(plan.SheetFormat, rules.Landscape);
+                double width = (view.ModelBounds.Valid ? view.ModelBounds.Width : 0) + rules.DimensionReserveMm;
+                double height = (view.ModelBounds.Valid ? view.ModelBounds.Height : 0) + rules.DimensionReserveMm;
+                if (SheetFit.Fits(width, height, plan.Scale, sheet))
+                {
+                    double length = view.ModelBounds.Valid ? view.ModelBounds.Width : 0;
+                    return CreateShorteningState(false, length, length, "Вид помещается на лист при выбранном масштабе.");
+                }
+            }
 
-            plan.Shortening = shortening;
-            plan.ShorteningApplied = shortening.Applied;
-            if (!shortening.Applied)
-                plan.Warnings.Add(shortening.Reason ?? "Вид не помещается на лист.");
+            return plan.Shortening ?? CreateShorteningState(false, 0, 0, "Вид помещается на лист при выбранном масштабе.");
+        }
+
+        private static ViewShortening CreateShorteningState(bool applied, double original, double remaining, string reason)
+        {
+            var shortening = new ViewShortening
+            {
+                Applied = applied,
+                OriginalLength = original,
+                RemainingLength = remaining,
+                Reason = reason
+            };
+            ApplyTeklaShorteningFlags(shortening);
+            return shortening;
+        }
+
+        private static void ApplyTeklaShorteningFlags(ViewShortening shortening)
+        {
+            if (shortening == null)
+                return;
+
+            shortening.CutParts = shortening.Applied;
+            shortening.SkewParts = false;
+            shortening.Offset = 1.0;
+            shortening.CutPartType = shortening.Applied ? "BothDirections" : "None";
+            shortening.MinimumLength = shortening.Applied ? 200 : 0;
         }
 
         private static ViewPlan PlanFrontView(BeamAssembly beam, DrawingRules rules)
@@ -321,7 +471,7 @@ namespace TeklaDrawer
             double y = view.ModelBounds.Valid ? view.ModelBounds.Bottom : 0;
             double top = view.ModelBounds.Valid ? view.ModelBounds.Top : beam.Height;
             double left = view.ModelBounds.Valid ? view.ModelBounds.Left : 0;
-            double right = left + beam.Length;
+            double right = view.ModelBounds.Valid ? Math.Max(view.ModelBounds.Right, left + beam.Length) : left + beam.Length;
 
             var overall = Chain(Axis.X, new[] { left, right }, 28, "A", "Front", WebSide.Unknown, ReferenceKind.Face);
             view.Dimensions.Add(overall);
@@ -363,7 +513,7 @@ namespace TeklaDrawer
                 : new Bounds2(0, 0, beam.Length, beam.Height);
 
             double left = view.ModelBounds.Valid ? view.ModelBounds.Left : 0;
-            double right = left + beam.Length;
+            double right = view.ModelBounds.Valid ? Math.Max(view.ModelBounds.Right, left + beam.Length) : left + beam.Length;
             double bottom = view.ModelBounds.Valid ? view.ModelBounds.Bottom : 0;
             double top = view.ModelBounds.Valid ? view.ModelBounds.Top : beam.Height;
 
@@ -412,33 +562,34 @@ namespace TeklaDrawer
             view.Title = request.Label ?? "Сечение";
             double halfFlange = Math.Max(beam.FlangeWidth, 1) * 0.5;
             double height = Math.Max(beam.Height, 1);
-            view.ModelBounds = new Bounds2(-halfFlange, 0, halfFlange, height);
+            bool channel = IsChannel(beam);
+            if (channel)
+                view.ModelBounds = new Bounds2(0, 0, Math.Max(beam.FlangeWidth, 1), height);
+            else
+                view.ModelBounds = new Bounds2(-halfFlange, 0, halfFlange, height);
             view.Sections.Add(request);
 
-            double webAxis = 0;
+            double webAxis = channel ? 0 : 0;
             var horizontal = new List<double> { webAxis };
             var vertical = new List<double> { 0, height };
+            double nearTol = AssociationTolerance(rules);
 
-            foreach (var bolt in BoltsNear(beam, request.Position, rules.StationToleranceMm * 5))
+            foreach (var bolt in BoltsNear(beam, request.Position, nearTol))
             {
-                if (bolt.Centers == null) continue;
-                foreach (var c in bolt.Centers)
-                {
-                    horizontal.Add(c.X);
-                    vertical.Add(Clamp(c.Y, 0, height));
-                }
+                foreach (var station in SectionHorizontalStations(beam, bolt))
+                    horizontal.Add(station);
+                foreach (var station in SectionVerticalStations(beam, bolt, height))
+                    vertical.Add(station);
 
                 if (rules.IncludeHoleMarks)
-                {
                     view.HoleMarks.Add(MakeHoleMark(bolt));
-                }
             }
 
-            foreach (var part in PartsNear(beam, request.Position, rules.StationToleranceMm * 5))
+            foreach (var part in PartsNear(beam, request.Position, nearTol))
             {
                 if (part.IsMain || !part.Bounds.Valid) continue;
-                horizontal.Add(part.Bounds.Left);
-                horizontal.Add(part.Bounds.Right);
+                foreach (var station in SectionPartHorizontalStations(beam, part))
+                    horizontal.Add(station);
             }
 
             horizontal = UniqueSorted(horizontal, rules.StationToleranceMm);
@@ -468,14 +619,28 @@ namespace TeklaDrawer
                     ReferenceKind.Face));
             }
 
-            view.Dimensions.Add(Chain(
-                Axis.X,
-                new[] { -halfFlange, halfFlange },
-                22,
-                "A",
-                "Section",
-                WebSide.Unknown,
-                ReferenceKind.Face));
+            if (channel)
+            {
+                view.Dimensions.Add(Chain(
+                    Axis.X,
+                    new[] { 0, Math.Max(beam.FlangeWidth, 1) },
+                    22,
+                    "A",
+                    "Section",
+                    WebSide.Unknown,
+                    ReferenceKind.Face));
+            }
+            else
+            {
+                view.Dimensions.Add(Chain(
+                    Axis.X,
+                    new[] { -halfFlange, halfFlange },
+                    22,
+                    "A",
+                    "Section",
+                    WebSide.Unknown,
+                    ReferenceKind.Face));
+            }
 
             return view;
         }
@@ -581,7 +746,7 @@ namespace TeklaDrawer
         private static HoleMark MakeHoleMark(BoltInfo bolt)
         {
             int count = bolt.Count > 0 ? bolt.Count : (bolt.Centers != null ? bolt.Centers.Count : 0);
-            double diameter = bolt.Diameter;
+            double diameter = HoleDiameterOf(bolt);
             var mark = new HoleMark();
             mark.Count = count;
             mark.Diameter = diameter;
@@ -672,21 +837,22 @@ namespace TeklaDrawer
         private static string SignatureAt(BeamAssembly beam, double x, DrawingRules rules)
         {
             var tokens = new List<string>();
-            double tol = Math.Max(rules.StationToleranceMm * 8, 15);
+            double tol = AssociationTolerance(rules);
 
-            foreach (var part in PartsNear(beam, x, tol).OrderBy(p => p.Position ?? string.Empty).ThenBy(p => p.Id))
+            foreach (var part in PartsNear(beam, x, tol).OrderBy(p => p.Position ?? string.Empty).ThenBy(p => p.Role ?? string.Empty).ThenBy(p => p.Side))
             {
-                tokens.Add((part.Position ?? part.Id.ToString(CultureInfo.InvariantCulture))
+                tokens.Add((part.Position ?? string.Empty)
+                    + ":" + (part.Profile ?? string.Empty)
                     + ":" + (part.Role ?? string.Empty)
                     + ":" + part.Side
                     + ":" + (part.IsRib ? "R" : "P")
                     + ":" + (part.IsMain ? "M" : "S"));
             }
 
-            foreach (var bolt in BoltsNear(beam, x, tol).OrderBy(b => b.Id))
+            foreach (var bolt in BoltsNear(beam, x, tol).OrderBy(b => HoleDiameterOf(b)).ThenBy(b => b.Count).ThenBy(b => b.Side))
             {
                 int count = bolt.Count > 0 ? bolt.Count : (bolt.Centers != null ? bolt.Centers.Count : 0);
-                tokens.Add("H:" + count + "x" + FormatDiameter(bolt.Diameter) + ":" + bolt.Side);
+                tokens.Add("H:" + count + "x" + FormatDiameter(HoleDiameterOf(bolt)) + ":" + bolt.Side + ":" + (bolt.HoleType ?? string.Empty));
             }
 
             if (tokens.Count == 0)
@@ -701,6 +867,8 @@ namespace TeklaDrawer
             {
                 if (part == null || !part.Bounds.Valid) continue;
                 if (x >= part.Bounds.Left - tol && x <= part.Bounds.Right + tol)
+                    yield return part;
+                else if (Math.Abs(part.Bounds.CenterX - x) <= tol)
                     yield return part;
             }
         }
@@ -722,18 +890,26 @@ namespace TeklaDrawer
             var stations = new List<double>();
             foreach (var part in beam.Parts)
             {
-                if (part == null || !part.Bounds.Valid) continue;
+                if (part == null) continue;
                 if (part.IsMain) continue;
-                stations.Add(part.Bounds.CenterX);
-                stations.Add(part.Bounds.Left);
-                stations.Add(part.Bounds.Right);
+                if (part.Points != null && part.Points.Count > 0)
+                {
+                    foreach (var station in DimensionGeometry.ProjectedStations(part.Points, Axis.X, tol))
+                        stations.Add(station);
+                }
+                else if (part.Bounds.Valid)
+                {
+                    stations.Add(part.Bounds.CenterX);
+                    stations.Add(part.Bounds.Left);
+                    stations.Add(part.Bounds.Right);
+                }
             }
 
             foreach (var bolt in beam.Bolts)
             {
                 if (bolt == null || bolt.Centers == null) continue;
-                foreach (var c in bolt.Centers)
-                    stations.Add(c.X);
+                foreach (var station in DimensionGeometry.ProjectedStations(bolt.Centers, Axis.X, tol))
+                    stations.Add(station);
             }
 
             return UniqueSorted(stations, tol);
@@ -799,14 +975,7 @@ namespace TeklaDrawer
 
         private static List<double> UniqueSorted(IEnumerable<double> values, double tol)
         {
-            var sorted = values.OrderBy(v => v).ToList();
-            var unique = new List<double>();
-            foreach (var v in sorted)
-            {
-                if (unique.Count == 0 || Math.Abs(unique[unique.Count - 1] - v) > tol)
-                    unique.Add(v);
-            }
-            return unique;
+            return DimensionGeometry.UniqueSorted(values, tol);
         }
 
         private static bool IsSameSpan(double a1, double a2, double b1, double b2, double tol)
@@ -831,14 +1000,142 @@ namespace TeklaDrawer
             row.ViewRole = viewRole;
             row.Side = side;
             row.Reference = reference;
-            foreach (var s in stations)
-            {
-                if (axis == Axis.X)
-                    row.Points.Add(new XY(s, 0));
-                else
-                    row.Points.Add(new XY(0, s));
-            }
+            row.Style = DimensionStyle.Chain;
+            row.AttributeFile = "standard";
+            row.Points.AddRange(DimensionGeometry.ChainPoints(axis, stations));
             return row;
+        }
+
+        private static double AssociationTolerance(DrawingRules rules)
+        {
+            return Math.Max(rules.StationToleranceMm * 8, 20);
+        }
+
+        private static double HoleDiameterOf(BoltInfo bolt)
+        {
+            if (bolt == null) return 0;
+            if (bolt.HoleDiameter > 0) return bolt.HoleDiameter;
+            return bolt.Diameter;
+        }
+
+        private static bool IsChannel(BeamAssembly beam)
+        {
+            string profile = beam != null ? beam.Profile : null;
+            if (string.IsNullOrEmpty(profile) && beam != null && beam.MainParts != null)
+            {
+                foreach (var part in beam.MainParts)
+                {
+                    if (part != null && !string.IsNullOrEmpty(part.Profile))
+                    {
+                        profile = part.Profile;
+                        break;
+                    }
+                }
+            }
+            if (string.IsNullOrEmpty(profile))
+                return false;
+            return profile.StartsWith("U", StringComparison.OrdinalIgnoreCase)
+                || profile.StartsWith("[", StringComparison.OrdinalIgnoreCase)
+                || profile.IndexOf("U20", StringComparison.OrdinalIgnoreCase) >= 0;
+        }
+
+        private static bool HasDistinctLongitudinal(BeamAssembly beam)
+        {
+            return beam != null
+                && beam.Longitudinal != null
+                && beam.Front != null
+                && beam.Longitudinal != beam.Front
+                && !string.Equals(beam.Longitudinal.ViewRole, beam.Front.ViewRole, StringComparison.OrdinalIgnoreCase);
+        }
+
+        private static IEnumerable<double> SectionHorizontalStations(BeamAssembly beam, BoltInfo bolt)
+        {
+            if (HasDistinctLongitudinal(beam))
+            {
+                var match = FindBolt(beam.Longitudinal, bolt.Id);
+                if (match != null && match.Centers != null)
+                {
+                    double axis = LongitudinalWebAxis(beam);
+                    foreach (var c in match.Centers)
+                        yield return c.Y - axis;
+                    yield break;
+                }
+            }
+
+            if (bolt.Centers == null)
+                yield break;
+            foreach (var c in bolt.Centers)
+                yield return c.X;
+        }
+
+        private static IEnumerable<double> SectionVerticalStations(BeamAssembly beam, BoltInfo bolt, double height)
+        {
+            var source = bolt;
+            if (beam.Front != null)
+            {
+                var match = FindBolt(beam.Front, bolt.Id);
+                if (match != null)
+                    source = match;
+            }
+            if (source.Centers == null)
+                yield break;
+            foreach (var c in source.Centers)
+                yield return Clamp(c.Y, 0, height);
+        }
+
+        private static IEnumerable<double> SectionPartHorizontalStations(BeamAssembly beam, PartInfo part)
+        {
+            if (HasDistinctLongitudinal(beam))
+            {
+                var match = FindPart(beam.Longitudinal, part.Id);
+                if (match != null && match.Bounds.Valid)
+                {
+                    double axis = LongitudinalWebAxis(beam);
+                    yield return match.Bounds.Bottom - axis;
+                    yield return match.Bounds.Top - axis;
+                    yield break;
+                }
+            }
+
+            yield return part.Bounds.Left;
+            yield return part.Bounds.Right;
+        }
+
+        private static double LongitudinalWebAxis(BeamAssembly beam)
+        {
+            if (beam.Longitudinal != null)
+            {
+                foreach (var part in beam.Longitudinal.Parts)
+                {
+                    if (part != null && part.IsMain && part.Bounds.Valid)
+                        return IsChannel(beam) ? part.Bounds.Bottom : part.Bounds.CenterY;
+                }
+                if (beam.Longitudinal.Bounds.Valid)
+                    return IsChannel(beam) ? beam.Longitudinal.Bounds.Bottom : beam.Longitudinal.Bounds.CenterY;
+            }
+            return 0;
+        }
+
+        private static BoltInfo FindBolt(ViewGeometry view, int id)
+        {
+            if (view == null || view.Bolts == null) return null;
+            foreach (var bolt in view.Bolts)
+            {
+                if (bolt != null && bolt.Id == id)
+                    return bolt;
+            }
+            return null;
+        }
+
+        private static PartInfo FindPart(ViewGeometry view, int id)
+        {
+            if (view == null || view.Parts == null) return null;
+            foreach (var part in view.Parts)
+            {
+                if (part != null && part.Id == id)
+                    return part;
+            }
+            return null;
         }
 
         private static double Clamp(double value, double min, double max)
@@ -850,12 +1147,21 @@ namespace TeklaDrawer
 
         private static void Flatten(DrawingPlan plan)
         {
+            var seenMarks = new HashSet<int>();
             foreach (var view in plan.Views)
             {
                 if (view.Dimensions != null)
                     plan.Dimensions.AddRange(view.Dimensions);
-                if (view.HoleMarks != null)
-                    plan.HoleMarks.AddRange(view.HoleMarks);
+                if (view.HoleMarks == null)
+                    continue;
+                foreach (var mark in view.HoleMarks)
+                {
+                    if (mark == null)
+                        continue;
+                    if (mark.BoltId != 0 && !seenMarks.Add(mark.BoltId))
+                        continue;
+                    plan.HoleMarks.Add(mark);
+                }
             }
 
             var seenSections = new HashSet<string>(StringComparer.Ordinal);

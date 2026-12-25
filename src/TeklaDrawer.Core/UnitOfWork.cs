@@ -12,6 +12,8 @@ namespace TeklaDrawer
     {
         void CreateDimension(object view, DimensionRow row);
         void CreateSection(object drawing, object sourceView, SectionRequest section, double depth);
+        void CreateHoleMark(object view, HoleMark mark);
+        void ApplyViewPlan(object view, ViewPlan plan, ScaleChoice scale);
         void Commit();
     }
 
@@ -103,6 +105,16 @@ namespace TeklaDrawer
             public void CreateSection(object drawing, object sourceView, SectionRequest section, double depth)
             {
                 _owner.Enqueue(() => _inner.CreateSection(drawing, sourceView, section, depth));
+            }
+
+            public void CreateHoleMark(object view, HoleMark mark)
+            {
+                _owner.Enqueue(() => _inner.CreateHoleMark(view, mark));
+            }
+
+            public void ApplyViewPlan(object view, ViewPlan plan, ScaleChoice scale)
+            {
+                _owner.Enqueue(() => _inner.ApplyViewPlan(view, plan, scale));
             }
 
             public void Commit()

@@ -1,0 +1,7458 @@
+{
+  "source": "Tekla Structures 2020, model 12КМ2.db1 (Z:\\Пример\\портфолио Таня\\12КМ2\\12КМ2), read-only export",
+  "exportedAt": "2026-12-25 21:35:49",
+  "drawing": {
+    "drawingType": "AssemblyDrawing",
+    "mark": "[п.4]",
+    "name": "Марка",
+    "title1": "",
+    "title2": "",
+    "title3": "",
+    "upToDateStatus": "DrawingIsUpToDate",
+    "sheet": {
+      "width": 594,
+      "height": 420,
+      "origin": [
+        0,
+        0,
+        0
+      ]
+    },
+    "layout": {
+      "attributeFile": "standard",
+      "layout": "2_КМД_Спец-ия+Ведомость_отп_эл-ов+Выборка_металла-Десятичные",
+      "tableLayoutId": 70740,
+      "sizeDefinitionMode": "SpecifiedSize",
+      "sheetSize": {
+        "width": 594,
+        "height": 420
+      }
+    }
+  },
+  "assembly": {
+    "assemblyId": 211514394,
+    "name": "Балка",
+    "assemblyPosition": "п-4",
+    "assemblyType": "STEEL_ASSEMBLY",
+    "mainPart": {
+      "id": 211514389,
+      "type": "Beam",
+      "name": "Балка",
+      "profile": "I30H1_57837_2017",
+      "material": "C245-4",
+      "class": "10",
+      "partPosition": "1082",
+      "isMainPart": true,
+      "length": 3660,
+      "lengthNet": 3660,
+      "weight": 207.955,
+      "height": 294,
+      "width": 200,
+      "boundingBox": {
+        "min": [
+          220,
+          -380,
+          6266
+        ],
+        "max": [
+          3880,
+          -180,
+          6560
+        ]
+      },
+      "coordinateSystem": {
+        "origin": [
+          200,
+          -280,
+          6413
+        ],
+        "axisX": [
+          3700,
+          0,
+          0
+        ],
+        "axisY": [
+          0,
+          0,
+          1000
+        ]
+      }
+    },
+    "secondaryParts": [
+      {
+        "id": 211624510,
+        "type": "ContourPlate",
+        "name": "Stiffener",
+        "profile": "PL8",
+        "material": "C245-4",
+        "class": "99",
+        "partPosition": "1249",
+        "isMainPart": false,
+        "length": 268,
+        "lengthNet": 268,
+        "weight": 1.574,
+        "height": 95,
+        "width": 8,
+        "boundingBox": {
+          "min": [
+            265.997,
+            -276,
+            6279
+          ],
+          "max": [
+            273.997,
+            -181,
+            6547
+          ]
+        },
+        "coordinateSystem": {
+          "origin": [
+            269.997,
+            -276,
+            6547
+          ],
+          "axisX": [
+            0,
+            95,
+            0
+          ],
+          "axisY": [
+            0,
+            0,
+            -1000
+          ]
+        }
+      },
+      {
+        "id": 211624543,
+        "type": "ContourPlate",
+        "name": "Stiffener",
+        "profile": "PL8",
+        "material": "C245-4",
+        "class": "99",
+        "partPosition": "1249",
+        "isMainPart": false,
+        "length": 268,
+        "lengthNet": 268,
+        "weight": 1.574,
+        "height": 95,
+        "width": 8,
+        "boundingBox": {
+          "min": [
+            265.997,
+            -379,
+            6279
+          ],
+          "max": [
+            273.997,
+            -284,
+            6547
+          ]
+        },
+        "coordinateSystem": {
+          "origin": [
+            269.997,
+            -284,
+            6547
+          ],
+          "axisX": [
+            0,
+            -95,
+            0
+          ],
+          "axisY": [
+            0,
+            0,
+            -1000
+          ]
+        }
+      },
+      {
+        "id": 211626652,
+        "type": "ContourPlate",
+        "name": "Stiffener",
+        "profile": "PL8",
+        "material": "C245-4",
+        "class": "99",
+        "partPosition": "1249",
+        "isMainPart": false,
+        "length": 268,
+        "lengthNet": 268,
+        "weight": 1.574,
+        "height": 95,
+        "width": 8,
+        "boundingBox": {
+          "min": [
+            3826.003,
+            -276,
+            6279
+          ],
+          "max": [
+            3834.003,
+            -181,
+            6547
+          ]
+        },
+        "coordinateSystem": {
+          "origin": [
+            3830.003,
+            -276,
+            6547
+          ],
+          "axisX": [
+            0,
+            95,
+            0
+          ],
+          "axisY": [
+            0,
+            0,
+            -1000
+          ]
+        }
+      },
+      {
+        "id": 211626688,
+        "type": "ContourPlate",
+        "name": "Stiffener",
+        "profile": "PL8",
+        "material": "C245-4",
+        "class": "99",
+        "partPosition": "1249",
+        "isMainPart": false,
+        "length": 268,
+        "lengthNet": 268,
+        "weight": 1.574,
+        "height": 95,
+        "width": 8,
+        "boundingBox": {
+          "min": [
+            3826.003,
+            -379,
+            6279
+          ],
+          "max": [
+            3834.003,
+            -284,
+            6547
+          ]
+        },
+        "coordinateSystem": {
+          "origin": [
+            3830.003,
+            -284,
+            6547
+          ],
+          "axisX": [
+            0,
+            -95,
+            0
+          ],
+          "axisY": [
+            0,
+            0,
+            -1000
+          ]
+        }
+      },
+      {
+        "id": 211629471,
+        "type": "Beam",
+        "name": "Балка",
+        "profile": "L75X6_8509_93",
+        "material": "C245-4",
+        "class": "10",
+        "partPosition": "1250",
+        "isMainPart": false,
+        "length": 200,
+        "lengthNet": 200,
+        "weight": 1.378,
+        "height": 75,
+        "width": 75,
+        "boundingBox": {
+          "min": [
+            3104,
+            -276,
+            6313
+          ],
+          "max": [
+            3179,
+            -201,
+            6513
+          ]
+        },
+        "coordinateSystem": {
+          "origin": [
+            3141.5,
+            -238.5,
+            6513
+          ],
+          "axisX": [
+            0,
+            0,
+            -200
+          ],
+          "axisY": [
+            0,
+            1000,
+            0
+          ]
+        }
+      },
+      {
+        "id": 211647442,
+        "type": "ContourPlate",
+        "name": "Stiffener",
+        "profile": "PL8",
+        "material": "C245-4",
+        "class": "99",
+        "partPosition": "1249",
+        "isMainPart": false,
+        "length": 268,
+        "lengthNet": 268,
+        "weight": 1.574,
+        "height": 95,
+        "width": 8,
+        "boundingBox": {
+          "min": [
+            1226,
+            -276,
+            6279
+          ],
+          "max": [
+            1234,
+            -181,
+            6547
+          ]
+        },
+        "coordinateSystem": {
+          "origin": [
+            1230,
+            -276,
+            6547
+          ],
+          "axisX": [
+            0,
+            95,
+            0
+          ],
+          "axisY": [
+            0,
+            0,
+            -1000
+          ]
+        }
+      },
+      {
+        "id": 211647471,
+        "type": "ContourPlate",
+        "name": "Stiffener",
+        "profile": "PL8",
+        "material": "C245-4",
+        "class": "99",
+        "partPosition": "1249",
+        "isMainPart": false,
+        "length": 268,
+        "lengthNet": 268,
+        "weight": 1.574,
+        "height": 95,
+        "width": 8,
+        "boundingBox": {
+          "min": [
+            1226,
+            -379,
+            6279
+          ],
+          "max": [
+            1234,
+            -284,
+            6547
+          ]
+        },
+        "coordinateSystem": {
+          "origin": [
+            1230,
+            -284,
+            6547
+          ],
+          "axisX": [
+            0,
+            -95,
+            0
+          ],
+          "axisY": [
+            0,
+            0,
+            -1000
+          ]
+        }
+      },
+      {
+        "id": 211648231,
+        "type": "ContourPlate",
+        "name": "Stiffener",
+        "profile": "PL8",
+        "material": "C245-4",
+        "class": "99",
+        "partPosition": "1255",
+        "isMainPart": false,
+        "length": 268,
+        "lengthNet": 268,
+        "weight": 2.791,
+        "height": 180,
+        "width": 8,
+        "boundingBox": {
+          "min": [
+            1560,
+            -276,
+            6279
+          ],
+          "max": [
+            1568,
+            -96,
+            6547
+          ]
+        },
+        "coordinateSystem": {
+          "origin": [
+            1564,
+            -276,
+            6547
+          ],
+          "axisX": [
+            0,
+            180,
+            0
+          ],
+          "axisY": [
+            0,
+            0,
+            -1000
+          ]
+        }
+      },
+      {
+        "id": 211648260,
+        "type": "ContourPlate",
+        "name": "Stiffener",
+        "profile": "PL8",
+        "material": "C245-4",
+        "class": "99",
+        "partPosition": "1256",
+        "isMainPart": false,
+        "length": 281,
+        "lengthNet": 281,
+        "weight": 2.16,
+        "height": 156,
+        "width": 8,
+        "boundingBox": {
+          "min": [
+            1560,
+            -440,
+            6279
+          ],
+          "max": [
+            1568,
+            -284,
+            6560
+          ]
+        },
+        "coordinateSystem": {
+          "origin": [
+            1564,
+            -284,
+            6560
+          ],
+          "axisX": [
+            0,
+            -156,
+            0
+          ],
+          "axisY": [
+            0,
+            0,
+            -1000
+          ]
+        }
+      },
+      {
+        "id": 211648432,
+        "type": "ContourPlate",
+        "name": "Stiffener",
+        "profile": "PL8",
+        "material": "C245-4",
+        "class": "99",
+        "partPosition": "1256",
+        "isMainPart": false,
+        "length": 281,
+        "lengthNet": 281,
+        "weight": 2.16,
+        "height": 156,
+        "width": 8,
+        "boundingBox": {
+          "min": [
+            1752,
+            -440,
+            6279
+          ],
+          "max": [
+            1760,
+            -284,
+            6560
+          ]
+        },
+        "coordinateSystem": {
+          "origin": [
+            1756,
+            -284,
+            6560
+          ],
+          "axisX": [
+            0,
+            -156,
+            0
+          ],
+          "axisY": [
+            0,
+            0,
+            -1000
+          ]
+        }
+      },
+      {
+        "id": 211680890,
+        "type": "ContourPlate",
+        "name": "Stiffener",
+        "profile": "PL8",
+        "material": "C245-4",
+        "class": "99",
+        "partPosition": "1255",
+        "isMainPart": false,
+        "length": 268,
+        "lengthNet": 268,
+        "weight": 2.791,
+        "height": 180,
+        "width": 8,
+        "boundingBox": {
+          "min": [
+            1752,
+            -276,
+            6279
+          ],
+          "max": [
+            1760,
+            -96,
+            6547
+          ]
+        },
+        "coordinateSystem": {
+          "origin": [
+            1756,
+            -276,
+            6547
+          ],
+          "axisX": [
+            0,
+            180,
+            0
+          ],
+          "axisY": [
+            0,
+            0,
+            -1000
+          ]
+        }
+      },
+      {
+        "id": 212696105,
+        "type": "ContourPlate",
+        "name": "РеброОграждения",
+        "profile": "PL4",
+        "material": "C235",
+        "class": "11",
+        "partPosition": "1561",
+        "isMainPart": false,
+        "length": 166,
+        "lengthNet": 166,
+        "weight": 0.567,
+        "height": 110,
+        "width": 4,
+        "boundingBox": {
+          "min": [
+            3000.003,
+            -450,
+            6438
+          ],
+          "max": [
+            3004.003,
+            -284,
+            6548
+          ]
+        },
+        "coordinateSystem": {
+          "origin": [
+            3002.003,
+            -284,
+            6548
+          ],
+          "axisX": [
+            0,
+            -166,
+            0
+          ],
+          "axisY": [
+            0,
+            0,
+            -1000
+          ]
+        }
+      },
+      {
+        "id": 212696374,
+        "type": "ContourPlate",
+        "name": "РеброОграждения",
+        "profile": "PL4",
+        "material": "C235",
+        "class": "11",
+        "partPosition": "1561",
+        "isMainPart": false,
+        "length": 166,
+        "lengthNet": 166,
+        "weight": 0.567,
+        "height": 110,
+        "width": 4,
+        "boundingBox": {
+          "min": [
+            2020,
+            -450,
+            6438
+          ],
+          "max": [
+            2024,
+            -284,
+            6548
+          ]
+        },
+        "coordinateSystem": {
+          "origin": [
+            2022,
+            -284,
+            6548
+          ],
+          "axisX": [
+            0,
+            -166,
+            0
+          ],
+          "axisY": [
+            0,
+            0,
+            -1000
+          ]
+        }
+      },
+      {
+        "id": 212696640,
+        "type": "ContourPlate",
+        "name": "РеброОграждения",
+        "profile": "PL4",
+        "material": "C235",
+        "class": "11",
+        "partPosition": "1561",
+        "isMainPart": false,
+        "length": 166,
+        "lengthNet": 166,
+        "weight": 0.567,
+        "height": 110,
+        "width": 4,
+        "boundingBox": {
+          "min": [
+            1296,
+            -450,
+            6438
+          ],
+          "max": [
+            1300,
+            -284,
+            6548
+          ]
+        },
+        "coordinateSystem": {
+          "origin": [
+            1298,
+            -284,
+            6548
+          ],
+          "axisX": [
+            0,
+            -166,
+            0
+          ],
+          "axisY": [
+            0,
+            0,
+            -1000
+          ]
+        }
+      },
+      {
+        "id": 212697055,
+        "type": "ContourPlate",
+        "name": "РеброОграждения",
+        "profile": "PL4",
+        "material": "C235",
+        "class": "11",
+        "partPosition": "1561",
+        "isMainPart": false,
+        "length": 166,
+        "lengthNet": 166,
+        "weight": 0.567,
+        "height": 110,
+        "width": 4,
+        "boundingBox": {
+          "min": [
+            416,
+            -450,
+            6438
+          ],
+          "max": [
+            420,
+            -284,
+            6548
+          ]
+        },
+        "coordinateSystem": {
+          "origin": [
+            418,
+            -284,
+            6548
+          ],
+          "axisX": [
+            0,
+            -166,
+            0
+          ],
+          "axisY": [
+            0,
+            0,
+            -1000
+          ]
+        }
+      }
+    ],
+    "secondaryPartsCount": 15,
+    "subAssembliesCount": 0,
+    "boltGroups": [
+      {
+        "id": 211629601,
+        "type": "BoltArray",
+        "boltSize": 12,
+        "boltStandard": "7798",
+        "boltType": "BOLT_TYPE_SITE",
+        "tolerance": 2,
+        "holeDiameter": 14,
+        "holeType": "HOLE_TYPE_SLOTTED",
+        "slottedHoleX": 0,
+        "slottedHoleY": 0,
+        "isBolt": true,
+        "length": 0,
+        "cutLength": 100,
+        "firstPosition": [
+          3110,
+          -201,
+          6513
+        ],
+        "secondPosition": [
+          3110,
+          -201,
+          6313
+        ],
+        "partToBoltTo": 211629471,
+        "partToBeBolted": 211514137,
+        "otherPartsToBolt": [],
+        "positionsCount": 3,
+        "positions": [
+          [
+            3110,
+            -231,
+            6483
+          ],
+          [
+            3110,
+            -231,
+            6413
+          ],
+          [
+            3110,
+            -231,
+            6343
+          ]
+        ],
+        "coordinateSystem": {
+          "origin": [
+            3110,
+            -231,
+            6483
+          ],
+          "axisX": [
+            0,
+            0,
+            -200
+          ],
+          "axisY": [
+            0,
+            1000,
+            0
+          ]
+        }
+      },
+      {
+        "id": 211680526,
+        "type": "BoltArray",
+        "boltSize": 12,
+        "boltStandard": "7798",
+        "boltType": "BOLT_TYPE_SITE",
+        "tolerance": 2,
+        "holeDiameter": 14,
+        "holeType": "HOLE_TYPE_SLOTTED",
+        "slottedHoleX": 0,
+        "slottedHoleY": 0,
+        "isBolt": true,
+        "length": 0,
+        "cutLength": 100,
+        "firstPosition": [
+          1554.8,
+          -170,
+          6560
+        ],
+        "secondPosition": [
+          1554.8,
+          -170,
+          6360
+        ],
+        "partToBoltTo": 211521049,
+        "partToBeBolted": 211648231,
+        "otherPartsToBolt": [],
+        "positionsCount": 2,
+        "positions": [
+          [
+            1554.8,
+            -133,
+            6510
+          ],
+          [
+            1554.8,
+            -133,
+            6410
+          ]
+        ],
+        "coordinateSystem": {
+          "origin": [
+            1554.8,
+            -133,
+            6510
+          ],
+          "axisX": [
+            0,
+            0,
+            -200
+          ],
+          "axisY": [
+            0,
+            -1000,
+            0
+          ]
+        }
+      },
+      {
+        "id": 211681109,
+        "type": "BoltArray",
+        "boltSize": 12,
+        "boltStandard": "7798",
+        "boltType": "BOLT_TYPE_SITE",
+        "tolerance": 2,
+        "holeDiameter": 14,
+        "holeType": "HOLE_TYPE_SLOTTED",
+        "slottedHoleX": 0,
+        "slottedHoleY": 0,
+        "isBolt": true,
+        "length": 0,
+        "cutLength": 100,
+        "firstPosition": [
+          1765.2,
+          -170,
+          6360
+        ],
+        "secondPosition": [
+          1765.2,
+          -170,
+          6560
+        ],
+        "partToBoltTo": 211521162,
+        "partToBeBolted": 211680890,
+        "otherPartsToBolt": [],
+        "positionsCount": 2,
+        "positions": [
+          [
+            1765.2,
+            -133,
+            6410
+          ],
+          [
+            1765.2,
+            -133,
+            6510
+          ]
+        ],
+        "coordinateSystem": {
+          "origin": [
+            1765.2,
+            -133,
+            6410
+          ],
+          "axisX": [
+            0,
+            0,
+            200
+          ],
+          "axisY": [
+            0,
+            -1000,
+            0
+          ]
+        }
+      },
+      {
+        "id": 212696214,
+        "type": "BoltArray",
+        "boltSize": 12,
+        "boltStandard": "7798",
+        "boltType": "BOLT_TYPE_SITE",
+        "tolerance": 2,
+        "holeDiameter": 14,
+        "holeType": "HOLE_TYPE_OVERSIZED",
+        "slottedHoleX": 0,
+        "slottedHoleY": 0,
+        "isBolt": true,
+        "length": 0,
+        "cutLength": 200,
+        "firstPosition": [
+          3000.003,
+          -415,
+          6493
+        ],
+        "secondPosition": [
+          3000.003,
+          -515,
+          6493
+        ],
+        "partToBoltTo": 212696105,
+        "partToBeBolted": 211783978,
+        "otherPartsToBolt": [],
+        "positionsCount": 2,
+        "positions": [
+          [
+            3000.003,
+            -415,
+            6468
+          ],
+          [
+            3000.003,
+            -415,
+            6518
+          ]
+        ],
+        "coordinateSystem": {
+          "origin": [
+            3000.003,
+            -415,
+            6493
+          ],
+          "axisX": [
+            0,
+            -100,
+            0
+          ],
+          "axisY": [
+            0,
+            0,
+            1000
+          ]
+        }
+      },
+      {
+        "id": 212696483,
+        "type": "BoltArray",
+        "boltSize": 12,
+        "boltStandard": "7798",
+        "boltType": "BOLT_TYPE_SITE",
+        "tolerance": 2,
+        "holeDiameter": 14,
+        "holeType": "HOLE_TYPE_OVERSIZED",
+        "slottedHoleX": 0,
+        "slottedHoleY": 0,
+        "isBolt": true,
+        "length": 0,
+        "cutLength": 200,
+        "firstPosition": [
+          2020,
+          -415,
+          6493
+        ],
+        "secondPosition": [
+          2020,
+          -515,
+          6493
+        ],
+        "partToBoltTo": 212696374,
+        "partToBeBolted": 211784005,
+        "otherPartsToBolt": [],
+        "positionsCount": 2,
+        "positions": [
+          [
+            2020,
+            -415,
+            6468
+          ],
+          [
+            2020,
+            -415,
+            6518
+          ]
+        ],
+        "coordinateSystem": {
+          "origin": [
+            2020,
+            -415,
+            6493
+          ],
+          "axisX": [
+            0,
+            -100,
+            0
+          ],
+          "axisY": [
+            0,
+            0,
+            1000
+          ]
+        }
+      },
+      {
+        "id": 212696749,
+        "type": "BoltArray",
+        "boltSize": 12,
+        "boltStandard": "7798",
+        "boltType": "BOLT_TYPE_SITE",
+        "tolerance": 2,
+        "holeDiameter": 14,
+        "holeType": "HOLE_TYPE_OVERSIZED",
+        "slottedHoleX": 0,
+        "slottedHoleY": 0,
+        "isBolt": true,
+        "length": 0,
+        "cutLength": 200,
+        "firstPosition": [
+          1300,
+          -415,
+          6493
+        ],
+        "secondPosition": [
+          1300,
+          -515,
+          6493
+        ],
+        "partToBoltTo": 212696640,
+        "partToBeBolted": 211782919,
+        "otherPartsToBolt": [],
+        "positionsCount": 2,
+        "positions": [
+          [
+            1300,
+            -415,
+            6468
+          ],
+          [
+            1300,
+            -415,
+            6518
+          ]
+        ],
+        "coordinateSystem": {
+          "origin": [
+            1300,
+            -415,
+            6493
+          ],
+          "axisX": [
+            0,
+            -100,
+            0
+          ],
+          "axisY": [
+            0,
+            0,
+            1000
+          ]
+        }
+      },
+      {
+        "id": 212697164,
+        "type": "BoltArray",
+        "boltSize": 12,
+        "boltStandard": "7798",
+        "boltType": "BOLT_TYPE_SITE",
+        "tolerance": 2,
+        "holeDiameter": 14,
+        "holeType": "HOLE_TYPE_OVERSIZED",
+        "slottedHoleX": 0,
+        "slottedHoleY": 0,
+        "isBolt": true,
+        "length": 0,
+        "cutLength": 200,
+        "firstPosition": [
+          420,
+          -415,
+          6493
+        ],
+        "secondPosition": [
+          420,
+          -515,
+          6493
+        ],
+        "partToBoltTo": 212697055,
+        "partToBeBolted": 211782892,
+        "otherPartsToBolt": [],
+        "positionsCount": 2,
+        "positions": [
+          [
+            420,
+            -415,
+            6468
+          ],
+          [
+            420,
+            -415,
+            6518
+          ]
+        ],
+        "coordinateSystem": {
+          "origin": [
+            420,
+            -415,
+            6493
+          ],
+          "axisX": [
+            0,
+            -100,
+            0
+          ],
+          "axisY": [
+            0,
+            0,
+            1000
+          ]
+        }
+      }
+    ],
+    "boltGroupsCount": 7
+  },
+  "views": [
+    {
+      "index": 1,
+      "viewType": "FrontView",
+      "name": "",
+      "attributeFile": "",
+      "scale": 10,
+      "origin": [
+        60.294,
+        363.465,
+        0
+      ],
+      "frameOrigin": [
+        -16.77,
+        -54.968,
+        0
+      ],
+      "width": 315.46,
+      "height": 86.837,
+      "shortening": {
+        "cutParts": true,
+        "cutPartType": "BothDirections",
+        "minimumLength": 250,
+        "offset": 1,
+        "skewParts": false
+      },
+      "unfoldedView": false,
+      "reflectedView": false,
+      "undeformedView": false,
+      "displayCoordinateSystem": {
+        "origin": [
+          3880,
+          -280,
+          6413
+        ],
+        "axisX": [
+          -1,
+          0,
+          0
+        ],
+        "axisY": [
+          0,
+          0,
+          1
+        ]
+      },
+      "viewCoordinateSystem": {
+        "origin": [
+          3880,
+          -280,
+          6413
+        ],
+        "axisX": [
+          -1,
+          0,
+          0
+        ],
+        "axisY": [
+          0,
+          0,
+          1
+        ]
+      },
+      "restrictionBox": {
+        "min": [
+          -20.66,
+          -147.66,
+          -170.67
+        ],
+        "max": [
+          3680.66,
+          147.66,
+          184.67
+        ]
+      },
+      "axisAlignedBoundingBox": {
+        "min": [
+          43.523,
+          308.497,
+          0
+        ],
+        "max": [
+          358.983,
+          395.335,
+          0
+        ],
+        "width": 315.46,
+        "height": 86.837
+      },
+      "objectTypeCounts": {
+        "SectionMark": 6,
+        "StraightDimensionSet": 2,
+        "Part": 16,
+        "Bolt": 7,
+        "Mark": 16,
+        "LeaderLine": 16
+      },
+      "parts": [
+        {
+          "modelId": 211624510,
+          "inAssembly": true,
+          "name": "Stiffener",
+          "profile": "PL8",
+          "material": "C245-4",
+          "partPosition": "1249",
+          "isMainPart": false,
+          "length": 268
+        },
+        {
+          "modelId": 211624543,
+          "inAssembly": true,
+          "name": "Stiffener",
+          "profile": "PL8",
+          "material": "C245-4",
+          "partPosition": "1249",
+          "isMainPart": false,
+          "length": 268
+        },
+        {
+          "modelId": 211626652,
+          "inAssembly": true,
+          "name": "Stiffener",
+          "profile": "PL8",
+          "material": "C245-4",
+          "partPosition": "1249",
+          "isMainPart": false,
+          "length": 268
+        },
+        {
+          "modelId": 211626688,
+          "inAssembly": true,
+          "name": "Stiffener",
+          "profile": "PL8",
+          "material": "C245-4",
+          "partPosition": "1249",
+          "isMainPart": false,
+          "length": 268
+        },
+        {
+          "modelId": 211629471,
+          "inAssembly": true,
+          "name": "Балка",
+          "profile": "L75X6_8509_93",
+          "material": "C245-4",
+          "partPosition": "1250",
+          "isMainPart": false,
+          "length": 200
+        },
+        {
+          "modelId": 211647442,
+          "inAssembly": true,
+          "name": "Stiffener",
+          "profile": "PL8",
+          "material": "C245-4",
+          "partPosition": "1249",
+          "isMainPart": false,
+          "length": 268
+        },
+        {
+          "modelId": 211647471,
+          "inAssembly": true,
+          "name": "Stiffener",
+          "profile": "PL8",
+          "material": "C245-4",
+          "partPosition": "1249",
+          "isMainPart": false,
+          "length": 268
+        },
+        {
+          "modelId": 211648231,
+          "inAssembly": true,
+          "name": "Stiffener",
+          "profile": "PL8",
+          "material": "C245-4",
+          "partPosition": "1255",
+          "isMainPart": false,
+          "length": 268
+        },
+        {
+          "modelId": 211648260,
+          "inAssembly": true,
+          "name": "Stiffener",
+          "profile": "PL8",
+          "material": "C245-4",
+          "partPosition": "1256",
+          "isMainPart": false,
+          "length": 281
+        },
+        {
+          "modelId": 211648432,
+          "inAssembly": true,
+          "name": "Stiffener",
+          "profile": "PL8",
+          "material": "C245-4",
+          "partPosition": "1256",
+          "isMainPart": false,
+          "length": 281
+        },
+        {
+          "modelId": 211680890,
+          "inAssembly": true,
+          "name": "Stiffener",
+          "profile": "PL8",
+          "material": "C245-4",
+          "partPosition": "1255",
+          "isMainPart": false,
+          "length": 268
+        },
+        {
+          "modelId": 212696105,
+          "inAssembly": true,
+          "name": "РеброОграждения",
+          "profile": "PL4",
+          "material": "C235",
+          "partPosition": "1561",
+          "isMainPart": false,
+          "length": 166
+        },
+        {
+          "modelId": 212696374,
+          "inAssembly": true,
+          "name": "РеброОграждения",
+          "profile": "PL4",
+          "material": "C235",
+          "partPosition": "1561",
+          "isMainPart": false,
+          "length": 166
+        },
+        {
+          "modelId": 212696640,
+          "inAssembly": true,
+          "name": "РеброОграждения",
+          "profile": "PL4",
+          "material": "C235",
+          "partPosition": "1561",
+          "isMainPart": false,
+          "length": 166
+        },
+        {
+          "modelId": 212697055,
+          "inAssembly": true,
+          "name": "РеброОграждения",
+          "profile": "PL4",
+          "material": "C235",
+          "partPosition": "1561",
+          "isMainPart": false,
+          "length": 166
+        },
+        {
+          "modelId": 211514389,
+          "inAssembly": true,
+          "name": "Балка",
+          "profile": "I30H1_57837_2017",
+          "material": "C245-4",
+          "partPosition": "1082",
+          "isMainPart": true,
+          "length": 3660
+        }
+      ],
+      "partsCount": 16,
+      "bolts": [
+        {
+          "modelId": 211629601,
+          "boltSize": 12,
+          "boltStandard": "7798",
+          "tolerance": 2,
+          "holeDiameter": 14,
+          "positionsCount": 3,
+          "isBolt": true
+        },
+        {
+          "modelId": 211680526,
+          "boltSize": 12,
+          "boltStandard": "7798",
+          "tolerance": 2,
+          "holeDiameter": 14,
+          "positionsCount": 2,
+          "isBolt": true
+        },
+        {
+          "modelId": 211681109,
+          "boltSize": 12,
+          "boltStandard": "7798",
+          "tolerance": 2,
+          "holeDiameter": 14,
+          "positionsCount": 2,
+          "isBolt": true
+        },
+        {
+          "modelId": 212696214,
+          "boltSize": 12,
+          "boltStandard": "7798",
+          "tolerance": 2,
+          "holeDiameter": 14,
+          "positionsCount": 2,
+          "isBolt": true
+        },
+        {
+          "modelId": 212696483,
+          "boltSize": 12,
+          "boltStandard": "7798",
+          "tolerance": 2,
+          "holeDiameter": 14,
+          "positionsCount": 2,
+          "isBolt": true
+        },
+        {
+          "modelId": 212696749,
+          "boltSize": 12,
+          "boltStandard": "7798",
+          "tolerance": 2,
+          "holeDiameter": 14,
+          "positionsCount": 2,
+          "isBolt": true
+        },
+        {
+          "modelId": 212697164,
+          "boltSize": 12,
+          "boltStandard": "7798",
+          "tolerance": 2,
+          "holeDiameter": 14,
+          "positionsCount": 2,
+          "isBolt": true
+        }
+      ],
+      "boltsCount": 7,
+      "marks": [
+        {
+          "type": "Mark",
+          "insertionPoint": [
+            3709.309,
+            197.259,
+            0
+          ],
+          "isAssociativeNote": false,
+          "attributeFile": "standard",
+          "boundingBox": {
+            "min": [
+              3665.643,
+              173.759,
+              0
+            ],
+            "max": [
+              3752.975,
+              220.759,
+              0
+            ]
+          },
+          "contentElements": [
+            {
+              "type": "PropertyElement",
+              "name": "PART_POS",
+              "value": "1249"
+            }
+          ],
+          "contentText": "1249",
+          "relatedObjects": [
+            {
+              "type": "LeaderLine"
+            },
+            {
+              "type": "Part",
+              "modelId": 211624510,
+              "modelType": "ContourPlate",
+              "name": "Stiffener",
+              "profile": "PL8"
+            }
+          ]
+        },
+        {
+          "type": "Mark",
+          "insertionPoint": [
+            3500.879,
+            -193.777,
+            0
+          ],
+          "isAssociativeNote": false,
+          "attributeFile": "standard",
+          "boundingBox": {
+            "min": [
+              3457.213,
+              -217.277,
+              0
+            ],
+            "max": [
+              3544.545,
+              -170.277,
+              0
+            ]
+          },
+          "contentElements": [
+            {
+              "type": "PropertyElement",
+              "name": "PART_POS",
+              "value": "1249"
+            }
+          ],
+          "contentText": "1249",
+          "relatedObjects": [
+            {
+              "type": "LeaderLine"
+            },
+            {
+              "type": "Part",
+              "modelId": 211624543,
+              "modelType": "ContourPlate",
+              "name": "Stiffener",
+              "profile": "PL8"
+            }
+          ]
+        },
+        {
+          "type": "Mark",
+          "insertionPoint": [
+            2736.725,
+            -175.258,
+            0
+          ],
+          "isAssociativeNote": false,
+          "attributeFile": "standard",
+          "boundingBox": {
+            "min": [
+              2693.059,
+              -198.758,
+              0
+            ],
+            "max": [
+              2780.391,
+              -151.758,
+              0
+            ]
+          },
+          "contentElements": [
+            {
+              "type": "PropertyElement",
+              "name": "PART_POS",
+              "value": "1249"
+            }
+          ],
+          "contentText": "1249",
+          "relatedObjects": [
+            {
+              "type": "LeaderLine"
+            },
+            {
+              "type": "Part",
+              "modelId": 211647442,
+              "modelType": "ContourPlate",
+              "name": "Stiffener",
+              "profile": "PL8"
+            }
+          ]
+        },
+        {
+          "type": "Mark",
+          "insertionPoint": [
+            2574.796,
+            -175.539,
+            0
+          ],
+          "isAssociativeNote": false,
+          "attributeFile": "standard",
+          "boundingBox": {
+            "min": [
+              2531.13,
+              -199.039,
+              0
+            ],
+            "max": [
+              2618.462,
+              -152.039,
+              0
+            ]
+          },
+          "contentElements": [
+            {
+              "type": "PropertyElement",
+              "name": "PART_POS",
+              "value": "1249"
+            }
+          ],
+          "contentText": "1249",
+          "relatedObjects": [
+            {
+              "type": "LeaderLine"
+            },
+            {
+              "type": "Part",
+              "modelId": 211647471,
+              "modelType": "ContourPlate",
+              "name": "Stiffener",
+              "profile": "PL8"
+            }
+          ]
+        },
+        {
+          "type": "Mark",
+          "insertionPoint": [
+            125.591,
+            255.989,
+            0
+          ],
+          "isAssociativeNote": false,
+          "attributeFile": "standard",
+          "boundingBox": {
+            "min": [
+              81.925,
+              232.489,
+              0
+            ],
+            "max": [
+              169.257,
+              279.489,
+              0
+            ]
+          },
+          "contentElements": [
+            {
+              "type": "PropertyElement",
+              "name": "PART_POS",
+              "value": "1249"
+            }
+          ],
+          "contentText": "1249",
+          "relatedObjects": [
+            {
+              "type": "LeaderLine"
+            },
+            {
+              "type": "Part",
+              "modelId": 211626652,
+              "modelType": "ContourPlate",
+              "name": "Stiffener",
+              "profile": "PL8"
+            }
+          ]
+        },
+        {
+          "type": "Mark",
+          "insertionPoint": [
+            125.094,
+            202.364,
+            0
+          ],
+          "isAssociativeNote": false,
+          "attributeFile": "standard",
+          "boundingBox": {
+            "min": [
+              81.428,
+              178.864,
+              0
+            ],
+            "max": [
+              168.76,
+              225.864,
+              0
+            ]
+          },
+          "contentElements": [
+            {
+              "type": "PropertyElement",
+              "name": "PART_POS",
+              "value": "1249"
+            }
+          ],
+          "contentText": "1249",
+          "relatedObjects": [
+            {
+              "type": "LeaderLine"
+            },
+            {
+              "type": "Part",
+              "modelId": 211626688,
+              "modelType": "ContourPlate",
+              "name": "Stiffener",
+              "profile": "PL8"
+            }
+          ]
+        },
+        {
+          "type": "Mark",
+          "insertionPoint": [
+            3396.991,
+            179.506,
+            0
+          ],
+          "isAssociativeNote": false,
+          "attributeFile": "standard",
+          "boundingBox": {
+            "min": [
+              3357.888,
+              156.006,
+              0
+            ],
+            "max": [
+              3436.094,
+              203.006,
+              0
+            ]
+          },
+          "contentElements": [
+            {
+              "type": "PropertyElement",
+              "name": "PART_POS",
+              "value": "1561"
+            }
+          ],
+          "contentText": "1561",
+          "relatedObjects": [
+            {
+              "type": "LeaderLine"
+            },
+            {
+              "type": "Part",
+              "modelId": 212697055,
+              "modelType": "ContourPlate",
+              "name": "РеброОграждения",
+              "profile": "PL4"
+            }
+          ]
+        },
+        {
+          "type": "Mark",
+          "insertionPoint": [
+            2645.197,
+            179.506,
+            0
+          ],
+          "isAssociativeNote": false,
+          "attributeFile": "standard",
+          "boundingBox": {
+            "min": [
+              2606.094,
+              156.006,
+              0
+            ],
+            "max": [
+              2684.3,
+              203.006,
+              0
+            ]
+          },
+          "contentElements": [
+            {
+              "type": "PropertyElement",
+              "name": "PART_POS",
+              "value": "1561"
+            }
+          ],
+          "contentText": "1561",
+          "relatedObjects": [
+            {
+              "type": "LeaderLine"
+            },
+            {
+              "type": "Part",
+              "modelId": 212696640,
+              "modelType": "ContourPlate",
+              "name": "РеброОграждения",
+              "profile": "PL4"
+            }
+          ]
+        },
+        {
+          "type": "Mark",
+          "insertionPoint": [
+            1921.197,
+            179.506,
+            0
+          ],
+          "isAssociativeNote": false,
+          "attributeFile": "standard",
+          "boundingBox": {
+            "min": [
+              1882.094,
+              156.006,
+              0
+            ],
+            "max": [
+              1960.3,
+              203.006,
+              0
+            ]
+          },
+          "contentElements": [
+            {
+              "type": "PropertyElement",
+              "name": "PART_POS",
+              "value": "1561"
+            }
+          ],
+          "contentText": "1561",
+          "relatedObjects": [
+            {
+              "type": "LeaderLine"
+            },
+            {
+              "type": "Part",
+              "modelId": 212696374,
+              "modelType": "ContourPlate",
+              "name": "РеброОграждения",
+              "profile": "PL4"
+            }
+          ]
+        },
+        {
+          "type": "Mark",
+          "insertionPoint": [
+            941.194,
+            179.506,
+            0
+          ],
+          "isAssociativeNote": false,
+          "attributeFile": "standard",
+          "boundingBox": {
+            "min": [
+              902.091,
+              156.006,
+              0
+            ],
+            "max": [
+              980.297,
+              203.006,
+              0
+            ]
+          },
+          "contentElements": [
+            {
+              "type": "PropertyElement",
+              "name": "PART_POS",
+              "value": "1561"
+            }
+          ],
+          "contentText": "1561",
+          "relatedObjects": [
+            {
+              "type": "LeaderLine"
+            },
+            {
+              "type": "Part",
+              "modelId": 212696105,
+              "modelType": "ContourPlate",
+              "name": "РеброОграждения",
+              "profile": "PL4"
+            }
+          ]
+        },
+        {
+          "type": "Mark",
+          "insertionPoint": [
+            2400.435,
+            -175.258,
+            0
+          ],
+          "isAssociativeNote": false,
+          "attributeFile": "standard",
+          "boundingBox": {
+            "min": [
+              2359.059,
+              -198.758,
+              0
+            ],
+            "max": [
+              2441.811,
+              -151.758,
+              0
+            ]
+          },
+          "contentElements": [
+            {
+              "type": "PropertyElement",
+              "name": "PART_POS",
+              "value": "1255"
+            }
+          ],
+          "contentText": "1255",
+          "relatedObjects": [
+            {
+              "type": "LeaderLine"
+            },
+            {
+              "type": "Part",
+              "modelId": 211648231,
+              "modelType": "ContourPlate",
+              "name": "Stiffener",
+              "profile": "PL8"
+            }
+          ]
+        },
+        {
+          "type": "Mark",
+          "insertionPoint": [
+            2208.435,
+            -175.258,
+            0
+          ],
+          "isAssociativeNote": false,
+          "attributeFile": "standard",
+          "boundingBox": {
+            "min": [
+              2167.059,
+              -198.758,
+              0
+            ],
+            "max": [
+              2249.811,
+              -151.758,
+              0
+            ]
+          },
+          "contentElements": [
+            {
+              "type": "PropertyElement",
+              "name": "PART_POS",
+              "value": "1255"
+            }
+          ],
+          "contentText": "1255",
+          "relatedObjects": [
+            {
+              "type": "LeaderLine"
+            },
+            {
+              "type": "Part",
+              "modelId": 211680890,
+              "modelType": "ContourPlate",
+              "name": "Stiffener",
+              "profile": "PL8"
+            }
+          ]
+        },
+        {
+          "type": "Mark",
+          "insertionPoint": [
+            2369.26,
+            179.897,
+            0
+          ],
+          "isAssociativeNote": false,
+          "attributeFile": "standard",
+          "boundingBox": {
+            "min": [
+              2326.739,
+              156.397,
+              0
+            ],
+            "max": [
+              2411.781,
+              203.397,
+              0
+            ]
+          },
+          "contentElements": [
+            {
+              "type": "PropertyElement",
+              "name": "PART_POS",
+              "value": "1256"
+            }
+          ],
+          "contentText": "1256",
+          "relatedObjects": [
+            {
+              "type": "LeaderLine"
+            },
+            {
+              "type": "Part",
+              "modelId": 211648260,
+              "modelType": "ContourPlate",
+              "name": "Stiffener",
+              "profile": "PL8"
+            }
+          ]
+        },
+        {
+          "type": "Mark",
+          "insertionPoint": [
+            2177.26,
+            179.897,
+            0
+          ],
+          "isAssociativeNote": false,
+          "attributeFile": "standard",
+          "boundingBox": {
+            "min": [
+              2134.739,
+              156.397,
+              0
+            ],
+            "max": [
+              2219.781,
+              203.397,
+              0
+            ]
+          },
+          "contentElements": [
+            {
+              "type": "PropertyElement",
+              "name": "PART_POS",
+              "value": "1256"
+            }
+          ],
+          "contentText": "1256",
+          "relatedObjects": [
+            {
+              "type": "LeaderLine"
+            },
+            {
+              "type": "Part",
+              "modelId": 211648432,
+              "modelType": "ContourPlate",
+              "name": "Stiffener",
+              "profile": "PL8"
+            }
+          ]
+        },
+        {
+          "type": "Mark",
+          "insertionPoint": [
+            838.685,
+            262.561,
+            0
+          ],
+          "isAssociativeNote": false,
+          "attributeFile": "standard",
+          "boundingBox": {
+            "min": [
+              796.164,
+              239.061,
+              0
+            ],
+            "max": [
+              881.206,
+              286.061,
+              0
+            ]
+          },
+          "contentElements": [
+            {
+              "type": "PropertyElement",
+              "name": "PART_POS",
+              "value": "1250"
+            }
+          ],
+          "contentText": "1250",
+          "relatedObjects": [
+            {
+              "type": "LeaderLine"
+            },
+            {
+              "type": "Part",
+              "modelId": 211629471,
+              "modelType": "Beam",
+              "name": "Балка",
+              "profile": "L75X6_8509_93"
+            }
+          ]
+        },
+        {
+          "type": "Mark",
+          "insertionPoint": [
+            1123.342,
+            221.931,
+            0
+          ],
+          "isAssociativeNote": false,
+          "attributeFile": "standard",
+          "boundingBox": {
+            "min": [
+              1079.676,
+              198.431,
+              0
+            ],
+            "max": [
+              1167.008,
+              245.431,
+              0
+            ]
+          },
+          "contentElements": [
+            {
+              "type": "PropertyElement",
+              "name": "PART_POS",
+              "value": "1082"
+            }
+          ],
+          "contentText": "1082",
+          "relatedObjects": [
+            {
+              "type": "LeaderLine"
+            },
+            {
+              "type": "Part",
+              "modelId": 211514389,
+              "modelType": "Beam",
+              "name": "Балка",
+              "profile": "I30H1_57837_2017"
+            }
+          ]
+        }
+      ],
+      "marksCount": 16,
+      "dimensionSets": [
+        {
+          "distance": 251.549,
+          "leftTagLineOffset": 1.5,
+          "rightTagLineOffset": 1.5,
+          "attributeFile": "standard",
+          "dimensionType": "Relative",
+          "extensionLine": "No",
+          "shortDimension": "Outside",
+          "format": "Automatic/Whole",
+          "textHeight": 3.5,
+          "placing": "Fixed",
+          "segmentsCount": 1,
+          "orientation": "horizontal",
+          "upDirection": [
+            0,
+            -1,
+            0
+          ],
+          "segments": [
+            {
+              "start": [
+                0,
+                -147,
+                0
+              ],
+              "end": [
+                3660,
+                -135,
+                0
+              ],
+              "length": 3660.02,
+              "distance": 251.549,
+              "upDirection": [
+                0,
+                -1,
+                0
+              ],
+              "value": "{\n3660}\n"
+            }
+          ],
+          "pointsCount": 2,
+          "points": [
+            [
+              0,
+              -147,
+              0
+            ],
+            [
+              3660,
+              -135,
+              0
+            ]
+          ],
+          "steps": [
+            3660.02
+          ],
+          "pointsOrderedAlongDimension": [
+            [
+              0,
+              -147,
+              0
+            ],
+            [
+              3660,
+              -135,
+              0
+            ]
+          ],
+          "projectedSteps": [
+            3660.0
+          ],
+          "displayedValues": [
+            "3660"
+          ],
+          "dimensionLineAngleDeg": 0.0
+        },
+        {
+          "distance": 151.549,
+          "leftTagLineOffset": 1.5,
+          "rightTagLineOffset": 1.5,
+          "attributeFile": "standard",
+          "dimensionType": "Relative",
+          "extensionLine": "No",
+          "shortDimension": "Outside",
+          "format": "Automatic/Whole",
+          "textHeight": 3.5,
+          "placing": "Fixed",
+          "segmentsCount": 2,
+          "orientation": "horizontal",
+          "upDirection": [
+            0,
+            -1,
+            0
+          ],
+          "segments": [
+            {
+              "start": [
+                776,
+                -100,
+                0
+              ],
+              "end": [
+                3660,
+                -147,
+                0
+              ],
+              "length": 2884.383,
+              "distance": 198.549,
+              "upDirection": [
+                0,
+                -1,
+                0
+              ],
+              "value": "{\n2884}\n"
+            },
+            {
+              "start": [
+                0,
+                -147,
+                0
+              ],
+              "end": [
+                776,
+                -100,
+                0
+              ],
+              "length": 777.422,
+              "distance": 151.549,
+              "upDirection": [
+                0,
+                -1,
+                0
+              ],
+              "value": "{\n776}\n"
+            }
+          ],
+          "pointsCount": 3,
+          "points": [
+            [
+              0,
+              -147,
+              0
+            ],
+            [
+              776,
+              -100,
+              0
+            ],
+            [
+              3660,
+              -147,
+              0
+            ]
+          ],
+          "steps": [
+            777.422,
+            2884.383
+          ],
+          "pointsOrderedAlongDimension": [
+            [
+              0,
+              -147,
+              0
+            ],
+            [
+              776,
+              -100,
+              0
+            ],
+            [
+              3660,
+              -147,
+              0
+            ]
+          ],
+          "projectedSteps": [
+            776.0,
+            2884.0
+          ],
+          "displayedValues": [
+            "2884",
+            "776"
+          ],
+          "dimensionLineAngleDeg": 0.0
+        }
+      ],
+      "dimensionSetsCount": 2,
+      "otherDimensions": [],
+      "sectionMarks": [
+        {
+          "type": "SectionMark",
+          "markName": "6",
+          "attributeFile": "standard",
+          "leftPoint": [
+            3386.684,
+            170.448,
+            0
+          ],
+          "rightPoint": [
+            3386.684,
+            -219.552,
+            0
+          ]
+        },
+        {
+          "type": "SectionMark",
+          "markName": "5",
+          "attributeFile": "standard",
+          "leftPoint": [
+            2068.677,
+            179.519,
+            0
+          ],
+          "rightPoint": [
+            2068.677,
+            -210.481,
+            0
+          ]
+        },
+        {
+          "type": "SectionMark",
+          "markName": "4",
+          "attributeFile": "standard",
+          "leftPoint": [
+            1798.026,
+            174.24,
+            0
+          ],
+          "rightPoint": [
+            1798.026,
+            -193.913,
+            0
+          ]
+        },
+        {
+          "type": "SectionMark",
+          "markName": "3",
+          "attributeFile": "standard",
+          "leftPoint": [
+            701,
+            147,
+            0
+          ],
+          "rightPoint": [
+            701,
+            -231.593,
+            0
+          ]
+        },
+        {
+          "type": "SectionMark",
+          "markName": "2",
+          "attributeFile": "standard",
+          "leftPoint": [
+            -27.832,
+            181.198,
+            0
+          ],
+          "rightPoint": [
+            -27.832,
+            -209.833,
+            0
+          ]
+        },
+        {
+          "type": "SectionMark",
+          "markName": "1",
+          "attributeFile": "standard",
+          "leftPoint": [
+            3702.404,
+            46.325,
+            0
+          ],
+          "rightPoint": [
+            -30.204,
+            46.325,
+            0
+          ]
+        }
+      ],
+      "sectionMarksCount": 6,
+      "detailMarks": [],
+      "detailMarksCount": 0,
+      "texts": []
+    },
+    {
+      "index": 2,
+      "viewType": "SectionView",
+      "name": "1",
+      "attributeFile": "",
+      "scale": 10,
+      "origin": [
+        60.875,
+        243.091,
+        0
+      ],
+      "frameOrigin": [
+        -10.616,
+        -51.738,
+        0
+      ],
+      "width": 304.395,
+      "height": 118.899,
+      "shortening": {
+        "cutParts": true,
+        "cutPartType": "BothDirections",
+        "minimumLength": 250,
+        "offset": 1,
+        "skewParts": false
+      },
+      "unfoldedView": false,
+      "reflectedView": false,
+      "undeformedView": false,
+      "displayCoordinateSystem": {
+        "origin": [
+          3880,
+          -280,
+          6459.325
+        ],
+        "axisX": [
+          -1,
+          0,
+          0
+        ],
+        "axisY": [
+          0,
+          -1,
+          0
+        ]
+      },
+      "viewCoordinateSystem": {
+        "origin": [
+          3880,
+          -280,
+          6459.325
+        ],
+        "axisX": [
+          -1,
+          0,
+          0
+        ],
+        "axisY": [
+          0,
+          -1,
+          0
+        ]
+      },
+      "restrictionBox": {
+        "min": [
+          -30.204,
+          -184.67,
+          -232.745
+        ],
+        "max": [
+          3702.404,
+          170.67,
+          0
+        ]
+      },
+      "axisAlignedBoundingBox": {
+        "min": [
+          50.259,
+          191.353,
+          0
+        ],
+        "max": [
+          354.654,
+          310.252,
+          0
+        ],
+        "width": 304.395,
+        "height": 118.899
+      },
+      "objectTypeCounts": {
+        "LeaderLine": 16,
+        "Mark": 16,
+        "StraightDimensionSet": 2,
+        "Bolt": 7,
+        "Part": 16
+      },
+      "parts": [
+        {
+          "modelId": 211514389,
+          "inAssembly": true,
+          "name": "Балка",
+          "profile": "I30H1_57837_2017",
+          "material": "C245-4",
+          "partPosition": "1082",
+          "isMainPart": true,
+          "length": 3660
+        },
+        {
+          "modelId": 212697055,
+          "inAssembly": true,
+          "name": "РеброОграждения",
+          "profile": "PL4",
+          "material": "C235",
+          "partPosition": "1561",
+          "isMainPart": false,
+          "length": 166
+        },
+        {
+          "modelId": 212696640,
+          "inAssembly": true,
+          "name": "РеброОграждения",
+          "profile": "PL4",
+          "material": "C235",
+          "partPosition": "1561",
+          "isMainPart": false,
+          "length": 166
+        },
+        {
+          "modelId": 212696374,
+          "inAssembly": true,
+          "name": "РеброОграждения",
+          "profile": "PL4",
+          "material": "C235",
+          "partPosition": "1561",
+          "isMainPart": false,
+          "length": 166
+        },
+        {
+          "modelId": 212696105,
+          "inAssembly": true,
+          "name": "РеброОграждения",
+          "profile": "PL4",
+          "material": "C235",
+          "partPosition": "1561",
+          "isMainPart": false,
+          "length": 166
+        },
+        {
+          "modelId": 211680890,
+          "inAssembly": true,
+          "name": "Stiffener",
+          "profile": "PL8",
+          "material": "C245-4",
+          "partPosition": "1255",
+          "isMainPart": false,
+          "length": 268
+        },
+        {
+          "modelId": 211648432,
+          "inAssembly": true,
+          "name": "Stiffener",
+          "profile": "PL8",
+          "material": "C245-4",
+          "partPosition": "1256",
+          "isMainPart": false,
+          "length": 281
+        },
+        {
+          "modelId": 211648260,
+          "inAssembly": true,
+          "name": "Stiffener",
+          "profile": "PL8",
+          "material": "C245-4",
+          "partPosition": "1256",
+          "isMainPart": false,
+          "length": 281
+        },
+        {
+          "modelId": 211648231,
+          "inAssembly": true,
+          "name": "Stiffener",
+          "profile": "PL8",
+          "material": "C245-4",
+          "partPosition": "1255",
+          "isMainPart": false,
+          "length": 268
+        },
+        {
+          "modelId": 211647471,
+          "inAssembly": true,
+          "name": "Stiffener",
+          "profile": "PL8",
+          "material": "C245-4",
+          "partPosition": "1249",
+          "isMainPart": false,
+          "length": 268
+        },
+        {
+          "modelId": 211647442,
+          "inAssembly": true,
+          "name": "Stiffener",
+          "profile": "PL8",
+          "material": "C245-4",
+          "partPosition": "1249",
+          "isMainPart": false,
+          "length": 268
+        },
+        {
+          "modelId": 211629471,
+          "inAssembly": true,
+          "name": "Балка",
+          "profile": "L75X6_8509_93",
+          "material": "C245-4",
+          "partPosition": "1250",
+          "isMainPart": false,
+          "length": 200
+        },
+        {
+          "modelId": 211626688,
+          "inAssembly": true,
+          "name": "Stiffener",
+          "profile": "PL8",
+          "material": "C245-4",
+          "partPosition": "1249",
+          "isMainPart": false,
+          "length": 268
+        },
+        {
+          "modelId": 211626652,
+          "inAssembly": true,
+          "name": "Stiffener",
+          "profile": "PL8",
+          "material": "C245-4",
+          "partPosition": "1249",
+          "isMainPart": false,
+          "length": 268
+        },
+        {
+          "modelId": 211624543,
+          "inAssembly": true,
+          "name": "Stiffener",
+          "profile": "PL8",
+          "material": "C245-4",
+          "partPosition": "1249",
+          "isMainPart": false,
+          "length": 268
+        },
+        {
+          "modelId": 211624510,
+          "inAssembly": true,
+          "name": "Stiffener",
+          "profile": "PL8",
+          "material": "C245-4",
+          "partPosition": "1249",
+          "isMainPart": false,
+          "length": 268
+        }
+      ],
+      "partsCount": 16,
+      "bolts": [
+        {
+          "modelId": 212697164,
+          "boltSize": 12,
+          "boltStandard": "7798",
+          "tolerance": 2,
+          "holeDiameter": 14,
+          "positionsCount": 2,
+          "isBolt": true
+        },
+        {
+          "modelId": 212696749,
+          "boltSize": 12,
+          "boltStandard": "7798",
+          "tolerance": 2,
+          "holeDiameter": 14,
+          "positionsCount": 2,
+          "isBolt": true
+        },
+        {
+          "modelId": 212696483,
+          "boltSize": 12,
+          "boltStandard": "7798",
+          "tolerance": 2,
+          "holeDiameter": 14,
+          "positionsCount": 2,
+          "isBolt": true
+        },
+        {
+          "modelId": 212696214,
+          "boltSize": 12,
+          "boltStandard": "7798",
+          "tolerance": 2,
+          "holeDiameter": 14,
+          "positionsCount": 2,
+          "isBolt": true
+        },
+        {
+          "modelId": 211681109,
+          "boltSize": 12,
+          "boltStandard": "7798",
+          "tolerance": 2,
+          "holeDiameter": 14,
+          "positionsCount": 2,
+          "isBolt": true
+        },
+        {
+          "modelId": 211680526,
+          "boltSize": 12,
+          "boltStandard": "7798",
+          "tolerance": 2,
+          "holeDiameter": 14,
+          "positionsCount": 2,
+          "isBolt": true
+        },
+        {
+          "modelId": 211629601,
+          "boltSize": 12,
+          "boltStandard": "7798",
+          "tolerance": 2,
+          "holeDiameter": 14,
+          "positionsCount": 3,
+          "isBolt": true
+        }
+      ],
+      "boltsCount": 7,
+      "marks": [
+        {
+          "type": "Mark",
+          "insertionPoint": [
+            -27.493,
+            128.843,
+            0
+          ],
+          "isAssociativeNote": false,
+          "attributeFile": "standard",
+          "boundingBox": {
+            "min": [
+              -71.159,
+              105.343,
+              0
+            ],
+            "max": [
+              16.173,
+              152.343,
+              0
+            ]
+          },
+          "contentElements": [
+            {
+              "type": "PropertyElement",
+              "name": "PART_POS",
+              "value": "1082"
+            }
+          ],
+          "contentText": "1082",
+          "relatedObjects": [
+            {
+              "type": "LeaderLine"
+            },
+            {
+              "type": "Part",
+              "modelId": 211514389,
+              "modelType": "Beam",
+              "name": "Балка",
+              "profile": "I30H1_57837_2017"
+            }
+          ]
+        },
+        {
+          "type": "Mark",
+          "insertionPoint": [
+            843.56,
+            -127.539,
+            0
+          ],
+          "isAssociativeNote": false,
+          "attributeFile": "standard",
+          "boundingBox": {
+            "min": [
+              801.039,
+              -151.039,
+              0
+            ],
+            "max": [
+              886.081,
+              -104.039,
+              0
+            ]
+          },
+          "contentElements": [
+            {
+              "type": "PropertyElement",
+              "name": "PART_POS",
+              "value": "1250"
+            }
+          ],
+          "contentText": "1250",
+          "relatedObjects": [
+            {
+              "type": "LeaderLine"
+            },
+            {
+              "type": "Part",
+              "modelId": 211629471,
+              "modelType": "Beam",
+              "name": "Балка",
+              "profile": "L75X6_8509_93"
+            }
+          ]
+        },
+        {
+          "type": "Mark",
+          "insertionPoint": [
+            106.557,
+            129.186,
+            0
+          ],
+          "isAssociativeNote": false,
+          "attributeFile": "standard",
+          "boundingBox": {
+            "min": [
+              62.891,
+              105.686,
+              0
+            ],
+            "max": [
+              150.223,
+              152.686,
+              0
+            ]
+          },
+          "contentElements": [
+            {
+              "type": "PropertyElement",
+              "name": "PART_POS",
+              "value": "1249"
+            }
+          ],
+          "contentText": "1249",
+          "relatedObjects": [
+            {
+              "type": "LeaderLine"
+            },
+            {
+              "type": "Part",
+              "modelId": 211626688,
+              "modelType": "ContourPlate",
+              "name": "Stiffener",
+              "profile": "PL8"
+            }
+          ]
+        },
+        {
+          "type": "Mark",
+          "insertionPoint": [
+            106.557,
+            -129.186,
+            0
+          ],
+          "isAssociativeNote": false,
+          "attributeFile": "standard",
+          "boundingBox": {
+            "min": [
+              62.891,
+              -152.686,
+              0
+            ],
+            "max": [
+              150.223,
+              -105.686,
+              0
+            ]
+          },
+          "contentElements": [
+            {
+              "type": "PropertyElement",
+              "name": "PART_POS",
+              "value": "1249"
+            }
+          ],
+          "contentText": "1249",
+          "relatedObjects": [
+            {
+              "type": "LeaderLine"
+            },
+            {
+              "type": "Part",
+              "modelId": 211626652,
+              "modelType": "ContourPlate",
+              "name": "Stiffener",
+              "profile": "PL8"
+            }
+          ]
+        },
+        {
+          "type": "Mark",
+          "insertionPoint": [
+            2179.824,
+            168.958,
+            0
+          ],
+          "isAssociativeNote": false,
+          "attributeFile": "standard",
+          "boundingBox": {
+            "min": [
+              2137.303,
+              145.458,
+              0
+            ],
+            "max": [
+              2222.345,
+              192.458,
+              0
+            ]
+          },
+          "contentElements": [
+            {
+              "type": "PropertyElement",
+              "name": "PART_POS",
+              "value": "1256"
+            }
+          ],
+          "contentText": "1256",
+          "relatedObjects": [
+            {
+              "type": "LeaderLine"
+            },
+            {
+              "type": "Part",
+              "modelId": 211648432,
+              "modelType": "ContourPlate",
+              "name": "Stiffener",
+              "profile": "PL8"
+            }
+          ]
+        },
+        {
+          "type": "Mark",
+          "insertionPoint": [
+            2371.824,
+            168.958,
+            0
+          ],
+          "isAssociativeNote": false,
+          "attributeFile": "standard",
+          "boundingBox": {
+            "min": [
+              2329.303,
+              145.458,
+              0
+            ],
+            "max": [
+              2414.345,
+              192.458,
+              0
+            ]
+          },
+          "contentElements": [
+            {
+              "type": "PropertyElement",
+              "name": "PART_POS",
+              "value": "1256"
+            }
+          ],
+          "contentText": "1256",
+          "relatedObjects": [
+            {
+              "type": "LeaderLine"
+            },
+            {
+              "type": "Part",
+              "modelId": 211648260,
+              "modelType": "ContourPlate",
+              "name": "Stiffener",
+              "profile": "PL8"
+            }
+          ]
+        },
+        {
+          "type": "Mark",
+          "insertionPoint": [
+            2008.656,
+            -179.02,
+            0
+          ],
+          "isAssociativeNote": false,
+          "attributeFile": "standard",
+          "boundingBox": {
+            "min": [
+              1967.28,
+              -202.52,
+              0
+            ],
+            "max": [
+              2050.032,
+              -155.52,
+              0
+            ]
+          },
+          "contentElements": [
+            {
+              "type": "PropertyElement",
+              "name": "PART_POS",
+              "value": "1255"
+            }
+          ],
+          "contentText": "1255",
+          "relatedObjects": [
+            {
+              "type": "LeaderLine"
+            },
+            {
+              "type": "Part",
+              "modelId": 211680890,
+              "modelType": "ContourPlate",
+              "name": "Stiffener",
+              "profile": "PL8"
+            }
+          ]
+        },
+        {
+          "type": "Mark",
+          "insertionPoint": [
+            2398.944,
+            -167.066,
+            0
+          ],
+          "isAssociativeNote": false,
+          "attributeFile": "standard",
+          "boundingBox": {
+            "min": [
+              2357.568,
+              -190.566,
+              0
+            ],
+            "max": [
+              2440.32,
+              -143.566,
+              0
+            ]
+          },
+          "contentElements": [
+            {
+              "type": "PropertyElement",
+              "name": "PART_POS",
+              "value": "1255"
+            }
+          ],
+          "contentText": "1255",
+          "relatedObjects": [
+            {
+              "type": "LeaderLine"
+            },
+            {
+              "type": "Part",
+              "modelId": 211648231,
+              "modelType": "ContourPlate",
+              "name": "Stiffener",
+              "profile": "PL8"
+            }
+          ]
+        },
+        {
+          "type": "Mark",
+          "insertionPoint": [
+            923.265,
+            167.077,
+            0
+          ],
+          "isAssociativeNote": false,
+          "attributeFile": "standard",
+          "boundingBox": {
+            "min": [
+              884.162,
+              143.577,
+              0
+            ],
+            "max": [
+              962.368,
+              190.577,
+              0
+            ]
+          },
+          "contentElements": [
+            {
+              "type": "PropertyElement",
+              "name": "PART_POS",
+              "value": "1561"
+            }
+          ],
+          "contentText": "1561",
+          "relatedObjects": [
+            {
+              "type": "LeaderLine"
+            },
+            {
+              "type": "Part",
+              "modelId": 212696105,
+              "modelType": "ContourPlate",
+              "name": "РеброОграждения",
+              "profile": "PL4"
+            }
+          ]
+        },
+        {
+          "type": "Mark",
+          "insertionPoint": [
+            1903.268,
+            167.077,
+            0
+          ],
+          "isAssociativeNote": false,
+          "attributeFile": "standard",
+          "boundingBox": {
+            "min": [
+              1864.165,
+              143.577,
+              0
+            ],
+            "max": [
+              1942.371,
+              190.577,
+              0
+            ]
+          },
+          "contentElements": [
+            {
+              "type": "PropertyElement",
+              "name": "PART_POS",
+              "value": "1561"
+            }
+          ],
+          "contentText": "1561",
+          "relatedObjects": [
+            {
+              "type": "LeaderLine"
+            },
+            {
+              "type": "Part",
+              "modelId": 212696374,
+              "modelType": "ContourPlate",
+              "name": "РеброОграждения",
+              "profile": "PL4"
+            }
+          ]
+        },
+        {
+          "type": "Mark",
+          "insertionPoint": [
+            2531.203,
+            187.961,
+            0
+          ],
+          "isAssociativeNote": false,
+          "attributeFile": "standard",
+          "boundingBox": {
+            "min": [
+              2492.1,
+              164.461,
+              0
+            ],
+            "max": [
+              2570.306,
+              211.461,
+              0
+            ]
+          },
+          "contentElements": [
+            {
+              "type": "PropertyElement",
+              "name": "PART_POS",
+              "value": "1561"
+            }
+          ],
+          "contentText": "1561",
+          "relatedObjects": [
+            {
+              "type": "LeaderLine"
+            },
+            {
+              "type": "Part",
+              "modelId": 212696640,
+              "modelType": "ContourPlate",
+              "name": "РеброОграждения",
+              "profile": "PL4"
+            }
+          ]
+        },
+        {
+          "type": "Mark",
+          "insertionPoint": [
+            3507.268,
+            167.077,
+            0
+          ],
+          "isAssociativeNote": false,
+          "attributeFile": "standard",
+          "boundingBox": {
+            "min": [
+              3468.165,
+              143.577,
+              0
+            ],
+            "max": [
+              3546.371,
+              190.577,
+              0
+            ]
+          },
+          "contentElements": [
+            {
+              "type": "PropertyElement",
+              "name": "PART_POS",
+              "value": "1561"
+            }
+          ],
+          "contentText": "1561",
+          "relatedObjects": [
+            {
+              "type": "LeaderLine"
+            },
+            {
+              "type": "Part",
+              "modelId": 212697055,
+              "modelType": "ContourPlate",
+              "name": "РеброОграждения",
+              "profile": "PL4"
+            }
+          ]
+        },
+        {
+          "type": "Mark",
+          "insertionPoint": [
+            2719.844,
+            131.49,
+            0
+          ],
+          "isAssociativeNote": false,
+          "attributeFile": "standard",
+          "boundingBox": {
+            "min": [
+              2676.178,
+              107.99,
+              0
+            ],
+            "max": [
+              2763.51,
+              154.99,
+              0
+            ]
+          },
+          "contentElements": [
+            {
+              "type": "PropertyElement",
+              "name": "PART_POS",
+              "value": "1249"
+            }
+          ],
+          "contentText": "1249",
+          "relatedObjects": [
+            {
+              "type": "LeaderLine"
+            },
+            {
+              "type": "Part",
+              "modelId": 211647471,
+              "modelType": "ContourPlate",
+              "name": "Stiffener",
+              "profile": "PL8"
+            }
+          ]
+        },
+        {
+          "type": "Mark",
+          "insertionPoint": [
+            3712.127,
+            173.231,
+            0
+          ],
+          "isAssociativeNote": false,
+          "attributeFile": "standard",
+          "boundingBox": {
+            "min": [
+              3668.461,
+              149.731,
+              0
+            ],
+            "max": [
+              3755.793,
+              196.731,
+              0
+            ]
+          },
+          "contentElements": [
+            {
+              "type": "PropertyElement",
+              "name": "PART_POS",
+              "value": "1249"
+            }
+          ],
+          "contentText": "1249",
+          "relatedObjects": [
+            {
+              "type": "LeaderLine"
+            },
+            {
+              "type": "Part",
+              "modelId": 211624543,
+              "modelType": "ContourPlate",
+              "name": "Stiffener",
+              "profile": "PL8"
+            }
+          ]
+        },
+        {
+          "type": "Mark",
+          "insertionPoint": [
+            2706.56,
+            -129.186,
+            0
+          ],
+          "isAssociativeNote": false,
+          "attributeFile": "standard",
+          "boundingBox": {
+            "min": [
+              2662.894,
+              -152.686,
+              0
+            ],
+            "max": [
+              2750.226,
+              -105.686,
+              0
+            ]
+          },
+          "contentElements": [
+            {
+              "type": "PropertyElement",
+              "name": "PART_POS",
+              "value": "1249"
+            }
+          ],
+          "contentText": "1249",
+          "relatedObjects": [
+            {
+              "type": "LeaderLine"
+            },
+            {
+              "type": "Part",
+              "modelId": 211647442,
+              "modelType": "ContourPlate",
+              "name": "Stiffener",
+              "profile": "PL8"
+            }
+          ]
+        },
+        {
+          "type": "Mark",
+          "insertionPoint": [
+            3523.218,
+            -138.375,
+            0
+          ],
+          "isAssociativeNote": false,
+          "attributeFile": "standard",
+          "boundingBox": {
+            "min": [
+              3479.552,
+              -161.875,
+              0
+            ],
+            "max": [
+              3566.884,
+              -114.875,
+              0
+            ]
+          },
+          "contentElements": [
+            {
+              "type": "PropertyElement",
+              "name": "PART_POS",
+              "value": "1249"
+            }
+          ],
+          "contentText": "1249",
+          "relatedObjects": [
+            {
+              "type": "LeaderLine"
+            },
+            {
+              "type": "Part",
+              "modelId": 211624510,
+              "modelType": "ContourPlate",
+              "name": "Stiffener",
+              "profile": "PL8"
+            }
+          ]
+        }
+      ],
+      "marksCount": 16,
+      "dimensionSets": [
+        {
+          "distance": 200,
+          "leftTagLineOffset": 1.5,
+          "rightTagLineOffset": 1.5,
+          "attributeFile": "standard",
+          "dimensionType": "RelativeAndAbsolute",
+          "extensionLine": "No",
+          "shortDimension": "Outside",
+          "format": "Automatic/Whole",
+          "textHeight": 3.5,
+          "placing": "Free",
+          "segmentsCount": 6,
+          "orientation": "horizontal",
+          "upDirection": [
+            0,
+            -1,
+            0
+          ],
+          "segments": [
+            {
+              "start": [
+                3614.003,
+                -99,
+                0
+              ],
+              "end": [
+                3660,
+                -99,
+                0
+              ],
+              "length": 45.997,
+              "distance": 201,
+              "upDirection": [
+                0,
+                -1,
+                0
+              ],
+              "value": "{\n46}\n"
+            },
+            {
+              "start": [
+                2654,
+                -99,
+                0
+              ],
+              "end": [
+                3614.003,
+                -99,
+                0
+              ],
+              "length": 960.003,
+              "distance": 201,
+              "upDirection": [
+                0,
+                -1,
+                0
+              ],
+              "value": "{\n960}\n"
+            },
+            {
+              "start": [
+                2320,
+                -184,
+                0
+              ],
+              "end": [
+                2654,
+                -99,
+                0
+              ],
+              "length": 344.646,
+              "distance": 116,
+              "upDirection": [
+                0,
+                -1,
+                0
+              ],
+              "value": "{\n334}\n"
+            },
+            {
+              "start": [
+                2128,
+                -184,
+                0
+              ],
+              "end": [
+                2320,
+                -184,
+                0
+              ],
+              "length": 192,
+              "distance": 116,
+              "upDirection": [
+                0,
+                -1,
+                0
+              ],
+              "value": "{\n192}\n"
+            },
+            {
+              "start": [
+                53.997,
+                -99,
+                0
+              ],
+              "end": [
+                2128,
+                -184,
+                0
+              ],
+              "length": 2075.744,
+              "distance": 201,
+              "upDirection": [
+                0,
+                -1,
+                0
+              ],
+              "value": "{\n2074}\n"
+            },
+            {
+              "start": [
+                0,
+                -100,
+                0
+              ],
+              "end": [
+                53.997,
+                -99,
+                0
+              ],
+              "length": 54.006,
+              "distance": 200,
+              "upDirection": [
+                0,
+                -1,
+                0
+              ],
+              "value": "{\n54}\n"
+            }
+          ],
+          "pointsCount": 7,
+          "points": [
+            [
+              0,
+              -100,
+              0
+            ],
+            [
+              53.997,
+              -99,
+              0
+            ],
+            [
+              2128,
+              -184,
+              0
+            ],
+            [
+              2320,
+              -184,
+              0
+            ],
+            [
+              2654,
+              -99,
+              0
+            ],
+            [
+              3614.003,
+              -99,
+              0
+            ],
+            [
+              3660,
+              -99,
+              0
+            ]
+          ],
+          "steps": [
+            54.006,
+            2075.744,
+            192,
+            344.646,
+            960.003,
+            45.997
+          ],
+          "pointsOrderedAlongDimension": [
+            [
+              0,
+              -100,
+              0
+            ],
+            [
+              53.997,
+              -99,
+              0
+            ],
+            [
+              2128,
+              -184,
+              0
+            ],
+            [
+              2320,
+              -184,
+              0
+            ],
+            [
+              2654,
+              -99,
+              0
+            ],
+            [
+              3614.003,
+              -99,
+              0
+            ],
+            [
+              3660,
+              -99,
+              0
+            ]
+          ],
+          "projectedSteps": [
+            53.997,
+            2074.003,
+            192.0,
+            334.0,
+            960.003,
+            45.997
+          ],
+          "displayedValues": [
+            "46",
+            "960",
+            "334",
+            "192",
+            "2074",
+            "54"
+          ],
+          "dimensionLineAngleDeg": 0.0
+        },
+        {
+          "distance": 210.23,
+          "leftTagLineOffset": 1.5,
+          "rightTagLineOffset": 1.5,
+          "attributeFile": "standard",
+          "dimensionType": "RelativeAndAbsolute",
+          "extensionLine": "No",
+          "shortDimension": "Outside",
+          "format": "Automatic/Whole",
+          "textHeight": 3.5,
+          "placing": "Fixed",
+          "segmentsCount": 10,
+          "orientation": "horizontal",
+          "upDirection": [
+            0,
+            1,
+            0
+          ],
+          "segments": [
+            {
+              "start": [
+                3614.003,
+                99,
+                0
+              ],
+              "end": [
+                3660,
+                99,
+                0
+              ],
+              "length": 45.997,
+              "distance": 211.23,
+              "upDirection": [
+                0,
+                1,
+                0
+              ],
+              "value": "{\n46}\n"
+            },
+            {
+              "start": [
+                3464,
+                170,
+                0
+              ],
+              "end": [
+                3614.003,
+                99,
+                0
+              ],
+              "length": 165.957,
+              "distance": 140.23,
+              "upDirection": [
+                0,
+                1,
+                0
+              ],
+              "value": "{\n150}\n"
+            },
+            {
+              "start": [
+                2654,
+                100,
+                0
+              ],
+              "end": [
+                3464,
+                170,
+                0
+              ],
+              "length": 813.019,
+              "distance": 210.23,
+              "upDirection": [
+                0,
+                1,
+                0
+              ],
+              "value": "{\n810}\n"
+            },
+            {
+              "start": [
+                2584,
+                170,
+                0
+              ],
+              "end": [
+                2654,
+                100,
+                0
+              ],
+              "length": 98.995,
+              "distance": 140.23,
+              "upDirection": [
+                0,
+                1,
+                0
+              ],
+              "value": "{\n70}\n"
+            },
+            {
+              "start": [
+                2320,
+                141.454,
+                0
+              ],
+              "end": [
+                2584,
+                170,
+                0
+              ],
+              "length": 265.539,
+              "distance": 168.776,
+              "upDirection": [
+                0,
+                1,
+                0
+              ],
+              "value": "{\n264}\n"
+            },
+            {
+              "start": [
+                2128,
+                141.454,
+                0
+              ],
+              "end": [
+                2320,
+                141.454,
+                0
+              ],
+              "length": 192,
+              "distance": 168.776,
+              "upDirection": [
+                0,
+                1,
+                0
+              ],
+              "value": "{\n192}\n"
+            },
+            {
+              "start": [
+                1860,
+                170,
+                0
+              ],
+              "end": [
+                2128,
+                141.454,
+                0
+              ],
+              "length": 269.516,
+              "distance": 140.23,
+              "upDirection": [
+                0,
+                1,
+                0
+              ],
+              "value": "{\n268}\n"
+            },
+            {
+              "start": [
+                879.997,
+                170,
+                0
+              ],
+              "end": [
+                1860,
+                170,
+                0
+              ],
+              "length": 980.003,
+              "distance": 140.23,
+              "upDirection": [
+                0,
+                1,
+                0
+              ],
+              "value": "{\n980}\n"
+            },
+            {
+              "start": [
+                53.997,
+                99,
+                0
+              ],
+              "end": [
+                879.997,
+                170,
+                0
+              ],
+              "length": 829.046,
+              "distance": 211.23,
+              "upDirection": [
+                0,
+                1,
+                0
+              ],
+              "value": "{\n826}\n"
+            },
+            {
+              "start": [
+                0,
+                100,
+                0
+              ],
+              "end": [
+                53.997,
+                99,
+                0
+              ],
+              "length": 54.006,
+              "distance": 210.23,
+              "upDirection": [
+                0,
+                1,
+                0
+              ],
+              "value": "{\n54}\n"
+            }
+          ],
+          "pointsCount": 11,
+          "points": [
+            [
+              0,
+              100,
+              0
+            ],
+            [
+              53.997,
+              99,
+              0
+            ],
+            [
+              879.997,
+              170,
+              0
+            ],
+            [
+              1860,
+              170,
+              0
+            ],
+            [
+              2128,
+              141.454,
+              0
+            ],
+            [
+              2320,
+              141.454,
+              0
+            ],
+            [
+              2584,
+              170,
+              0
+            ],
+            [
+              2654,
+              100,
+              0
+            ],
+            [
+              3464,
+              170,
+              0
+            ],
+            [
+              3614.003,
+              99,
+              0
+            ],
+            [
+              3660,
+              99,
+              0
+            ]
+          ],
+          "steps": [
+            54.006,
+            829.046,
+            980.003,
+            269.516,
+            192,
+            265.539,
+            98.995,
+            813.019,
+            165.957,
+            45.997
+          ],
+          "pointsOrderedAlongDimension": [
+            [
+              3660,
+              99,
+              0
+            ],
+            [
+              3614.003,
+              99,
+              0
+            ],
+            [
+              3464,
+              170,
+              0
+            ],
+            [
+              2654,
+              100,
+              0
+            ],
+            [
+              2584,
+              170,
+              0
+            ],
+            [
+              2320,
+              141.454,
+              0
+            ],
+            [
+              2128,
+              141.454,
+              0
+            ],
+            [
+              1860,
+              170,
+              0
+            ],
+            [
+              879.997,
+              170,
+              0
+            ],
+            [
+              53.997,
+              99,
+              0
+            ],
+            [
+              0,
+              100,
+              0
+            ]
+          ],
+          "projectedSteps": [
+            45.997,
+            150.003,
+            810.0,
+            70.0,
+            264.0,
+            192.0,
+            268.0,
+            980.003,
+            826.0,
+            53.997
+          ],
+          "displayedValues": [
+            "46",
+            "150",
+            "810",
+            "70",
+            "264",
+            "192",
+            "268",
+            "980",
+            "826",
+            "54"
+          ],
+          "dimensionLineAngleDeg": 0.0
+        }
+      ],
+      "dimensionSetsCount": 2,
+      "otherDimensions": [],
+      "sectionMarks": [],
+      "sectionMarksCount": 0,
+      "detailMarks": [],
+      "detailMarksCount": 0,
+      "texts": []
+    },
+    {
+      "index": 3,
+      "viewType": "SectionView",
+      "name": "2",
+      "attributeFile": "",
+      "scale": 10,
+      "origin": [
+        77.979,
+        147.963,
+        0
+      ],
+      "frameOrigin": [
+        -22.802,
+        -18.2,
+        0
+      ],
+      "width": 47.997,
+      "height": 57.676,
+      "shortening": {
+        "cutParts": true,
+        "cutPartType": "BothDirections",
+        "minimumLength": 200,
+        "offset": 1,
+        "skewParts": false
+      },
+      "unfoldedView": false,
+      "reflectedView": false,
+      "undeformedView": false,
+      "displayCoordinateSystem": {
+        "origin": [
+          3907.832,
+          -280,
+          6413
+        ],
+        "axisX": [
+          0,
+          1,
+          0
+        ],
+        "axisY": [
+          0,
+          0,
+          1
+        ]
+      },
+      "viewCoordinateSystem": {
+        "origin": [
+          3907.832,
+          -280,
+          6413
+        ],
+        "axisX": [
+          0,
+          1,
+          0
+        ],
+        "axisY": [
+          0,
+          0,
+          1
+        ]
+      },
+      "restrictionBox": {
+        "min": [
+          -170.67,
+          -209.833,
+          -140.575
+        ],
+        "max": [
+          184.67,
+          181.198,
+          0
+        ]
+      },
+      "axisAlignedBoundingBox": {
+        "min": [
+          55.177,
+          129.763,
+          0
+        ],
+        "max": [
+          103.174,
+          187.439,
+          0
+        ],
+        "width": 47.997,
+        "height": 57.676
+      },
+      "objectTypeCounts": {
+        "Mark": 3,
+        "Bolt": 7,
+        "LeaderLine": 3,
+        "Part": 16
+      },
+      "parts": [
+        {
+          "modelId": 211626688,
+          "inAssembly": true,
+          "name": "Stiffener",
+          "profile": "PL8",
+          "material": "C245-4",
+          "partPosition": "1249",
+          "isMainPart": false,
+          "length": 268
+        },
+        {
+          "modelId": 211624543,
+          "inAssembly": true,
+          "name": "Stiffener",
+          "profile": "PL8",
+          "material": "C245-4",
+          "partPosition": "1249",
+          "isMainPart": false,
+          "length": 268
+        },
+        {
+          "modelId": 211626652,
+          "inAssembly": true,
+          "name": "Stiffener",
+          "profile": "PL8",
+          "material": "C245-4",
+          "partPosition": "1249",
+          "isMainPart": false,
+          "length": 268
+        },
+        {
+          "modelId": 211624510,
+          "inAssembly": true,
+          "name": "Stiffener",
+          "profile": "PL8",
+          "material": "C245-4",
+          "partPosition": "1249",
+          "isMainPart": false,
+          "length": 268
+        },
+        {
+          "modelId": 211647471,
+          "inAssembly": true,
+          "name": "Stiffener",
+          "profile": "PL8",
+          "material": "C245-4",
+          "partPosition": "1249",
+          "isMainPart": false,
+          "length": 268
+        },
+        {
+          "modelId": 211647442,
+          "inAssembly": true,
+          "name": "Stiffener",
+          "profile": "PL8",
+          "material": "C245-4",
+          "partPosition": "1249",
+          "isMainPart": false,
+          "length": 268
+        },
+        {
+          "modelId": 211629471,
+          "inAssembly": true,
+          "name": "Балка",
+          "profile": "L75X6_8509_93",
+          "material": "C245-4",
+          "partPosition": "1250",
+          "isMainPart": false,
+          "length": 200
+        },
+        {
+          "modelId": 211648231,
+          "inAssembly": true,
+          "name": "Stiffener",
+          "profile": "PL8",
+          "material": "C245-4",
+          "partPosition": "1255",
+          "isMainPart": false,
+          "length": 268
+        },
+        {
+          "modelId": 211648260,
+          "inAssembly": true,
+          "name": "Stiffener",
+          "profile": "PL8",
+          "material": "C245-4",
+          "partPosition": "1256",
+          "isMainPart": false,
+          "length": 281
+        },
+        {
+          "modelId": 211648432,
+          "inAssembly": true,
+          "name": "Stiffener",
+          "profile": "PL8",
+          "material": "C245-4",
+          "partPosition": "1256",
+          "isMainPart": false,
+          "length": 281
+        },
+        {
+          "modelId": 211680890,
+          "inAssembly": true,
+          "name": "Stiffener",
+          "profile": "PL8",
+          "material": "C245-4",
+          "partPosition": "1255",
+          "isMainPart": false,
+          "length": 268
+        },
+        {
+          "modelId": 211514389,
+          "inAssembly": true,
+          "name": "Балка",
+          "profile": "I30H1_57837_2017",
+          "material": "C245-4",
+          "partPosition": "1082",
+          "isMainPart": true,
+          "length": 3660
+        },
+        {
+          "modelId": 212697055,
+          "inAssembly": true,
+          "name": "РеброОграждения",
+          "profile": "PL4",
+          "material": "C235",
+          "partPosition": "1561",
+          "isMainPart": false,
+          "length": 166
+        },
+        {
+          "modelId": 212696640,
+          "inAssembly": true,
+          "name": "РеброОграждения",
+          "profile": "PL4",
+          "material": "C235",
+          "partPosition": "1561",
+          "isMainPart": false,
+          "length": 166
+        },
+        {
+          "modelId": 212696374,
+          "inAssembly": true,
+          "name": "РеброОграждения",
+          "profile": "PL4",
+          "material": "C235",
+          "partPosition": "1561",
+          "isMainPart": false,
+          "length": 166
+        },
+        {
+          "modelId": 212696105,
+          "inAssembly": true,
+          "name": "РеброОграждения",
+          "profile": "PL4",
+          "material": "C235",
+          "partPosition": "1561",
+          "isMainPart": false,
+          "length": 166
+        }
+      ],
+      "partsCount": 16,
+      "bolts": [
+        {
+          "modelId": 212697164,
+          "boltSize": 12,
+          "boltStandard": "7798",
+          "tolerance": 2,
+          "holeDiameter": 14,
+          "positionsCount": 2,
+          "isBolt": true
+        },
+        {
+          "modelId": 212696749,
+          "boltSize": 12,
+          "boltStandard": "7798",
+          "tolerance": 2,
+          "holeDiameter": 14,
+          "positionsCount": 2,
+          "isBolt": true
+        },
+        {
+          "modelId": 212696483,
+          "boltSize": 12,
+          "boltStandard": "7798",
+          "tolerance": 2,
+          "holeDiameter": 14,
+          "positionsCount": 2,
+          "isBolt": true
+        },
+        {
+          "modelId": 212696214,
+          "boltSize": 12,
+          "boltStandard": "7798",
+          "tolerance": 2,
+          "holeDiameter": 14,
+          "positionsCount": 2,
+          "isBolt": true
+        },
+        {
+          "modelId": 211681109,
+          "boltSize": 12,
+          "boltStandard": "7798",
+          "tolerance": 2,
+          "holeDiameter": 14,
+          "positionsCount": 2,
+          "isBolt": true
+        },
+        {
+          "modelId": 211629601,
+          "boltSize": 12,
+          "boltStandard": "7798",
+          "tolerance": 2,
+          "holeDiameter": 14,
+          "positionsCount": 3,
+          "isBolt": true
+        },
+        {
+          "modelId": 211680526,
+          "boltSize": 12,
+          "boltStandard": "7798",
+          "tolerance": 2,
+          "holeDiameter": 14,
+          "positionsCount": 2,
+          "isBolt": true
+        }
+      ],
+      "boltsCount": 7,
+      "marks": [
+        {
+          "type": "Mark",
+          "insertionPoint": [
+            40.223,
+            199.005,
+            0
+          ],
+          "isAssociativeNote": false,
+          "attributeFile": "standard",
+          "boundingBox": {
+            "min": [
+              -3.443,
+              175.505,
+              0
+            ],
+            "max": [
+              83.889,
+              222.505,
+              0
+            ]
+          },
+          "contentElements": [
+            {
+              "type": "PropertyElement",
+              "name": "PART_POS",
+              "value": "1082"
+            }
+          ],
+          "contentText": "1082",
+          "relatedObjects": [
+            {
+              "type": "LeaderLine"
+            },
+            {
+              "type": "Part",
+              "modelId": 211514389,
+              "modelType": "Beam",
+              "name": "Балка",
+              "profile": "I30H1_57837_2017"
+            }
+          ]
+        },
+        {
+          "type": "Mark",
+          "insertionPoint": [
+            -149.352,
+            41.606,
+            0
+          ],
+          "isAssociativeNote": false,
+          "attributeFile": "standard",
+          "boundingBox": {
+            "min": [
+              -193.018,
+              18.106,
+              0
+            ],
+            "max": [
+              -105.686,
+              65.106,
+              0
+            ]
+          },
+          "contentElements": [
+            {
+              "type": "PropertyElement",
+              "name": "PART_POS",
+              "value": "1249"
+            }
+          ],
+          "contentText": "1249",
+          "relatedObjects": [
+            {
+              "type": "LeaderLine"
+            },
+            {
+              "type": "Part",
+              "modelId": 211626688,
+              "modelType": "ContourPlate",
+              "name": "Stiffener",
+              "profile": "PL8"
+            }
+          ]
+        },
+        {
+          "type": "Mark",
+          "insertionPoint": [
+            173.281,
+            247.259,
+            0
+          ],
+          "isAssociativeNote": false,
+          "attributeFile": "standard",
+          "boundingBox": {
+            "min": [
+              129.615,
+              223.759,
+              0
+            ],
+            "max": [
+              216.947,
+              270.759,
+              0
+            ]
+          },
+          "contentElements": [
+            {
+              "type": "PropertyElement",
+              "name": "PART_POS",
+              "value": "1249"
+            }
+          ],
+          "contentText": "1249",
+          "relatedObjects": [
+            {
+              "type": "LeaderLine"
+            },
+            {
+              "type": "Part",
+              "modelId": 211626652,
+              "modelType": "ContourPlate",
+              "name": "Stiffener",
+              "profile": "PL8"
+            }
+          ]
+        }
+      ],
+      "marksCount": 3,
+      "dimensionSets": [],
+      "dimensionSetsCount": 0,
+      "otherDimensions": [],
+      "sectionMarks": [],
+      "sectionMarksCount": 0,
+      "detailMarks": [],
+      "detailMarksCount": 0,
+      "texts": []
+    },
+    {
+      "index": 4,
+      "viewType": "SectionView",
+      "name": "3",
+      "attributeFile": "",
+      "scale": 10,
+      "origin": [
+        115.849,
+        149.098,
+        0
+      ],
+      "frameOrigin": [
+        -16.734,
+        -23.932,
+        0
+      ],
+      "width": 48.309,
+      "height": 66.393,
+      "shortening": {
+        "cutParts": true,
+        "cutPartType": "BothDirections",
+        "minimumLength": 200,
+        "offset": 1,
+        "skewParts": false
+      },
+      "unfoldedView": false,
+      "reflectedView": false,
+      "undeformedView": false,
+      "displayCoordinateSystem": {
+        "origin": [
+          3179,
+          -280,
+          6413
+        ],
+        "axisX": [
+          0,
+          1,
+          0
+        ],
+        "axisY": [
+          0,
+          0,
+          1
+        ]
+      },
+      "viewCoordinateSystem": {
+        "origin": [
+          3179,
+          -280,
+          6413
+        ],
+        "axisX": [
+          0,
+          1,
+          0
+        ],
+        "axisY": [
+          0,
+          0,
+          1
+        ]
+      },
+      "restrictionBox": {
+        "min": [
+          -170.67,
+          -231.593,
+          -123.293
+        ],
+        "max": [
+          184.67,
+          147,
+          0
+        ]
+      },
+      "axisAlignedBoundingBox": {
+        "min": [
+          99.115,
+          125.166,
+          0
+        ],
+        "max": [
+          147.424,
+          191.559,
+          0
+        ],
+        "width": 48.309,
+        "height": 66.393
+      },
+      "objectTypeCounts": {
+        "StraightDimensionSet": 2,
+        "LeaderLine": 3,
+        "Mark": 3,
+        "Bolt": 7,
+        "Part": 16
+      },
+      "parts": [
+        {
+          "modelId": 211514389,
+          "inAssembly": true,
+          "name": "Балка",
+          "profile": "I30H1_57837_2017",
+          "material": "C245-4",
+          "partPosition": "1082",
+          "isMainPart": true,
+          "length": 3660
+        },
+        {
+          "modelId": 212697055,
+          "inAssembly": true,
+          "name": "РеброОграждения",
+          "profile": "PL4",
+          "material": "C235",
+          "partPosition": "1561",
+          "isMainPart": false,
+          "length": 166
+        },
+        {
+          "modelId": 212696640,
+          "inAssembly": true,
+          "name": "РеброОграждения",
+          "profile": "PL4",
+          "material": "C235",
+          "partPosition": "1561",
+          "isMainPart": false,
+          "length": 166
+        },
+        {
+          "modelId": 212696374,
+          "inAssembly": true,
+          "name": "РеброОграждения",
+          "profile": "PL4",
+          "material": "C235",
+          "partPosition": "1561",
+          "isMainPart": false,
+          "length": 166
+        },
+        {
+          "modelId": 212696105,
+          "inAssembly": true,
+          "name": "РеброОграждения",
+          "profile": "PL4",
+          "material": "C235",
+          "partPosition": "1561",
+          "isMainPart": false,
+          "length": 166
+        },
+        {
+          "modelId": 211680890,
+          "inAssembly": true,
+          "name": "Stiffener",
+          "profile": "PL8",
+          "material": "C245-4",
+          "partPosition": "1255",
+          "isMainPart": false,
+          "length": 268
+        },
+        {
+          "modelId": 211648432,
+          "inAssembly": true,
+          "name": "Stiffener",
+          "profile": "PL8",
+          "material": "C245-4",
+          "partPosition": "1256",
+          "isMainPart": false,
+          "length": 281
+        },
+        {
+          "modelId": 211648260,
+          "inAssembly": true,
+          "name": "Stiffener",
+          "profile": "PL8",
+          "material": "C245-4",
+          "partPosition": "1256",
+          "isMainPart": false,
+          "length": 281
+        },
+        {
+          "modelId": 211648231,
+          "inAssembly": true,
+          "name": "Stiffener",
+          "profile": "PL8",
+          "material": "C245-4",
+          "partPosition": "1255",
+          "isMainPart": false,
+          "length": 268
+        },
+        {
+          "modelId": 211647471,
+          "inAssembly": true,
+          "name": "Stiffener",
+          "profile": "PL8",
+          "material": "C245-4",
+          "partPosition": "1249",
+          "isMainPart": false,
+          "length": 268
+        },
+        {
+          "modelId": 211647442,
+          "inAssembly": true,
+          "name": "Stiffener",
+          "profile": "PL8",
+          "material": "C245-4",
+          "partPosition": "1249",
+          "isMainPart": false,
+          "length": 268
+        },
+        {
+          "modelId": 211629471,
+          "inAssembly": true,
+          "name": "Балка",
+          "profile": "L75X6_8509_93",
+          "material": "C245-4",
+          "partPosition": "1250",
+          "isMainPart": false,
+          "length": 200
+        },
+        {
+          "modelId": 211626688,
+          "inAssembly": true,
+          "name": "Stiffener",
+          "profile": "PL8",
+          "material": "C245-4",
+          "partPosition": "1249",
+          "isMainPart": false,
+          "length": 268
+        },
+        {
+          "modelId": 211626652,
+          "inAssembly": true,
+          "name": "Stiffener",
+          "profile": "PL8",
+          "material": "C245-4",
+          "partPosition": "1249",
+          "isMainPart": false,
+          "length": 268
+        },
+        {
+          "modelId": 211624543,
+          "inAssembly": true,
+          "name": "Stiffener",
+          "profile": "PL8",
+          "material": "C245-4",
+          "partPosition": "1249",
+          "isMainPart": false,
+          "length": 268
+        },
+        {
+          "modelId": 211624510,
+          "inAssembly": true,
+          "name": "Stiffener",
+          "profile": "PL8",
+          "material": "C245-4",
+          "partPosition": "1249",
+          "isMainPart": false,
+          "length": 268
+        }
+      ],
+      "partsCount": 16,
+      "bolts": [
+        {
+          "modelId": 212697164,
+          "boltSize": 12,
+          "boltStandard": "7798",
+          "tolerance": 2,
+          "holeDiameter": 14,
+          "positionsCount": 2,
+          "isBolt": true
+        },
+        {
+          "modelId": 212696749,
+          "boltSize": 12,
+          "boltStandard": "7798",
+          "tolerance": 2,
+          "holeDiameter": 14,
+          "positionsCount": 2,
+          "isBolt": true
+        },
+        {
+          "modelId": 212696483,
+          "boltSize": 12,
+          "boltStandard": "7798",
+          "tolerance": 2,
+          "holeDiameter": 14,
+          "positionsCount": 2,
+          "isBolt": true
+        },
+        {
+          "modelId": 212696214,
+          "boltSize": 12,
+          "boltStandard": "7798",
+          "tolerance": 2,
+          "holeDiameter": 14,
+          "positionsCount": 2,
+          "isBolt": true
+        },
+        {
+          "modelId": 211681109,
+          "boltSize": 12,
+          "boltStandard": "7798",
+          "tolerance": 2,
+          "holeDiameter": 14,
+          "positionsCount": 2,
+          "isBolt": true
+        },
+        {
+          "modelId": 211680526,
+          "boltSize": 12,
+          "boltStandard": "7798",
+          "tolerance": 2,
+          "holeDiameter": 14,
+          "positionsCount": 2,
+          "isBolt": true
+        },
+        {
+          "modelId": 211629601,
+          "boltSize": 12,
+          "boltStandard": "7798",
+          "tolerance": 2,
+          "holeDiameter": 14,
+          "positionsCount": 3,
+          "isBolt": true
+        }
+      ],
+      "boltsCount": 7,
+      "marks": [
+        {
+          "type": "Mark",
+          "insertionPoint": [
+            181.591,
+            226.851,
+            0
+          ],
+          "isAssociativeNote": false,
+          "attributeFile": "standard",
+          "boundingBox": {
+            "min": [
+              82.441,
+              203.351,
+              0
+            ],
+            "max": [
+              280.741,
+              250.351,
+              0
+            ]
+          },
+          "contentElements": [
+            {
+              "type": "PropertyElement",
+              "name": "albl_Number_of_bolts",
+              "value": "3"
+            },
+            {
+              "type": "SpaceElement"
+            },
+            {
+              "type": "TextElement",
+              "value": "отв."
+            },
+            {
+              "type": "SpaceElement"
+            },
+            {
+              "type": "SymbolElement"
+            },
+            {
+              "type": "SpaceElement"
+            },
+            {
+              "type": "LengthPropertyElement",
+              "name": "HOLE.DIAMETER",
+              "value": "14"
+            }
+          ],
+          "contentText": "3 отв.  14",
+          "relatedObjects": [
+            {
+              "type": "LeaderLine"
+            },
+            {
+              "type": "Bolt",
+              "modelId": 211629601,
+              "modelType": "BoltArray",
+              "boltSize": 12,
+              "boltStandard": "7798",
+              "holeDiameter": 14,
+              "positionsCount": 3
+            }
+          ]
+        },
+        {
+          "type": "Mark",
+          "insertionPoint": [
+            -88.678,
+            -180.823,
+            0
+          ],
+          "isAssociativeNote": false,
+          "attributeFile": "standard",
+          "boundingBox": {
+            "min": [
+              -132.344,
+              -204.323,
+              0
+            ],
+            "max": [
+              -45.012,
+              -157.323,
+              0
+            ]
+          },
+          "contentElements": [
+            {
+              "type": "PropertyElement",
+              "name": "PART_POS",
+              "value": "1082"
+            }
+          ],
+          "contentText": "1082",
+          "relatedObjects": [
+            {
+              "type": "LeaderLine"
+            },
+            {
+              "type": "Part",
+              "modelId": 211514389,
+              "modelType": "Beam",
+              "name": "Балка",
+              "profile": "I30H1_57837_2017"
+            }
+          ]
+        },
+        {
+          "type": "Mark",
+          "insertionPoint": [
+            -77.668,
+            76.212,
+            0
+          ],
+          "isAssociativeNote": false,
+          "attributeFile": "standard",
+          "boundingBox": {
+            "min": [
+              -120.189,
+              52.712,
+              0
+            ],
+            "max": [
+              -35.147,
+              99.712,
+              0
+            ]
+          },
+          "contentElements": [
+            {
+              "type": "PropertyElement",
+              "name": "PART_POS",
+              "value": "1250"
+            }
+          ],
+          "contentText": "1250",
+          "relatedObjects": [
+            {
+              "type": "LeaderLine"
+            },
+            {
+              "type": "Part",
+              "modelId": 211629471,
+              "modelType": "Beam",
+              "name": "Балка",
+              "profile": "L75X6_8509_93"
+            }
+          ]
+        }
+      ],
+      "marksCount": 3,
+      "dimensionSets": [
+        {
+          "distance": 99.726,
+          "leftTagLineOffset": 1.5,
+          "rightTagLineOffset": 1.5,
+          "attributeFile": "standard",
+          "dimensionType": "Relative",
+          "extensionLine": "No",
+          "shortDimension": "Outside",
+          "format": "Automatic/Whole",
+          "textHeight": 3.5,
+          "placing": "Fixed",
+          "segmentsCount": 4,
+          "orientation": "vertical",
+          "upDirection": [
+            1,
+            0,
+            0
+          ],
+          "segments": [
+            {
+              "start": [
+                49,
+                70,
+                0
+              ],
+              "end": [
+                100,
+                147,
+                0
+              ],
+              "length": 92.358,
+              "distance": 150.726,
+              "upDirection": [
+                1,
+                0,
+                0
+              ],
+              "value": "{\n77}\n"
+            },
+            {
+              "start": [
+                49,
+                0,
+                0
+              ],
+              "end": [
+                49,
+                70,
+                0
+              ],
+              "length": 70,
+              "distance": 150.726,
+              "upDirection": [
+                1,
+                0,
+                0
+              ],
+              "value": "{\n70}\n"
+            },
+            {
+              "start": [
+                49,
+                -70,
+                0
+              ],
+              "end": [
+                49,
+                0,
+                0
+              ],
+              "length": 70,
+              "distance": 150.726,
+              "upDirection": [
+                1,
+                0,
+                0
+              ],
+              "value": "{\n70}\n"
+            },
+            {
+              "start": [
+                100,
+                -147,
+                0
+              ],
+              "end": [
+                49,
+                -70,
+                0
+              ],
+              "length": 92.358,
+              "distance": 99.726,
+              "upDirection": [
+                1,
+                0,
+                0
+              ],
+              "value": "{\n77}\n"
+            }
+          ],
+          "pointsCount": 5,
+          "points": [
+            [
+              100,
+              -147,
+              0
+            ],
+            [
+              49,
+              -70,
+              0
+            ],
+            [
+              49,
+              0,
+              0
+            ],
+            [
+              49,
+              70,
+              0
+            ],
+            [
+              100,
+              147,
+              0
+            ]
+          ],
+          "steps": [
+            92.358,
+            70,
+            70,
+            92.358
+          ],
+          "pointsOrderedAlongDimension": [
+            [
+              100,
+              -147,
+              0
+            ],
+            [
+              49,
+              -70,
+              0
+            ],
+            [
+              49,
+              0,
+              0
+            ],
+            [
+              49,
+              70,
+              0
+            ],
+            [
+              100,
+              147,
+              0
+            ]
+          ],
+          "projectedSteps": [
+            77.0,
+            70.0,
+            70.0,
+            77.0
+          ],
+          "displayedValues": [
+            "77",
+            "70",
+            "70",
+            "77"
+          ],
+          "dimensionLineAngleDeg": 90.0
+        },
+        {
+          "distance": 98.104,
+          "leftTagLineOffset": 1.5,
+          "rightTagLineOffset": 1.5,
+          "attributeFile": "standard",
+          "dimensionType": "Relative",
+          "extensionLine": "No",
+          "shortDimension": "Outside",
+          "format": "Automatic/Whole",
+          "textHeight": 3.5,
+          "placing": "Fixed",
+          "segmentsCount": 1,
+          "orientation": "horizontal",
+          "upDirection": [
+            0,
+            1,
+            0
+          ],
+          "segments": [
+            {
+              "start": [
+                0,
+                147,
+                0
+              ],
+              "end": [
+                49,
+                -70,
+                0
+              ],
+              "length": 222.463,
+              "distance": 98.104,
+              "upDirection": [
+                0,
+                1,
+                0
+              ],
+              "value": "{\n49}\n"
+            }
+          ],
+          "pointsCount": 2,
+          "points": [
+            [
+              0,
+              147,
+              0
+            ],
+            [
+              49,
+              -70,
+              0
+            ]
+          ],
+          "steps": [
+            222.463
+          ],
+          "pointsOrderedAlongDimension": [
+            [
+              49,
+              -70,
+              0
+            ],
+            [
+              0,
+              147,
+              0
+            ]
+          ],
+          "projectedSteps": [
+            49.0
+          ],
+          "displayedValues": [
+            "49"
+          ],
+          "dimensionLineAngleDeg": 0.0
+        }
+      ],
+      "dimensionSetsCount": 2,
+      "otherDimensions": [],
+      "sectionMarks": [],
+      "sectionMarksCount": 0,
+      "detailMarks": [],
+      "detailMarksCount": 0,
+      "texts": []
+    },
+    {
+      "index": 5,
+      "viewType": "SectionView",
+      "name": "4",
+      "attributeFile": "",
+      "scale": 10,
+      "origin": [
+        184.692,
+        148.996,
+        0
+      ],
+      "frameOrigin": [
+        -41.964,
+        -20.7,
+        0
+      ],
+      "width": 63.299,
+      "height": 63.47,
+      "shortening": {
+        "cutParts": true,
+        "cutPartType": "BothDirections",
+        "minimumLength": 200,
+        "offset": 1,
+        "skewParts": false
+      },
+      "unfoldedView": false,
+      "reflectedView": false,
+      "undeformedView": false,
+      "displayCoordinateSystem": {
+        "origin": [
+          2081.974,
+          -280,
+          6413
+        ],
+        "axisX": [
+          0,
+          1,
+          0
+        ],
+        "axisY": [
+          0,
+          0,
+          1
+        ]
+      },
+      "viewCoordinateSystem": {
+        "origin": [
+          2081.974,
+          -280,
+          6413
+        ],
+        "axisX": [
+          0,
+          1,
+          0
+        ],
+        "axisY": [
+          0,
+          0,
+          1
+        ]
+      },
+      "restrictionBox": {
+        "min": [
+          -170.67,
+          -193.913,
+          -130
+        ],
+        "max": [
+          184.67,
+          174.24,
+          0
+        ]
+      },
+      "axisAlignedBoundingBox": {
+        "min": [
+          142.727,
+          128.296,
+          0
+        ],
+        "max": [
+          206.026,
+          191.766,
+          0
+        ],
+        "width": 63.299,
+        "height": 63.47
+      },
+      "objectTypeCounts": {
+        "StraightDimensionSet": 2,
+        "LeaderLine": 3,
+        "Mark": 3,
+        "Bolt": 7,
+        "Part": 16
+      },
+      "parts": [
+        {
+          "modelId": 211514389,
+          "inAssembly": true,
+          "name": "Балка",
+          "profile": "I30H1_57837_2017",
+          "material": "C245-4",
+          "partPosition": "1082",
+          "isMainPart": true,
+          "length": 3660
+        },
+        {
+          "modelId": 212697055,
+          "inAssembly": true,
+          "name": "РеброОграждения",
+          "profile": "PL4",
+          "material": "C235",
+          "partPosition": "1561",
+          "isMainPart": false,
+          "length": 166
+        },
+        {
+          "modelId": 212696640,
+          "inAssembly": true,
+          "name": "РеброОграждения",
+          "profile": "PL4",
+          "material": "C235",
+          "partPosition": "1561",
+          "isMainPart": false,
+          "length": 166
+        },
+        {
+          "modelId": 212696374,
+          "inAssembly": true,
+          "name": "РеброОграждения",
+          "profile": "PL4",
+          "material": "C235",
+          "partPosition": "1561",
+          "isMainPart": false,
+          "length": 166
+        },
+        {
+          "modelId": 212696105,
+          "inAssembly": true,
+          "name": "РеброОграждения",
+          "profile": "PL4",
+          "material": "C235",
+          "partPosition": "1561",
+          "isMainPart": false,
+          "length": 166
+        },
+        {
+          "modelId": 211680890,
+          "inAssembly": true,
+          "name": "Stiffener",
+          "profile": "PL8",
+          "material": "C245-4",
+          "partPosition": "1255",
+          "isMainPart": false,
+          "length": 268
+        },
+        {
+          "modelId": 211648432,
+          "inAssembly": true,
+          "name": "Stiffener",
+          "profile": "PL8",
+          "material": "C245-4",
+          "partPosition": "1256",
+          "isMainPart": false,
+          "length": 281
+        },
+        {
+          "modelId": 211648260,
+          "inAssembly": true,
+          "name": "Stiffener",
+          "profile": "PL8",
+          "material": "C245-4",
+          "partPosition": "1256",
+          "isMainPart": false,
+          "length": 281
+        },
+        {
+          "modelId": 211648231,
+          "inAssembly": true,
+          "name": "Stiffener",
+          "profile": "PL8",
+          "material": "C245-4",
+          "partPosition": "1255",
+          "isMainPart": false,
+          "length": 268
+        },
+        {
+          "modelId": 211647471,
+          "inAssembly": true,
+          "name": "Stiffener",
+          "profile": "PL8",
+          "material": "C245-4",
+          "partPosition": "1249",
+          "isMainPart": false,
+          "length": 268
+        },
+        {
+          "modelId": 211647442,
+          "inAssembly": true,
+          "name": "Stiffener",
+          "profile": "PL8",
+          "material": "C245-4",
+          "partPosition": "1249",
+          "isMainPart": false,
+          "length": 268
+        },
+        {
+          "modelId": 211629471,
+          "inAssembly": true,
+          "name": "Балка",
+          "profile": "L75X6_8509_93",
+          "material": "C245-4",
+          "partPosition": "1250",
+          "isMainPart": false,
+          "length": 200
+        },
+        {
+          "modelId": 211626688,
+          "inAssembly": true,
+          "name": "Stiffener",
+          "profile": "PL8",
+          "material": "C245-4",
+          "partPosition": "1249",
+          "isMainPart": false,
+          "length": 268
+        },
+        {
+          "modelId": 211626652,
+          "inAssembly": true,
+          "name": "Stiffener",
+          "profile": "PL8",
+          "material": "C245-4",
+          "partPosition": "1249",
+          "isMainPart": false,
+          "length": 268
+        },
+        {
+          "modelId": 211624543,
+          "inAssembly": true,
+          "name": "Stiffener",
+          "profile": "PL8",
+          "material": "C245-4",
+          "partPosition": "1249",
+          "isMainPart": false,
+          "length": 268
+        },
+        {
+          "modelId": 211624510,
+          "inAssembly": true,
+          "name": "Stiffener",
+          "profile": "PL8",
+          "material": "C245-4",
+          "partPosition": "1249",
+          "isMainPart": false,
+          "length": 268
+        }
+      ],
+      "partsCount": 16,
+      "bolts": [
+        {
+          "modelId": 212697164,
+          "boltSize": 12,
+          "boltStandard": "7798",
+          "tolerance": 2,
+          "holeDiameter": 14,
+          "positionsCount": 2,
+          "isBolt": true
+        },
+        {
+          "modelId": 212696749,
+          "boltSize": 12,
+          "boltStandard": "7798",
+          "tolerance": 2,
+          "holeDiameter": 14,
+          "positionsCount": 2,
+          "isBolt": true
+        },
+        {
+          "modelId": 212696483,
+          "boltSize": 12,
+          "boltStandard": "7798",
+          "tolerance": 2,
+          "holeDiameter": 14,
+          "positionsCount": 2,
+          "isBolt": true
+        },
+        {
+          "modelId": 212696214,
+          "boltSize": 12,
+          "boltStandard": "7798",
+          "tolerance": 2,
+          "holeDiameter": 14,
+          "positionsCount": 2,
+          "isBolt": true
+        },
+        {
+          "modelId": 211681109,
+          "boltSize": 12,
+          "boltStandard": "7798",
+          "tolerance": 2,
+          "holeDiameter": 14,
+          "positionsCount": 2,
+          "isBolt": true
+        },
+        {
+          "modelId": 211680526,
+          "boltSize": 12,
+          "boltStandard": "7798",
+          "tolerance": 2,
+          "holeDiameter": 14,
+          "positionsCount": 2,
+          "isBolt": true
+        },
+        {
+          "modelId": 211629601,
+          "boltSize": 12,
+          "boltStandard": "7798",
+          "tolerance": 2,
+          "holeDiameter": 14,
+          "positionsCount": 3,
+          "isBolt": true
+        }
+      ],
+      "boltsCount": 7,
+      "marks": [
+        {
+          "type": "Mark",
+          "insertionPoint": [
+            -284.347,
+            280.198,
+            0
+          ],
+          "isAssociativeNote": false,
+          "attributeFile": "standard",
+          "boundingBox": {
+            "min": [
+              -384.642,
+              256.698,
+              0
+            ],
+            "max": [
+              -184.052,
+              303.698,
+              0
+            ]
+          },
+          "contentElements": [
+            {
+              "type": "PropertyElement",
+              "name": "albl_Number_of_bolts",
+              "value": "2"
+            },
+            {
+              "type": "SpaceElement"
+            },
+            {
+              "type": "TextElement",
+              "value": "отв."
+            },
+            {
+              "type": "SpaceElement"
+            },
+            {
+              "type": "SymbolElement"
+            },
+            {
+              "type": "SpaceElement"
+            },
+            {
+              "type": "LengthPropertyElement",
+              "name": "HOLE.DIAMETER",
+              "value": "14"
+            }
+          ],
+          "contentText": "2 отв.  14",
+          "relatedObjects": [
+            {
+              "type": "LeaderLine"
+            },
+            {
+              "type": "Bolt",
+              "modelId": 212696483,
+              "modelType": "BoltArray",
+              "boltSize": 12,
+              "boltStandard": "7798",
+              "holeDiameter": 14,
+              "positionsCount": 2
+            }
+          ]
+        },
+        {
+          "type": "Mark",
+          "insertionPoint": [
+            134.68,
+            228.941,
+            0
+          ],
+          "isAssociativeNote": false,
+          "attributeFile": "standard",
+          "boundingBox": {
+            "min": [
+              91.014,
+              205.441,
+              0
+            ],
+            "max": [
+              178.346,
+              252.441,
+              0
+            ]
+          },
+          "contentElements": [
+            {
+              "type": "PropertyElement",
+              "name": "PART_POS",
+              "value": "1082"
+            }
+          ],
+          "contentText": "1082",
+          "relatedObjects": [
+            {
+              "type": "LeaderLine"
+            },
+            {
+              "type": "Part",
+              "modelId": 211514389,
+              "modelType": "Beam",
+              "name": "Балка",
+              "profile": "I30H1_57837_2017"
+            }
+          ]
+        },
+        {
+          "type": "Mark",
+          "insertionPoint": [
+            -50.594,
+            -1.764,
+            0
+          ],
+          "isAssociativeNote": false,
+          "attributeFile": "standard",
+          "boundingBox": {
+            "min": [
+              -89.697,
+              -25.264,
+              0
+            ],
+            "max": [
+              -11.491,
+              21.736,
+              0
+            ]
+          },
+          "contentElements": [
+            {
+              "type": "PropertyElement",
+              "name": "PART_POS",
+              "value": "1561"
+            }
+          ],
+          "contentText": "1561",
+          "relatedObjects": [
+            {
+              "type": "LeaderLine"
+            },
+            {
+              "type": "Part",
+              "modelId": 212696374,
+              "modelType": "ContourPlate",
+              "name": "РеброОграждения",
+              "profile": "PL4"
+            }
+          ]
+        }
+      ],
+      "marksCount": 3,
+      "dimensionSets": [
+        {
+          "distance": 143.953,
+          "leftTagLineOffset": 1.5,
+          "rightTagLineOffset": 1.5,
+          "attributeFile": "standard",
+          "dimensionType": "Relative",
+          "extensionLine": "No",
+          "shortDimension": "Outside",
+          "format": "Automatic/Whole",
+          "textHeight": 3.5,
+          "placing": "Fixed",
+          "segmentsCount": 3,
+          "orientation": "vertical",
+          "upDirection": [
+            -1,
+            0,
+            0
+          ],
+          "segments": [
+            {
+              "start": [
+                -135,
+                105,
+                0
+              ],
+              "end": [
+                -100,
+                147,
+                0
+              ],
+              "length": 54.672,
+              "distance": 108.953,
+              "upDirection": [
+                -1,
+                0,
+                0
+              ],
+              "value": "{\n42}\n"
+            },
+            {
+              "start": [
+                -135,
+                55,
+                0
+              ],
+              "end": [
+                -135,
+                105,
+                0
+              ],
+              "length": 50,
+              "distance": 108.953,
+              "upDirection": [
+                -1,
+                0,
+                0
+              ],
+              "value": "{\n50}\n"
+            },
+            {
+              "start": [
+                -100,
+                -147,
+                0
+              ],
+              "end": [
+                -135,
+                55,
+                0
+              ],
+              "length": 205.01,
+              "distance": 143.953,
+              "upDirection": [
+                -1,
+                0,
+                0
+              ],
+              "value": "{\n202}\n"
+            }
+          ],
+          "pointsCount": 4,
+          "points": [
+            [
+              -100,
+              -147,
+              0
+            ],
+            [
+              -135,
+              55,
+              0
+            ],
+            [
+              -135,
+              105,
+              0
+            ],
+            [
+              -100,
+              147,
+              0
+            ]
+          ],
+          "steps": [
+            205.01,
+            50,
+            54.672
+          ],
+          "pointsOrderedAlongDimension": [
+            [
+              -100,
+              147,
+              0
+            ],
+            [
+              -135,
+              105,
+              0
+            ],
+            [
+              -135,
+              55,
+              0
+            ],
+            [
+              -100,
+              -147,
+              0
+            ]
+          ],
+          "projectedSteps": [
+            42.0,
+            50.0,
+            202.0
+          ],
+          "displayedValues": [
+            "42",
+            "50",
+            "202"
+          ],
+          "dimensionLineAngleDeg": 90.0
+        },
+        {
+          "distance": 190.747,
+          "leftTagLineOffset": 1.5,
+          "rightTagLineOffset": 1.5,
+          "attributeFile": "standard",
+          "dimensionType": "Relative",
+          "extensionLine": "No",
+          "shortDimension": "Outside",
+          "format": "Automatic/Whole",
+          "textHeight": 3.5,
+          "placing": "Fixed",
+          "segmentsCount": 1,
+          "orientation": "horizontal",
+          "upDirection": [
+            0,
+            1,
+            0
+          ],
+          "segments": [
+            {
+              "start": [
+                -135,
+                55,
+                0
+              ],
+              "end": [
+                0,
+                147,
+                0
+              ],
+              "length": 163.368,
+              "distance": 190.747,
+              "upDirection": [
+                0,
+                1,
+                0
+              ],
+              "value": "{\n135}\n"
+            }
+          ],
+          "pointsCount": 2,
+          "points": [
+            [
+              -135,
+              55,
+              0
+            ],
+            [
+              0,
+              147,
+              0
+            ]
+          ],
+          "steps": [
+            163.368
+          ],
+          "pointsOrderedAlongDimension": [
+            [
+              0,
+              147,
+              0
+            ],
+            [
+              -135,
+              55,
+              0
+            ]
+          ],
+          "projectedSteps": [
+            135.0
+          ],
+          "displayedValues": [
+            "135"
+          ],
+          "dimensionLineAngleDeg": 0.0
+        }
+      ],
+      "dimensionSetsCount": 2,
+      "otherDimensions": [],
+      "sectionMarks": [],
+      "sectionMarksCount": 0,
+      "detailMarks": [],
+      "detailMarksCount": 0,
+      "texts": []
+    },
+    {
+      "index": 6,
+      "viewType": "SectionView",
+      "name": "5",
+      "attributeFile": "",
+      "scale": 10,
+      "origin": [
+        228.399,
+        149.66,
+        0
+      ],
+      "frameOrigin": [
+        -24.488,
+        -24.83,
+        0
+      ],
+      "width": 72.206,
+      "height": 67.78,
+      "shortening": {
+        "cutParts": true,
+        "cutPartType": "BothDirections",
+        "minimumLength": 200,
+        "offset": 1,
+        "skewParts": false
+      },
+      "unfoldedView": false,
+      "reflectedView": false,
+      "undeformedView": false,
+      "displayCoordinateSystem": {
+        "origin": [
+          1811.323,
+          -280,
+          6413
+        ],
+        "axisX": [
+          0,
+          1,
+          0
+        ],
+        "axisY": [
+          0,
+          0,
+          1
+        ]
+      },
+      "viewCoordinateSystem": {
+        "origin": [
+          1811.323,
+          -280,
+          6413
+        ],
+        "axisX": [
+          0,
+          1,
+          0
+        ],
+        "axisY": [
+          0,
+          0,
+          1
+        ]
+      },
+      "restrictionBox": {
+        "min": [
+          -170.67,
+          -210.481,
+          -110
+        ],
+        "max": [
+          184.67,
+          179.519,
+          0
+        ]
+      },
+      "axisAlignedBoundingBox": {
+        "min": [
+          203.91,
+          124.83,
+          0
+        ],
+        "max": [
+          276.116,
+          192.61,
+          0
+        ],
+        "width": 72.206,
+        "height": 67.78
+      },
+      "objectTypeCounts": {
+        "StraightDimensionSet": 2,
+        "LeaderLine": 4,
+        "Mark": 4,
+        "Bolt": 7,
+        "Part": 16
+      },
+      "parts": [
+        {
+          "modelId": 211514389,
+          "inAssembly": true,
+          "name": "Балка",
+          "profile": "I30H1_57837_2017",
+          "material": "C245-4",
+          "partPosition": "1082",
+          "isMainPart": true,
+          "length": 3660
+        },
+        {
+          "modelId": 212697055,
+          "inAssembly": true,
+          "name": "РеброОграждения",
+          "profile": "PL4",
+          "material": "C235",
+          "partPosition": "1561",
+          "isMainPart": false,
+          "length": 166
+        },
+        {
+          "modelId": 212696640,
+          "inAssembly": true,
+          "name": "РеброОграждения",
+          "profile": "PL4",
+          "material": "C235",
+          "partPosition": "1561",
+          "isMainPart": false,
+          "length": 166
+        },
+        {
+          "modelId": 212696374,
+          "inAssembly": true,
+          "name": "РеброОграждения",
+          "profile": "PL4",
+          "material": "C235",
+          "partPosition": "1561",
+          "isMainPart": false,
+          "length": 166
+        },
+        {
+          "modelId": 212696105,
+          "inAssembly": true,
+          "name": "РеброОграждения",
+          "profile": "PL4",
+          "material": "C235",
+          "partPosition": "1561",
+          "isMainPart": false,
+          "length": 166
+        },
+        {
+          "modelId": 211680890,
+          "inAssembly": true,
+          "name": "Stiffener",
+          "profile": "PL8",
+          "material": "C245-4",
+          "partPosition": "1255",
+          "isMainPart": false,
+          "length": 268
+        },
+        {
+          "modelId": 211648432,
+          "inAssembly": true,
+          "name": "Stiffener",
+          "profile": "PL8",
+          "material": "C245-4",
+          "partPosition": "1256",
+          "isMainPart": false,
+          "length": 281
+        },
+        {
+          "modelId": 211648260,
+          "inAssembly": true,
+          "name": "Stiffener",
+          "profile": "PL8",
+          "material": "C245-4",
+          "partPosition": "1256",
+          "isMainPart": false,
+          "length": 281
+        },
+        {
+          "modelId": 211648231,
+          "inAssembly": true,
+          "name": "Stiffener",
+          "profile": "PL8",
+          "material": "C245-4",
+          "partPosition": "1255",
+          "isMainPart": false,
+          "length": 268
+        },
+        {
+          "modelId": 211647471,
+          "inAssembly": true,
+          "name": "Stiffener",
+          "profile": "PL8",
+          "material": "C245-4",
+          "partPosition": "1249",
+          "isMainPart": false,
+          "length": 268
+        },
+        {
+          "modelId": 211647442,
+          "inAssembly": true,
+          "name": "Stiffener",
+          "profile": "PL8",
+          "material": "C245-4",
+          "partPosition": "1249",
+          "isMainPart": false,
+          "length": 268
+        },
+        {
+          "modelId": 211629471,
+          "inAssembly": true,
+          "name": "Балка",
+          "profile": "L75X6_8509_93",
+          "material": "C245-4",
+          "partPosition": "1250",
+          "isMainPart": false,
+          "length": 200
+        },
+        {
+          "modelId": 211626688,
+          "inAssembly": true,
+          "name": "Stiffener",
+          "profile": "PL8",
+          "material": "C245-4",
+          "partPosition": "1249",
+          "isMainPart": false,
+          "length": 268
+        },
+        {
+          "modelId": 211626652,
+          "inAssembly": true,
+          "name": "Stiffener",
+          "profile": "PL8",
+          "material": "C245-4",
+          "partPosition": "1249",
+          "isMainPart": false,
+          "length": 268
+        },
+        {
+          "modelId": 211624543,
+          "inAssembly": true,
+          "name": "Stiffener",
+          "profile": "PL8",
+          "material": "C245-4",
+          "partPosition": "1249",
+          "isMainPart": false,
+          "length": 268
+        },
+        {
+          "modelId": 211624510,
+          "inAssembly": true,
+          "name": "Stiffener",
+          "profile": "PL8",
+          "material": "C245-4",
+          "partPosition": "1249",
+          "isMainPart": false,
+          "length": 268
+        }
+      ],
+      "partsCount": 16,
+      "bolts": [
+        {
+          "modelId": 212697164,
+          "boltSize": 12,
+          "boltStandard": "7798",
+          "tolerance": 2,
+          "holeDiameter": 14,
+          "positionsCount": 2,
+          "isBolt": true
+        },
+        {
+          "modelId": 212696749,
+          "boltSize": 12,
+          "boltStandard": "7798",
+          "tolerance": 2,
+          "holeDiameter": 14,
+          "positionsCount": 2,
+          "isBolt": true
+        },
+        {
+          "modelId": 212696483,
+          "boltSize": 12,
+          "boltStandard": "7798",
+          "tolerance": 2,
+          "holeDiameter": 14,
+          "positionsCount": 2,
+          "isBolt": true
+        },
+        {
+          "modelId": 212696214,
+          "boltSize": 12,
+          "boltStandard": "7798",
+          "tolerance": 2,
+          "holeDiameter": 14,
+          "positionsCount": 2,
+          "isBolt": true
+        },
+        {
+          "modelId": 211681109,
+          "boltSize": 12,
+          "boltStandard": "7798",
+          "tolerance": 2,
+          "holeDiameter": 14,
+          "positionsCount": 2,
+          "isBolt": true
+        },
+        {
+          "modelId": 211680526,
+          "boltSize": 12,
+          "boltStandard": "7798",
+          "tolerance": 2,
+          "holeDiameter": 14,
+          "positionsCount": 2,
+          "isBolt": true
+        },
+        {
+          "modelId": 211629601,
+          "boltSize": 12,
+          "boltStandard": "7798",
+          "tolerance": 2,
+          "holeDiameter": 14,
+          "positionsCount": 3,
+          "isBolt": true
+        }
+      ],
+      "boltsCount": 7,
+      "marks": [
+        {
+          "type": "Mark",
+          "insertionPoint": [
+            341.883,
+            265.232,
+            0
+          ],
+          "isAssociativeNote": false,
+          "attributeFile": "standard",
+          "boundingBox": {
+            "min": [
+              241.588,
+              241.732,
+              0
+            ],
+            "max": [
+              442.178,
+              288.732,
+              0
+            ]
+          },
+          "contentElements": [
+            {
+              "type": "PropertyElement",
+              "name": "albl_Number_of_bolts",
+              "value": "2"
+            },
+            {
+              "type": "SpaceElement"
+            },
+            {
+              "type": "TextElement",
+              "value": "отв."
+            },
+            {
+              "type": "SpaceElement"
+            },
+            {
+              "type": "SymbolElement"
+            },
+            {
+              "type": "SpaceElement"
+            },
+            {
+              "type": "LengthPropertyElement",
+              "name": "HOLE.DIAMETER",
+              "value": "14"
+            }
+          ],
+          "contentText": "2 отв.  14",
+          "relatedObjects": [
+            {
+              "type": "LeaderLine"
+            },
+            {
+              "type": "Bolt",
+              "modelId": 211681109,
+              "modelType": "BoltArray",
+              "boltSize": 12,
+              "boltStandard": "7798",
+              "holeDiameter": 14,
+              "positionsCount": 2
+            }
+          ]
+        },
+        {
+          "type": "Mark",
+          "insertionPoint": [
+            49.663,
+            -189.797,
+            0
+          ],
+          "isAssociativeNote": false,
+          "attributeFile": "standard",
+          "boundingBox": {
+            "min": [
+              5.997,
+              -213.297,
+              0
+            ],
+            "max": [
+              93.329,
+              -166.297,
+              0
+            ]
+          },
+          "contentElements": [
+            {
+              "type": "PropertyElement",
+              "name": "PART_POS",
+              "value": "1082"
+            }
+          ],
+          "contentText": "1082",
+          "relatedObjects": [
+            {
+              "type": "LeaderLine"
+            },
+            {
+              "type": "Part",
+              "modelId": 211514389,
+              "modelType": "Beam",
+              "name": "Балка",
+              "profile": "I30H1_57837_2017"
+            }
+          ]
+        },
+        {
+          "type": "Mark",
+          "insertionPoint": [
+            206.284,
+            -91.147,
+            0
+          ],
+          "isAssociativeNote": false,
+          "attributeFile": "standard",
+          "boundingBox": {
+            "min": [
+              164.908,
+              -114.647,
+              0
+            ],
+            "max": [
+              247.66,
+              -67.647,
+              0
+            ]
+          },
+          "contentElements": [
+            {
+              "type": "PropertyElement",
+              "name": "PART_POS",
+              "value": "1255"
+            }
+          ],
+          "contentText": "1255",
+          "relatedObjects": [
+            {
+              "type": "LeaderLine"
+            },
+            {
+              "type": "Part",
+              "modelId": 211680890,
+              "modelType": "ContourPlate",
+              "name": "Stiffener",
+              "profile": "PL8"
+            }
+          ]
+        },
+        {
+          "type": "Mark",
+          "insertionPoint": [
+            -167.362,
+            -73.1,
+            0
+          ],
+          "isAssociativeNote": false,
+          "attributeFile": "standard",
+          "boundingBox": {
+            "min": [
+              -209.883,
+              -96.6,
+              0
+            ],
+            "max": [
+              -124.841,
+              -49.6,
+              0
+            ]
+          },
+          "contentElements": [
+            {
+              "type": "PropertyElement",
+              "name": "PART_POS",
+              "value": "1256"
+            }
+          ],
+          "contentText": "1256",
+          "relatedObjects": [
+            {
+              "type": "LeaderLine"
+            },
+            {
+              "type": "Part",
+              "modelId": 211648432,
+              "modelType": "ContourPlate",
+              "name": "Stiffener",
+              "profile": "PL8"
+            }
+          ]
+        }
+      ],
+      "marksCount": 4,
+      "dimensionSets": [
+        {
+          "distance": 266.283,
+          "leftTagLineOffset": 1.5,
+          "rightTagLineOffset": 1.5,
+          "attributeFile": "standard",
+          "dimensionType": "Relative",
+          "extensionLine": "No",
+          "shortDimension": "Outside",
+          "format": "Automatic/Whole",
+          "textHeight": 3.5,
+          "placing": "Fixed",
+          "segmentsCount": 3,
+          "orientation": "vertical",
+          "upDirection": [
+            1,
+            0,
+            0
+          ],
+          "segments": [
+            {
+              "start": [
+                147,
+                97,
+                0
+              ],
+              "end": [
+                100,
+                147,
+                0
+              ],
+              "length": 68.622,
+              "distance": 219.283,
+              "upDirection": [
+                1,
+                0,
+                0
+              ],
+              "value": "{\n50}\n"
+            },
+            {
+              "start": [
+                147,
+                -3,
+                0
+              ],
+              "end": [
+                147,
+                97,
+                0
+              ],
+              "length": 100,
+              "distance": 219.283,
+              "upDirection": [
+                1,
+                0,
+                0
+              ],
+              "value": "{\n100}\n"
+            },
+            {
+              "start": [
+                100,
+                -147,
+                0
+              ],
+              "end": [
+                147,
+                -3,
+                0
+              ],
+              "length": 151.476,
+              "distance": 266.283,
+              "upDirection": [
+                1,
+                0,
+                0
+              ],
+              "value": "{\n144}\n"
+            }
+          ],
+          "pointsCount": 4,
+          "points": [
+            [
+              100,
+              -147,
+              0
+            ],
+            [
+              147,
+              -3,
+              0
+            ],
+            [
+              147,
+              97,
+              0
+            ],
+            [
+              100,
+              147,
+              0
+            ]
+          ],
+          "steps": [
+            151.476,
+            100,
+            68.622
+          ],
+          "pointsOrderedAlongDimension": [
+            [
+              100,
+              -147,
+              0
+            ],
+            [
+              147,
+              -3,
+              0
+            ],
+            [
+              147,
+              97,
+              0
+            ],
+            [
+              100,
+              147,
+              0
+            ]
+          ],
+          "projectedSteps": [
+            144.0,
+            100.0,
+            50.0
+          ],
+          "displayedValues": [
+            "50",
+            "100",
+            "144"
+          ],
+          "dimensionLineAngleDeg": 90.0
+        },
+        {
+          "distance": 103,
+          "leftTagLineOffset": 1.5,
+          "rightTagLineOffset": 1.5,
+          "attributeFile": "standard",
+          "dimensionType": "Relative",
+          "extensionLine": "No",
+          "shortDimension": "Outside",
+          "format": "Automatic/Whole",
+          "textHeight": 3.5,
+          "placing": "Free",
+          "segmentsCount": 2,
+          "orientation": "horizontal",
+          "upDirection": [
+            0,
+            1,
+            0
+          ],
+          "segments": [
+            {
+              "start": [
+                0,
+                147,
+                0
+              ],
+              "end": [
+                147,
+                -3,
+                0
+              ],
+              "length": 210.021,
+              "distance": 103,
+              "upDirection": [
+                0,
+                1,
+                0
+              ],
+              "value": "{\n147}\n"
+            },
+            {
+              "start": [
+                -160,
+                147,
+                0
+              ],
+              "end": [
+                0,
+                147,
+                0
+              ],
+              "length": 160,
+              "distance": 103,
+              "upDirection": [
+                0,
+                1,
+                0
+              ],
+              "value": "{\n160}\n"
+            }
+          ],
+          "pointsCount": 3,
+          "points": [
+            [
+              -160,
+              147,
+              0
+            ],
+            [
+              0,
+              147,
+              0
+            ],
+            [
+              147,
+              -3,
+              0
+            ]
+          ],
+          "steps": [
+            160,
+            210.021
+          ],
+          "pointsOrderedAlongDimension": [
+            [
+              147,
+              -3,
+              0
+            ],
+            [
+              0,
+              147,
+              0
+            ],
+            [
+              -160,
+              147,
+              0
+            ]
+          ],
+          "projectedSteps": [
+            147.0,
+            160.0
+          ],
+          "displayedValues": [
+            "147",
+            "160"
+          ],
+          "dimensionLineAngleDeg": 0.0
+        }
+      ],
+      "dimensionSetsCount": 2,
+      "otherDimensions": [],
+      "sectionMarks": [],
+      "sectionMarksCount": 0,
+      "detailMarks": [],
+      "detailMarksCount": 0,
+      "texts": []
+    },
+    {
+      "index": 7,
+      "viewType": "SectionView",
+      "name": "6",
+      "attributeFile": "",
+      "scale": 10,
+      "origin": [
+        317.109,
+        149.07,
+        0
+      ],
+      "frameOrigin": [
+        -42.368,
+        -20.7,
+        0
+      ],
+      "width": 64.496,
+      "height": 63.244,
+      "shortening": {
+        "cutParts": true,
+        "cutPartType": "BothDirections",
+        "minimumLength": 200,
+        "offset": 1,
+        "skewParts": false
+      },
+      "unfoldedView": false,
+      "reflectedView": false,
+      "undeformedView": false,
+      "displayCoordinateSystem": {
+        "origin": [
+          493.316,
+          -280,
+          6413
+        ],
+        "axisX": [
+          0,
+          1,
+          0
+        ],
+        "axisY": [
+          0,
+          0,
+          1
+        ]
+      },
+      "viewCoordinateSystem": {
+        "origin": [
+          493.316,
+          -280,
+          6413
+        ],
+        "axisX": [
+          0,
+          1,
+          0
+        ],
+        "axisY": [
+          0,
+          0,
+          1
+        ]
+      },
+      "restrictionBox": {
+        "min": [
+          -170.67,
+          -219.552,
+          -120
+        ],
+        "max": [
+          184.67,
+          170.448,
+          0
+        ]
+      },
+      "axisAlignedBoundingBox": {
+        "min": [
+          274.74,
+          128.37,
+          0
+        ],
+        "max": [
+          339.237,
+          191.614,
+          0
+        ],
+        "width": 64.496,
+        "height": 63.244
+      },
+      "objectTypeCounts": {
+        "LeaderLine": 3,
+        "Mark": 3,
+        "Bolt": 7,
+        "Part": 16,
+        "StraightDimensionSet": 2
+      },
+      "parts": [
+        {
+          "modelId": 211514389,
+          "inAssembly": true,
+          "name": "Балка",
+          "profile": "I30H1_57837_2017",
+          "material": "C245-4",
+          "partPosition": "1082",
+          "isMainPart": true,
+          "length": 3660
+        },
+        {
+          "modelId": 212697055,
+          "inAssembly": true,
+          "name": "РеброОграждения",
+          "profile": "PL4",
+          "material": "C235",
+          "partPosition": "1561",
+          "isMainPart": false,
+          "length": 166
+        },
+        {
+          "modelId": 212696640,
+          "inAssembly": true,
+          "name": "РеброОграждения",
+          "profile": "PL4",
+          "material": "C235",
+          "partPosition": "1561",
+          "isMainPart": false,
+          "length": 166
+        },
+        {
+          "modelId": 212696374,
+          "inAssembly": true,
+          "name": "РеброОграждения",
+          "profile": "PL4",
+          "material": "C235",
+          "partPosition": "1561",
+          "isMainPart": false,
+          "length": 166
+        },
+        {
+          "modelId": 212696105,
+          "inAssembly": true,
+          "name": "РеброОграждения",
+          "profile": "PL4",
+          "material": "C235",
+          "partPosition": "1561",
+          "isMainPart": false,
+          "length": 166
+        },
+        {
+          "modelId": 211680890,
+          "inAssembly": true,
+          "name": "Stiffener",
+          "profile": "PL8",
+          "material": "C245-4",
+          "partPosition": "1255",
+          "isMainPart": false,
+          "length": 268
+        },
+        {
+          "modelId": 211648432,
+          "inAssembly": true,
+          "name": "Stiffener",
+          "profile": "PL8",
+          "material": "C245-4",
+          "partPosition": "1256",
+          "isMainPart": false,
+          "length": 281
+        },
+        {
+          "modelId": 211648260,
+          "inAssembly": true,
+          "name": "Stiffener",
+          "profile": "PL8",
+          "material": "C245-4",
+          "partPosition": "1256",
+          "isMainPart": false,
+          "length": 281
+        },
+        {
+          "modelId": 211648231,
+          "inAssembly": true,
+          "name": "Stiffener",
+          "profile": "PL8",
+          "material": "C245-4",
+          "partPosition": "1255",
+          "isMainPart": false,
+          "length": 268
+        },
+        {
+          "modelId": 211647471,
+          "inAssembly": true,
+          "name": "Stiffener",
+          "profile": "PL8",
+          "material": "C245-4",
+          "partPosition": "1249",
+          "isMainPart": false,
+          "length": 268
+        },
+        {
+          "modelId": 211647442,
+          "inAssembly": true,
+          "name": "Stiffener",
+          "profile": "PL8",
+          "material": "C245-4",
+          "partPosition": "1249",
+          "isMainPart": false,
+          "length": 268
+        },
+        {
+          "modelId": 211629471,
+          "inAssembly": true,
+          "name": "Балка",
+          "profile": "L75X6_8509_93",
+          "material": "C245-4",
+          "partPosition": "1250",
+          "isMainPart": false,
+          "length": 200
+        },
+        {
+          "modelId": 211626688,
+          "inAssembly": true,
+          "name": "Stiffener",
+          "profile": "PL8",
+          "material": "C245-4",
+          "partPosition": "1249",
+          "isMainPart": false,
+          "length": 268
+        },
+        {
+          "modelId": 211626652,
+          "inAssembly": true,
+          "name": "Stiffener",
+          "profile": "PL8",
+          "material": "C245-4",
+          "partPosition": "1249",
+          "isMainPart": false,
+          "length": 268
+        },
+        {
+          "modelId": 211624543,
+          "inAssembly": true,
+          "name": "Stiffener",
+          "profile": "PL8",
+          "material": "C245-4",
+          "partPosition": "1249",
+          "isMainPart": false,
+          "length": 268
+        },
+        {
+          "modelId": 211624510,
+          "inAssembly": true,
+          "name": "Stiffener",
+          "profile": "PL8",
+          "material": "C245-4",
+          "partPosition": "1249",
+          "isMainPart": false,
+          "length": 268
+        }
+      ],
+      "partsCount": 16,
+      "bolts": [
+        {
+          "modelId": 212697164,
+          "boltSize": 12,
+          "boltStandard": "7798",
+          "tolerance": 2,
+          "holeDiameter": 14,
+          "positionsCount": 2,
+          "isBolt": true
+        },
+        {
+          "modelId": 212696749,
+          "boltSize": 12,
+          "boltStandard": "7798",
+          "tolerance": 2,
+          "holeDiameter": 14,
+          "positionsCount": 2,
+          "isBolt": true
+        },
+        {
+          "modelId": 212696483,
+          "boltSize": 12,
+          "boltStandard": "7798",
+          "tolerance": 2,
+          "holeDiameter": 14,
+          "positionsCount": 2,
+          "isBolt": true
+        },
+        {
+          "modelId": 212696214,
+          "boltSize": 12,
+          "boltStandard": "7798",
+          "tolerance": 2,
+          "holeDiameter": 14,
+          "positionsCount": 2,
+          "isBolt": true
+        },
+        {
+          "modelId": 211681109,
+          "boltSize": 12,
+          "boltStandard": "7798",
+          "tolerance": 2,
+          "holeDiameter": 14,
+          "positionsCount": 2,
+          "isBolt": true
+        },
+        {
+          "modelId": 211680526,
+          "boltSize": 12,
+          "boltStandard": "7798",
+          "tolerance": 2,
+          "holeDiameter": 14,
+          "positionsCount": 2,
+          "isBolt": true
+        },
+        {
+          "modelId": 211629601,
+          "boltSize": 12,
+          "boltStandard": "7798",
+          "tolerance": 2,
+          "holeDiameter": 14,
+          "positionsCount": 3,
+          "isBolt": true
+        }
+      ],
+      "boltsCount": 7,
+      "marks": [
+        {
+          "type": "Mark",
+          "insertionPoint": [
+            -288.386,
+            277.944,
+            0
+          ],
+          "isAssociativeNote": false,
+          "attributeFile": "standard",
+          "boundingBox": {
+            "min": [
+              -388.681,
+              254.444,
+              0
+            ],
+            "max": [
+              -188.091,
+              301.444,
+              0
+            ]
+          },
+          "contentElements": [
+            {
+              "type": "PropertyElement",
+              "name": "albl_Number_of_bolts",
+              "value": "2"
+            },
+            {
+              "type": "SpaceElement"
+            },
+            {
+              "type": "TextElement",
+              "value": "отв."
+            },
+            {
+              "type": "SpaceElement"
+            },
+            {
+              "type": "SymbolElement"
+            },
+            {
+              "type": "SpaceElement"
+            },
+            {
+              "type": "LengthPropertyElement",
+              "name": "HOLE.DIAMETER",
+              "value": "14"
+            }
+          ],
+          "contentText": "2 отв.  14",
+          "relatedObjects": [
+            {
+              "type": "LeaderLine"
+            },
+            {
+              "type": "Bolt",
+              "modelId": 212697164,
+              "modelType": "BoltArray",
+              "boltSize": 12,
+              "boltStandard": "7798",
+              "holeDiameter": 14,
+              "positionsCount": 2
+            }
+          ]
+        },
+        {
+          "type": "Mark",
+          "insertionPoint": [
+            142.615,
+            218.203,
+            0
+          ],
+          "isAssociativeNote": false,
+          "attributeFile": "standard",
+          "boundingBox": {
+            "min": [
+              98.949,
+              194.703,
+              0
+            ],
+            "max": [
+              186.281,
+              241.703,
+              0
+            ]
+          },
+          "contentElements": [
+            {
+              "type": "PropertyElement",
+              "name": "PART_POS",
+              "value": "1082"
+            }
+          ],
+          "contentText": "1082",
+          "relatedObjects": [
+            {
+              "type": "LeaderLine"
+            },
+            {
+              "type": "Part",
+              "modelId": 211514389,
+              "modelType": "Beam",
+              "name": "Балка",
+              "profile": "I30H1_57837_2017"
+            }
+          ]
+        },
+        {
+          "type": "Mark",
+          "insertionPoint": [
+            -84.025,
+            -11.928,
+            0
+          ],
+          "isAssociativeNote": false,
+          "attributeFile": "standard",
+          "boundingBox": {
+            "min": [
+              -123.128,
+              -35.428,
+              0
+            ],
+            "max": [
+              -44.922,
+              11.572,
+              0
+            ]
+          },
+          "contentElements": [
+            {
+              "type": "PropertyElement",
+              "name": "PART_POS",
+              "value": "1561"
+            }
+          ],
+          "contentText": "1561",
+          "relatedObjects": [
+            {
+              "type": "LeaderLine"
+            },
+            {
+              "type": "Part",
+              "modelId": 212697055,
+              "modelType": "ContourPlate",
+              "name": "РеброОграждения",
+              "profile": "PL4"
+            }
+          ]
+        }
+      ],
+      "marksCount": 3,
+      "dimensionSets": [
+        {
+          "distance": 160.745,
+          "leftTagLineOffset": 1.5,
+          "rightTagLineOffset": 1.5,
+          "attributeFile": "standard",
+          "dimensionType": "Relative",
+          "extensionLine": "No",
+          "shortDimension": "Outside",
+          "format": "Automatic/Whole",
+          "textHeight": 3.5,
+          "placing": "Fixed",
+          "segmentsCount": 3,
+          "orientation": "vertical",
+          "upDirection": [
+            -1,
+            0,
+            0
+          ],
+          "segments": [
+            {
+              "start": [
+                -135,
+                105,
+                0
+              ],
+              "end": [
+                -100,
+                147,
+                0
+              ],
+              "length": 54.672,
+              "distance": 125.745,
+              "upDirection": [
+                -1,
+                0,
+                0
+              ],
+              "value": "{\n42}\n"
+            },
+            {
+              "start": [
+                -135,
+                55,
+                0
+              ],
+              "end": [
+                -135,
+                105,
+                0
+              ],
+              "length": 50,
+              "distance": 125.745,
+              "upDirection": [
+                -1,
+                0,
+                0
+              ],
+              "value": "{\n50}\n"
+            },
+            {
+              "start": [
+                -100,
+                -147,
+                0
+              ],
+              "end": [
+                -135,
+                55,
+                0
+              ],
+              "length": 205.01,
+              "distance": 160.745,
+              "upDirection": [
+                -1,
+                0,
+                0
+              ],
+              "value": "{\n202}\n"
+            }
+          ],
+          "pointsCount": 4,
+          "points": [
+            [
+              -100,
+              -147,
+              0
+            ],
+            [
+              -135,
+              55,
+              0
+            ],
+            [
+              -135,
+              105,
+              0
+            ],
+            [
+              -100,
+              147,
+              0
+            ]
+          ],
+          "steps": [
+            205.01,
+            50,
+            54.672
+          ],
+          "pointsOrderedAlongDimension": [
+            [
+              -100,
+              147,
+              0
+            ],
+            [
+              -135,
+              105,
+              0
+            ],
+            [
+              -135,
+              55,
+              0
+            ],
+            [
+              -100,
+              -147,
+              0
+            ]
+          ],
+          "projectedSteps": [
+            42.0,
+            50.0,
+            202.0
+          ],
+          "displayedValues": [
+            "42",
+            "50",
+            "202"
+          ],
+          "dimensionLineAngleDeg": 90.0
+        },
+        {
+          "distance": 145,
+          "leftTagLineOffset": 1.5,
+          "rightTagLineOffset": 1.5,
+          "attributeFile": "standard",
+          "dimensionType": "Relative",
+          "extensionLine": "No",
+          "shortDimension": "Outside",
+          "format": "Automatic/Whole",
+          "textHeight": 3.5,
+          "placing": "Free",
+          "segmentsCount": 1,
+          "orientation": "horizontal",
+          "upDirection": [
+            0,
+            1,
+            0
+          ],
+          "segments": [
+            {
+              "start": [
+                -135,
+                55,
+                0
+              ],
+              "end": [
+                0,
+                147,
+                0
+              ],
+              "length": 163.368,
+              "distance": 145,
+              "upDirection": [
+                0,
+                1,
+                0
+              ],
+              "value": "{\n135}\n"
+            }
+          ],
+          "pointsCount": 2,
+          "points": [
+            [
+              -135,
+              55,
+              0
+            ],
+            [
+              0,
+              147,
+              0
+            ]
+          ],
+          "steps": [
+            163.368
+          ],
+          "pointsOrderedAlongDimension": [
+            [
+              0,
+              147,
+              0
+            ],
+            [
+              -135,
+              55,
+              0
+            ]
+          ],
+          "projectedSteps": [
+            135.0
+          ],
+          "displayedValues": [
+            "135"
+          ],
+          "dimensionLineAngleDeg": 0.0
+        }
+      ],
+      "dimensionSetsCount": 2,
+      "otherDimensions": [],
+      "sectionMarks": [],
+      "sectionMarksCount": 0,
+      "detailMarks": [],
+      "detailMarksCount": 0,
+      "texts": []
+    }
+  ],
+  "viewsCount": 7,
+  "sheetObjectsOutsideViews": []
+}

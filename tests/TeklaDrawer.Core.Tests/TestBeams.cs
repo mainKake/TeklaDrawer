@@ -90,6 +90,36 @@ namespace TeklaDrawer.Core.Tests
             return SampleKmdBeam().Front;
         }
 
+        public static BeamAssembly ShortBeamThatFitsAtScale10()
+        {
+            var beam = SampleKmdBeam();
+            beam.Length = 1800;
+            beam.Front.Bounds = new Bounds2(0, 0, 1800, 200);
+            beam.Longitudinal.Bounds = beam.Front.Bounds;
+            foreach (var part in beam.Parts)
+            {
+                if (part.IsMain)
+                    part.Bounds = new Bounds2(0, 0, 1800, 200);
+            }
+            return beam;
+        }
+
+        public static BeamAssembly TallBeamThatNeedsLargerSheet()
+        {
+            var beam = SampleKmdBeam();
+            beam.Length = 1800;
+            beam.Height = 600;
+            beam.FlangeWidth = 300;
+            beam.Front.Bounds = new Bounds2(0, 0, 1800, 600);
+            beam.Longitudinal.Bounds = new Bounds2(0, 0, 1800, 300);
+            foreach (var part in beam.Parts)
+            {
+                if (part.IsMain)
+                    part.Bounds = new Bounds2(0, 0, 1800, 600);
+            }
+            return beam;
+        }
+
         public static BeamAssembly LongBeamThatNeedsShortening()
         {
             var beam = SampleKmdBeam();

@@ -13,15 +13,32 @@ namespace TeklaDrawer.Core.Tests
             Assert.NotNull(plan.Scale);
             Assert.True(GostScale.IsStandardDenominator(plan.Scale.Denominator));
             Assert.StartsWith("1:", plan.Scale.Label);
+            Assert.Equal("1:10", plan.Scale.Label);
         }
 
         [Fact]
         public void Plan_DoesNotShortenWhenViewFits()
         {
-            var plan = new DrawingPlanner().PlanBeam(TestBeams.SampleKmdBeam());
+            var plan = new DrawingPlanner().PlanBeam(TestBeams.ShortBeamThatFitsAtScale10());
+            Assert.Equal("1:10", plan.Scale.Label);
             Assert.False(plan.ShorteningApplied);
             Assert.NotNull(plan.Shortening);
             Assert.False(plan.Shortening.Applied);
+            Assert.False(plan.Shortening.CutParts);
+        }
+
+        [Fact]
+        public void Plan_KeepsPreferredScaleAndShortensInsteadOfDroppingTo1To20()
+        {
+            var plan = new DrawingPlanner().PlanBeam(TestBeams.SampleKmdBeam());
+
+            Assert.Equal("1:10", plan.Scale.Label);
+            Assert.Equal("A3", plan.SheetFormat);
+            Assert.True(plan.ShorteningApplied);
+            Assert.True(plan.Shortening.CutParts);
+            Assert.False(plan.Shortening.SkewParts);
+            Assert.Equal("BothDirections", plan.Shortening.CutPartType);
+            Assert.Equal(1.0, plan.Shortening.Offset);
         }
 
         [Fact]
@@ -34,10 +51,41 @@ namespace TeklaDrawer.Core.Tests
 
             var plan = DrawingPlanner.PlanBeam(TestBeams.LongBeamThatNeedsShortening(), rules);
 
+            Assert.Equal("1:10", plan.Scale.Label);
             Assert.True(plan.ShorteningApplied);
             Assert.True(plan.Shortening.Applied);
             Assert.True(plan.Shortening.RemovedLength > 0);
             Assert.True(plan.Shortening.RemainingLength < plan.Shortening.OriginalLength);
+        }
+
+        [Fact]
+        public void Plan_StepsUpSheetFormatWhenShorteningCannotFitHeight()
+        {
+            var rules = DrawingRules.DefaultBeamV1();
+            rules.SheetFormat = "A4";
+            rules.Landscape = true;
+
+            var plan = DrawingPlanner.PlanBeam(TestBeams.TallBeamThatNeedsLargerSheet(), rules);
+
+            Assert.Equal("1:10", plan.Scale.Label);
+            Assert.NotEqual("A4", plan.SheetFormat);
+            Assert.Contains(plan.SheetFormat, new[] { "A3", "A2", "A1", "A0" });
+            Assert.False(plan.ShorteningApplied);
+        }
+
+        [Fact]
+        public void Plan_LeavesShortCrossSectionsUnshortened()
+        {
+            var plan = new DrawingPlanner().PlanBeam(TestBeams.SampleKmdBeam());
+            var sections = plan.Views.Where(v => v.Role == "Section").ToList();
+
+            Assert.NotEmpty(sections);
+            Assert.All(sections, v =>
+            {
+                Assert.NotNull(v.Shortening);
+                Assert.False(v.Shortening.Applied);
+                Assert.False(v.Shortening.CutParts);
+            });
         }
 
         [Fact]

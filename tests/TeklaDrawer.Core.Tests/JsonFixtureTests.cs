@@ -44,6 +44,7 @@ namespace TeklaDrawer.Core.Tests
             Assert.True(rules.IncludeHoleMarks);
             Assert.False(rules.IncludeWeldMarks);
             Assert.Contains(10, rules.AllowedScaleDenominators);
+            Assert.Equal(10, rules.PreferredScaleDenominator);
         }
 
         [Fact]

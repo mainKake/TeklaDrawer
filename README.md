@@ -12,6 +12,7 @@ src/TeklaDrawer.Core/          netstandard2.0 — модели, планиров
 src/TeklaDrawer.Tekla/         net48 — адаптер Tekla 2020 (`$(TeklaDir)`)
 src/TeklaDrawer.App/           net48 WinForms — Program, Theme, MainForm
 tests/TeklaDrawer.Core.Tests/  net8.0 xUnit
+tests/TeklaDrawer.Core.Tests/Fixtures/12KM2/  реальные экспорты н.3, п.4, г.9
 presets/kmd-beam-v1.json       файловый пресет правил
 SPEC.md                        согласованная спецификация v1
 AGENTS.md                      инструкции для агентов
