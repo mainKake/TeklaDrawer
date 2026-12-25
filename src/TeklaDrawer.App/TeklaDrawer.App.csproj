@@ -15,6 +15,29 @@
     <Reference Include="System.Drawing" />
   </ItemGroup>
   <ItemGroup>
+    <!-- MainForm uses Drawing from TeklaAdapter.GetActiveDrawing(); copy Open API DLLs next to the exe. -->
+    <Reference Include="Tekla.Structures">
+      <HintPath>$(TeklaHintDir)Tekla.Structures.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+    <Reference Include="Tekla.Structures.Datatype">
+      <HintPath>$(TeklaHintDir)Tekla.Structures.Datatype.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+    <Reference Include="Tekla.Structures.Model">
+      <HintPath>$(TeklaHintDir)Tekla.Structures.Model.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+    <Reference Include="Tekla.Structures.Drawing">
+      <HintPath>$(TeklaHintDir)Tekla.Structures.Drawing.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+    <Reference Include="Tekla.Structures.Geometry3d.Compatibility">
+      <HintPath>$(TeklaHintDir)Tekla.Structures.Geometry3d.Compatibility.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+  </ItemGroup>
+  <ItemGroup>
     <None Include="..\..\presets\kmd-beam-v1.json" Link="presets\kmd-beam-v1.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

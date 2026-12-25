@@ -26,10 +26,10 @@ dotnet test tests/TeklaDrawer.Core.Tests
 Windows + Tekla 2020:
 
 ```bat
-dotnet build TeklaDrawer.sln -c Release /p:TeklaDir="C:\Program Files\Tekla Structures\2020.0\nt\bin\plugins\\"
+dotnet build TeklaDrawer.sln -c Release /p:TeklaDir="C:\Program Files\Tekla Structures\2020.0\nt\bin\plugins"
 ```
 
-`TeklaDir` по умолчанию указывает на каталог плагинов Tekla 2020. DLL из этого каталога в git не класть.
+`TeklaDir` по умолчанию указывает на каталог плагинов Tekla 2020. Завершающий слэш необязателен. DLL из этого каталога в git не класть.
 
 ## Граница Linux и Windows
 
