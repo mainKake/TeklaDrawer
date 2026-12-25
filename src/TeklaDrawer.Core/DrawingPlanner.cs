@@ -47,22 +47,20 @@ namespace TeklaDrawer
             NormalizeBeam(beam);
             CollectMainPartPositions(beam, plan);
 
-            var sheet = rules.ResolveSheet();
             var layout = MeasureLayout(beam, rules);
-            plan.Scale = ChooseScale(layout.Width, layout.Height, sheet, rules);
-            ApplyShortening(beam, layout, sheet, plan, rules);
+            SelectLayout(beam, layout, plan, rules);
 
             var front = PlanFrontView(beam, rules);
             var longitudinal = PlanLongitudinalView(beam, rules);
             var sections = PlanCrossSections(beam, rules);
 
-            front.Shortening = plan.Shortening;
-            longitudinal.Shortening = plan.Shortening;
+            front.Shortening = ShorteningForView(front, plan, rules);
+            longitudinal.Shortening = ShorteningForView(longitudinal, plan, rules);
             plan.Views.Add(front);
             plan.Views.Add(longitudinal);
             foreach (var section in sections)
             {
-                section.Shortening = CreateShorteningState(false, 0, 0, "Поперечное сечение помещается на лист.");
+                section.Shortening = ShorteningForView(section, plan, rules);
                 plan.Views.Add(section);
             }
 
@@ -284,54 +282,155 @@ namespace TeklaDrawer
             return size;
         }
 
-        private static ScaleChoice ChooseScale(double width, double height, SheetFormat sheet, DrawingRules rules)
+        private static void SelectLayout(
+            BeamAssembly beam,
+            LayoutSize layout,
+            DrawingPlan plan,
+            DrawingRules rules)
+        {
+            double targetDenominator = ResolveTargetScaleDenominator(rules);
+            var scaleCandidates = ScaleCandidates(targetDenominator, rules);
+            var sheetCandidates = SheetFormat.FormatsFrom(plan.SheetFormat);
+            var stations = CollectAllStations(beam, rules.StationToleranceMm);
+
+            ScaleChoice lastScale = GostScale.FromDenominator(scaleCandidates[scaleCandidates.Count - 1]);
+            SheetFormat lastSheet = SheetFormat.Parse(sheetCandidates[sheetCandidates.Count - 1], rules.Landscape);
+
+            for (int s = 0; s < scaleCandidates.Count; s++)
+            {
+                var scale = GostScale.FromDenominator(scaleCandidates[s]);
+                for (int f = 0; f < sheetCandidates.Count; f++)
+                {
+                    var sheet = SheetFormat.Parse(sheetCandidates[f], rules.Landscape);
+                    lastScale = scale;
+                    lastSheet = sheet;
+
+                    if (SheetFit.Fits(layout.Width, layout.Height, scale, sheet))
+                    {
+                        ApplyLayoutChoice(plan, scale, sheet, CreateShorteningState(
+                            false,
+                            beam.Length,
+                            beam.Length,
+                            "Вид помещается на лист при выбранном масштабе."));
+                        if (s > 0)
+                            plan.Warnings.Add("Масштаб уменьшен только после усечения и увеличения формата листа.");
+                        else if (f > 0)
+                            plan.Warnings.Add("Формат листа увеличен, чтобы сохранить масштаб " + scale.Label + ".");
+                        return;
+                    }
+
+                    if (!rules.ShortenOnlyWhenViewDoesNotFit)
+                        continue;
+
+                    var shortening = SheetFit.ComputeShortening(
+                        beam.Length,
+                        layout.Height,
+                        scale,
+                        sheet,
+                        stations,
+                        rules.DimensionReserveMm);
+                    ApplyTeklaShorteningFlags(shortening);
+                    if (!shortening.Applied)
+                        continue;
+
+                    double shortenedWidth = shortening.RemainingLength + rules.DimensionReserveMm;
+                    if (!SheetFit.Fits(shortenedWidth, layout.Height, scale, sheet))
+                        continue;
+
+                    ApplyLayoutChoice(plan, scale, sheet, shortening);
+                    if (s > 0)
+                        plan.Warnings.Add("Масштаб уменьшен только после усечения и увеличения формата листа.");
+                    else if (f > 0)
+                        plan.Warnings.Add("Формат листа увеличен, чтобы сохранить масштаб " + scale.Label + ".");
+                    return;
+                }
+            }
+
+            plan.Scale = lastScale;
+            plan.SheetFormat = lastSheet.Name;
+            plan.ShorteningApplied = false;
+            plan.Shortening = CreateShorteningState(
+                false,
+                beam.Length,
+                beam.Length,
+                "Компоновка не помещается даже на наибольший формат с усечением.");
+            plan.Warnings.Add(plan.Shortening.Reason);
+        }
+
+        private static void ApplyLayoutChoice(DrawingPlan plan, ScaleChoice scale, SheetFormat sheet, ViewShortening shortening)
+        {
+            plan.Scale = scale;
+            plan.SheetFormat = sheet.Name;
+            plan.Shortening = shortening;
+            plan.ShorteningApplied = shortening != null && shortening.Applied;
+        }
+
+        private static double ResolveTargetScaleDenominator(DrawingRules rules)
         {
             if (rules.ForcedScaleDenominator.HasValue)
             {
                 double forced = rules.ForcedScaleDenominator.Value;
                 if (!GostScale.IsStandardDenominator(forced))
                     throw new InvalidOperationException("Forced scale is not in the GOST 2.302 series.");
-                return GostScale.FromDenominator(forced);
+                return forced;
             }
 
-            return GostScale.SelectLargestFitting(width, height, sheet, rules.AllowedScaleDenominators);
+            if (rules.PreferredScaleDenominator > 0 && GostScale.IsStandardDenominator(rules.PreferredScaleDenominator))
+                return rules.PreferredScaleDenominator;
+
+            return 10;
         }
 
-        private static void ApplyShortening(
-            BeamAssembly beam,
-            LayoutSize layout,
-            SheetFormat sheet,
-            DrawingPlan plan,
-            DrawingRules rules)
+        private static List<double> ScaleCandidates(double targetDenominator, DrawingRules rules)
         {
-            bool fits = SheetFit.Fits(layout.Width, layout.Height, plan.Scale, sheet);
-            if (fits)
+            var series = new List<double>();
+            series.Add(targetDenominator);
+
+            if (rules.AllowedScaleDenominators != null)
             {
-                plan.ShorteningApplied = false;
-                plan.Shortening = CreateShorteningState(false, beam.Length, beam.Length, "Вид помещается на лист при выбранном масштабе.");
-                return;
+                var smaller = new List<double>();
+                foreach (var denominator in rules.AllowedScaleDenominators)
+                {
+                    if (!GostScale.IsStandardDenominator(denominator))
+                        continue;
+                    if (denominator > targetDenominator + 1e-9)
+                        smaller.Add(denominator);
+                }
+                smaller.Sort();
+                foreach (var denominator in smaller)
+                {
+                    if (!series.Contains(denominator))
+                        series.Add(denominator);
+                }
             }
 
-            if (!rules.ShortenOnlyWhenViewDoesNotFit)
+            return series;
+        }
+
+        private static ViewShortening ShorteningForView(ViewPlan view, DrawingPlan plan, DrawingRules rules)
+        {
+            if (view == null)
+                return CreateShorteningState(false, 0, 0, "Вид помещается на лист при выбранном масштабе.");
+
+            if (string.Equals(view.Role, "Section", StringComparison.OrdinalIgnoreCase))
             {
-                plan.Warnings.Add("Усечение отключено правилами.");
-                return;
+                double length = view.ModelBounds.Valid ? Math.Max(view.ModelBounds.Width, view.ModelBounds.Height) : 0;
+                return CreateShorteningState(false, length, length, "Поперечное сечение помещается на лист.");
             }
 
-            var stations = CollectAllStations(beam, rules.StationToleranceMm);
-            var shortening = SheetFit.ComputeShortening(
-                beam.Length,
-                layout.Height,
-                plan.Scale,
-                sheet,
-                stations,
-                rules.DimensionReserveMm);
+            if (plan.Shortening != null && plan.Shortening.Applied && plan.Scale != null)
+            {
+                var sheet = SheetFormat.Parse(plan.SheetFormat, rules.Landscape);
+                double width = (view.ModelBounds.Valid ? view.ModelBounds.Width : 0) + rules.DimensionReserveMm;
+                double height = (view.ModelBounds.Valid ? view.ModelBounds.Height : 0) + rules.DimensionReserveMm;
+                if (SheetFit.Fits(width, height, plan.Scale, sheet))
+                {
+                    double length = view.ModelBounds.Valid ? view.ModelBounds.Width : 0;
+                    return CreateShorteningState(false, length, length, "Вид помещается на лист при выбранном масштабе.");
+                }
+            }
 
-            ApplyTeklaShorteningFlags(shortening);
-            plan.Shortening = shortening;
-            plan.ShorteningApplied = shortening.Applied;
-            if (!shortening.Applied)
-                plan.Warnings.Add(shortening.Reason ?? "Вид не помещается на лист.");
+            return plan.Shortening ?? CreateShorteningState(false, 0, 0, "Вид помещается на лист при выбранном масштабе.");
         }
 
         private static ViewShortening CreateShorteningState(bool applied, double original, double remaining, string reason)

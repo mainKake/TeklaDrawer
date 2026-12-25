@@ -24,6 +24,27 @@ namespace TeklaDrawer
             get { return HeightMm - MarginTopMm - MarginBottomMm - TitleBlockHeightMm; }
         }
 
+        public static readonly string[] SizeSeries = { "A4", "A3", "A2", "A1", "A0" };
+
+        public static IList<string> FormatsFrom(string startName)
+        {
+            string start = string.IsNullOrWhiteSpace(startName) ? "A3" : startName.Trim().ToUpperInvariant();
+            int index = 0;
+            for (int i = 0; i < SizeSeries.Length; i++)
+            {
+                if (string.Equals(SizeSeries[i], start, StringComparison.OrdinalIgnoreCase))
+                {
+                    index = i;
+                    break;
+                }
+            }
+
+            var formats = new List<string>();
+            for (int i = index; i < SizeSeries.Length; i++)
+                formats.Add(SizeSeries[i]);
+            return formats;
+        }
+
         public static SheetFormat Parse(string name, bool landscape)
         {
             if (string.IsNullOrWhiteSpace(name))

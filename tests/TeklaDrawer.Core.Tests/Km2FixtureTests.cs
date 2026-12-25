@@ -94,6 +94,7 @@ namespace TeklaDrawer.Core.Tests
             Assert.NotNull(plan.Scale);
             Assert.True(GostScale.IsStandardDenominator(plan.Scale.Denominator));
             Assert.StartsWith("1:", plan.Scale.Label);
+            Assert.Equal("1:10", plan.Scale.Label);
             Assert.Equal(beam.SheetFormat, plan.SheetFormat);
 
             Assert.NotEmpty(plan.Dimensions);
@@ -122,15 +123,13 @@ namespace TeklaDrawer.Core.Tests
         }
 
         [Fact]
-        public void Planner_N3_ForcedScale10_ShortensBecauseA2DoesNotFit()
+        public void Planner_N3_KeepsScale10AndShortensOnA2()
         {
             var beam = Load("n3.json");
-            var rules = RulesFor(beam);
-            rules.ForcedScaleDenominator = 10;
-
-            var plan = DrawingPlanner.PlanBeam(beam, rules);
+            var plan = DrawingPlanner.PlanBeam(beam, RulesFor(beam));
 
             Assert.Equal("1:10", plan.Scale.Label);
+            Assert.Equal("A2", plan.SheetFormat);
             Assert.True(plan.ShorteningApplied);
             Assert.True(plan.Shortening.Applied);
             Assert.True(plan.Shortening.CutParts);
@@ -138,24 +137,43 @@ namespace TeklaDrawer.Core.Tests
             Assert.Equal(1.0, plan.Shortening.Offset);
             Assert.Equal("BothDirections", plan.Shortening.CutPartType);
             Assert.True(plan.Shortening.RemovedLength > 0);
+
+            var sections = plan.Views.Where(v => v.Role == "Section").ToList();
+            Assert.NotEmpty(sections);
+            Assert.All(sections, v => Assert.False(v.Shortening.Applied));
         }
 
         [Theory]
         [InlineData("p4.json")]
         [InlineData("g9.json")]
-        public void Planner_P4AndG9_ForcedScale10_DoNotShortenWhenViewFits(string file)
+        public void Planner_P4AndG9_KeepScale10WithoutShorteningWhenViewFits(string file)
         {
             var beam = Load(file);
-            var rules = RulesFor(beam);
-            rules.ForcedScaleDenominator = 10;
-
-            var plan = DrawingPlanner.PlanBeam(beam, rules);
+            var plan = DrawingPlanner.PlanBeam(beam, RulesFor(beam));
 
             Assert.Equal("1:10", plan.Scale.Label);
+            Assert.Equal(beam.SheetFormat, plan.SheetFormat);
             Assert.False(plan.ShorteningApplied);
             Assert.NotNull(plan.Shortening);
             Assert.False(plan.Shortening.Applied);
             Assert.False(plan.Shortening.CutParts);
+        }
+
+        [Fact]
+        public void Planner_N3_StepsUpSheetWhenStartedOnA4AndHeightOrWidthCannotFit()
+        {
+            var beam = Load("n3.json");
+            var rules = RulesFor(beam);
+            rules.SheetFormat = "A4";
+
+            var plan = DrawingPlanner.PlanBeam(beam, rules);
+
+            Assert.Equal("1:10", plan.Scale.Label);
+            Assert.Contains(plan.SheetFormat, new[] { "A4", "A3", "A2", "A1", "A0" });
+            if (plan.SheetFormat == "A4")
+                Assert.True(plan.ShorteningApplied);
+            else
+                Assert.Contains(plan.SheetFormat, new[] { "A3", "A2", "A1", "A0" });
         }
 
         [Fact]

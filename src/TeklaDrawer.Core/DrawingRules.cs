@@ -12,6 +12,7 @@ namespace TeklaDrawer
         public bool Landscape { get; set; }
         public List<double> AllowedScaleDenominators { get; set; }
         public double? ForcedScaleDenominator { get; set; }
+        public double PreferredScaleDenominator { get; set; }
         public double DimensionReserveMm { get; set; }
         public bool ChainDimensionsOnly { get; set; }
         public bool IncludeHoleMarks { get; set; }
@@ -26,6 +27,7 @@ namespace TeklaDrawer
             SheetFormat = "A3";
             Landscape = true;
             AllowedScaleDenominators = new List<double>(GostScale.BeamPreferredDenominators);
+            PreferredScaleDenominator = 10;
             DimensionReserveMm = 80;
             ChainDimensionsOnly = true;
             IncludeHoleMarks = true;
@@ -62,6 +64,9 @@ namespace TeklaDrawer
 
             if (rules.AllowedScaleDenominators == null || rules.AllowedScaleDenominators.Count == 0)
                 rules.AllowedScaleDenominators = new List<double>(GostScale.BeamPreferredDenominators);
+
+            if (rules.PreferredScaleDenominator <= 0 || !GostScale.IsStandardDenominator(rules.PreferredScaleDenominator))
+                rules.PreferredScaleDenominator = 10;
 
             if (string.IsNullOrWhiteSpace(rules.SheetFormat))
                 rules.SheetFormat = "A3";
