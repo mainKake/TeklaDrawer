@@ -103,7 +103,20 @@ namespace TeklaDrawer
 
                 try
                 {
-                    _lastGeometry = JsonFixtures.LoadViewGeometry(dialog.FileName);
+                    var json = File.ReadAllText(dialog.FileName);
+                    if (json.IndexOf("\"assembly\"", StringComparison.Ordinal) >= 0 &&
+                        json.IndexOf("\"views\"", StringComparison.Ordinal) >= 0)
+                    {
+                        var beam = Km2ExportLoader.ParseBeam(json);
+                        _lastGeometry = beam.Front;
+                        var planner = new DrawingPlanner(_rules);
+                        _lastPlan = planner.PlanBeam(beam);
+                        _log.Text = FormatPlan("12КМ2: " + Path.GetFileName(dialog.FileName), _lastPlan);
+                        SetStatus("12КМ2 · масштаб " + (_lastPlan.Scale != null ? _lastPlan.Scale.Label : "?"));
+                        return;
+                    }
+
+                    _lastGeometry = JsonFixtures.DeserializeViewGeometry(json);
                     RunPlanner(_lastGeometry, "Фикстура: " + Path.GetFileName(dialog.FileName));
                 }
                 catch (Exception ex)
@@ -188,8 +201,12 @@ namespace TeklaDrawer
 
                 using (var uow = new UnitOfWork(adapter, adapter))
                 {
+                    var frontPlan = _lastPlan.Views.Find(v => v.Role == "Front") ?? (_lastPlan.Views.Count > 0 ? _lastPlan.Views[0] : null);
+                    uow.Writer.ApplyViewPlan(firstView, frontPlan, _lastPlan.Scale);
                     foreach (var row in _lastPlan.Dimensions)
                         uow.Writer.CreateDimension(firstView, row);
+                    foreach (var mark in _lastPlan.HoleMarks)
+                        uow.Writer.CreateHoleMark(firstView, mark);
                     foreach (var section in _lastPlan.Sections)
                         uow.Writer.CreateSection(drawing, firstView, section, _rules.SectionDepthMm);
                     uow.Commit();

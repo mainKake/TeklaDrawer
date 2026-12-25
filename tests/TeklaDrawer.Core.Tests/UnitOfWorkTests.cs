@@ -130,6 +130,14 @@ namespace TeklaDrawer.Core.Tests
                 Sections.Add(section);
             }
 
+            public void CreateHoleMark(object view, HoleMark mark)
+            {
+            }
+
+            public void ApplyViewPlan(object view, ViewPlan plan, ScaleChoice scale)
+            {
+            }
+
             public void Commit()
             {
                 CommitCount++;

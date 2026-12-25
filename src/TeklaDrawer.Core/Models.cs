@@ -73,10 +73,19 @@ namespace TeklaDrawer
         public double CenterY { get { return (Bottom + Top) * 0.5; } }
     }
 
+    public enum DimensionStyle
+    {
+        Chain = 0,
+        Ordinate = 1
+    }
+
     public sealed class PartInfo
     {
         public int Id;
         public string Position;
+        public string Name;
+        public string Profile;
+        public string Material;
         public Bounds2 Bounds;
         public List<XY> Points = new List<XY>();
         public bool IsRib;
@@ -92,6 +101,9 @@ namespace TeklaDrawer
         public int Id;
         public List<XY> Centers = new List<XY>();
         public double Diameter;
+        public double BoltSize;
+        public double HoleDiameter;
+        public string HoleType;
         public int Count;
         public WebSide Side;
         public string Position;
@@ -117,6 +129,8 @@ namespace TeklaDrawer
         public WebSide Side;
         public ReferenceKind Reference;
         public string Tier;
+        public DimensionStyle Style;
+        public string AttributeFile;
     }
 
     public sealed class SectionRequest
@@ -154,6 +168,11 @@ namespace TeklaDrawer
         public double BreakStart;
         public double BreakEnd;
         public string Reason;
+        public bool CutParts;
+        public bool SkewParts;
+        public double Offset;
+        public string CutPartType;
+        public double MinimumLength;
     }
 
     public sealed class ViewPlan
@@ -185,7 +204,11 @@ namespace TeklaDrawer
     public sealed class BeamAssembly
     {
         public string Name;
+        public string Mark;
+        public string Profile;
+        public string SheetFormat;
         public double Length;
+        public double MainPartLength;
         public double Height;
         public double FlangeWidth;
         public double WebThickness;
@@ -206,6 +229,7 @@ namespace TeklaDrawer
             beam.Parts = view.Parts ?? new List<PartInfo>();
             beam.Bolts = view.Bolts ?? new List<BoltInfo>();
             beam.Length = view.Bounds.Valid ? view.Bounds.Width : 0;
+            beam.MainPartLength = beam.Length;
             beam.Height = view.Bounds.Valid ? view.Bounds.Height : 0;
             beam.FlangeWidth = beam.Height;
 

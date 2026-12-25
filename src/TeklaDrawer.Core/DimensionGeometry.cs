@@ -1,0 +1,102 @@
+using System;
+using System.Collections.Generic;
+
+namespace TeklaDrawer
+{
+    /// <summary>
+    /// Projects and orders dimension points along a view axis.
+    /// Tekla 2020 StraightDimensionSet.points are not always stored in dimension-line order,
+    /// and Euclidean steps on offset/sloped points differ from the displayed projected values.
+    /// </summary>
+    public static class DimensionGeometry
+    {
+        public static double Station(XY point, Axis axis)
+        {
+            return axis == Axis.X ? point.X : point.Y;
+        }
+
+        public static List<XY> OrderAlongAxis(IEnumerable<XY> points, Axis axis)
+        {
+            var list = new List<XY>();
+            if (points == null)
+                return list;
+
+            foreach (var point in points)
+            {
+                if (point.IsValid)
+                    list.Add(point);
+            }
+
+            list.Sort((a, b) =>
+            {
+                int cmp = Station(a, axis).CompareTo(Station(b, axis));
+                if (cmp != 0)
+                    return cmp;
+                return axis == Axis.X ? a.Y.CompareTo(b.Y) : a.X.CompareTo(b.X);
+            });
+            return list;
+        }
+
+        public static List<double> ProjectedStations(IEnumerable<XY> points, Axis axis, double tolerance)
+        {
+            var stations = new List<double>();
+            foreach (var point in OrderAlongAxis(points, axis))
+                stations.Add(Station(point, axis));
+            return UniqueSorted(stations, tolerance);
+        }
+
+        public static List<double> ProjectedSteps(IList<XY> points, Axis axis)
+        {
+            var ordered = OrderAlongAxis(points, axis);
+            var steps = new List<double>();
+            for (int i = 0; i < ordered.Count - 1; i++)
+                steps.Add(Math.Abs(Station(ordered[i + 1], axis) - Station(ordered[i], axis)));
+            return steps;
+        }
+
+        public static double EuclideanDistance(XY a, XY b)
+        {
+            double dx = a.X - b.X;
+            double dy = a.Y - b.Y;
+            return Math.Sqrt(dx * dx + dy * dy);
+        }
+
+        public static List<XY> ChainPoints(Axis axis, IEnumerable<double> stations)
+        {
+            var points = new List<XY>();
+            if (stations == null)
+                return points;
+
+            var ordered = new List<double>(stations);
+            ordered.Sort();
+            foreach (var station in ordered)
+            {
+                if (axis == Axis.X)
+                    points.Add(new XY(station, 0));
+                else
+                    points.Add(new XY(0, station));
+            }
+            return points;
+        }
+
+        public static List<double> UniqueSorted(IEnumerable<double> values, double tolerance)
+        {
+            var sorted = new List<double>();
+            if (values != null)
+            {
+                foreach (var value in values)
+                    sorted.Add(value);
+            }
+            sorted.Sort();
+
+            var unique = new List<double>();
+            double tol = tolerance > 0 ? tolerance : 0;
+            foreach (var value in sorted)
+            {
+                if (unique.Count == 0 || Math.Abs(unique[unique.Count - 1] - value) > tol)
+                    unique.Add(value);
+            }
+            return unique;
+        }
+    }
+}

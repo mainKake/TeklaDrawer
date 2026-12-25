@@ -11,6 +11,8 @@ namespace TeklaDrawer.Tekla
 {
     /// <summary>
     /// Thin Tekla Structures 2020 adapter. Core planning stays free of Open API types.
+    /// Aligned with 12КМ2 exports: View.Shortening, StraightDimensionSet "standard"/Relative,
+    /// BoltArray hole marks, SectionMark, EndView.
     /// </summary>
     public sealed class TeklaAdapter : IGeometryRepository, IDrawingWriter
     {
@@ -45,7 +47,7 @@ namespace TeklaDrawer.Tekla
                 throw new ArgumentException("teklaView must be a Tekla.Structures.Drawing.View.", "teklaView");
 
             var geometry = new ViewGeometry();
-            geometry.ViewRole = view.Name;
+            geometry.ViewRole = ClassifyViewRole(view);
 
             var min = new Point(double.MaxValue, double.MaxValue, 0);
             var max = new Point(double.MinValue, double.MinValue, 0);
@@ -98,6 +100,29 @@ namespace TeklaDrawer.Tekla
             return geometry;
         }
 
+        public void ApplyViewPlan(object teklaView, ViewPlan plan, ScaleChoice scale)
+        {
+            var view = teklaView as TSD.View;
+            if (view == null)
+                throw new ArgumentException("teklaView must be a Tekla.Structures.Drawing.View.", "teklaView");
+
+            if (scale != null && scale.Denominator > 0)
+                view.Attributes.Scale = scale.Denominator;
+
+            var shortening = plan != null ? plan.Shortening : null;
+            bool cut = shortening != null && shortening.Applied;
+            view.Attributes.Shortening.CutParts = cut;
+            view.Attributes.Shortening.SkewParts = false;
+            view.Attributes.Shortening.Offset = 1.0;
+            view.Attributes.Shortening.CutPartType = cut
+                ? View.ShorteningCutPartType.BothDirections
+                : view.Attributes.Shortening.CutPartType;
+            if (cut && shortening.MinimumLength > 0)
+                view.Attributes.Shortening.MinimumLength = shortening.MinimumLength;
+
+            view.Modify();
+        }
+
         public void CreateDimension(object view, DimensionRow row)
         {
             var drawingView = view as TSD.View;
@@ -107,17 +132,42 @@ namespace TeklaDrawer.Tekla
                 throw new ArgumentNullException("row");
             if (row.Points == null || row.Points.Count < 2)
                 return;
+            if (row.Style == DimensionStyle.Ordinate)
+                return;
 
+            var ordered = DimensionGeometry.OrderAlongAxis(row.Points, row.Axis);
             var points = new PointList();
-            foreach (var p in row.Points)
+            foreach (var p in ordered)
                 points.Add(new Point(p.X, p.Y, 0));
 
             var direction = row.Axis == Axis.X
                 ? new Vector(0, row.Offset >= 0 ? 1 : -1, 0)
                 : new Vector(row.Offset >= 0 ? 1 : -1, 0, 0);
 
+            var attributes = LoadDimensionAttributes(drawingView, row.AttributeFile);
+            attributes.DimensionType = DimensionSetBaseAttributes.DimensionTypes.Relative;
+
             var handler = new StraightDimensionSetHandler();
-            handler.CreateDimensionSet(drawingView, points, direction, Math.Abs(row.Offset));
+            handler.CreateDimensionSet(drawingView, points, direction, Math.Abs(row.Offset), attributes);
+        }
+
+        public void CreateHoleMark(object teklaView, HoleMark mark)
+        {
+            var view = teklaView as TSD.View;
+            if (view == null)
+                throw new ArgumentException("teklaView must be a Tekla.Structures.Drawing.View.", "teklaView");
+            if (mark == null)
+                throw new ArgumentNullException("mark");
+
+            TSD.Bolt drawingBolt = FindDrawingBolt(view, mark.BoltId);
+            if (drawingBolt == null)
+                return;
+
+            var drawingMark = new Mark(drawingBolt);
+            drawingMark.Attributes.Content.Clear();
+            drawingMark.Attributes.Content.Add(new TextElement(mark.Text ?? string.Empty));
+            drawingMark.InsertionPoint = new Point(mark.Location.X, mark.Location.Y, 0);
+            drawingMark.Insert();
         }
 
         public void CreateSection(object drawing, object sourceView, SectionRequest section, double depth)
@@ -141,7 +191,10 @@ namespace TeklaDrawer.Tekla
             var insertion = new Point(x, minY - 80, 0);
 
             var attributes = new SectionMark.SectionMarkAttributes();
-            view.CreateSectionView(start, end, insertion, depth, depth, new View.ViewAttributes(), attributes);
+            attributes.LoadAttributes("standard");
+            var viewAttributes = new View.ViewAttributes();
+            viewAttributes.Scale = view.Attributes.Scale;
+            view.CreateSectionView(start, end, insertion, depth, depth, viewAttributes, attributes);
         }
 
         public void Commit()
@@ -157,23 +210,27 @@ namespace TeklaDrawer.Tekla
             var info = new PartInfo();
             info.Id = part.Identifier.ID;
             info.Position = ReadPosition(part);
+            info.Name = part.Name;
+            info.Profile = part.Profile != null ? part.Profile.ProfileString : string.Empty;
+            info.Material = part.Material != null ? part.Material.MaterialString : string.Empty;
             info.IsMain = IsMainPart(part);
             info.IsRib = IsRib(part);
-            info.IsPlate = part is ContourPlate || part is TSM.PolyBeam;
+            info.IsPlate = part is ContourPlate || part is TSM.PolyBeam || StartsWithPlate(info.Profile);
             info.Role = info.IsMain ? "Main" : (info.IsRib ? "Rib" : (info.IsPlate ? "Plate" : "Part"));
 
             var solid = part.GetSolid();
             var min = solid.MinimumPoint;
             var max = solid.MaximumPoint;
-            var a = ToView(view, min);
-            var b = ToView(view, max);
-            info.Bounds = new Bounds2(
-                Math.Min(a.X, b.X),
-                Math.Min(a.Y, b.Y),
-                Math.Max(a.X, b.X),
-                Math.Max(a.Y, b.Y));
-            info.Points.Add(new XY(info.Bounds.Left, info.Bounds.Bottom));
-            info.Points.Add(new XY(info.Bounds.Right, info.Bounds.Top));
+            AddProjectedBox(view, min, max, info.Points);
+            var beam = part as TSM.Beam;
+            if (beam != null)
+            {
+                info.Points.Add(ToView(view, beam.StartPoint));
+                info.Points.Add(ToView(view, beam.EndPoint));
+            }
+
+            info.Points = DimensionGeometry.OrderAlongAxis(info.Points, Axis.X);
+            info.Bounds = BoundsOf(info.Points);
             info.Side = InferSide(info.Bounds);
             info.Thickness = Math.Abs(max.Z - min.Z);
             return info;
@@ -183,7 +240,10 @@ namespace TeklaDrawer.Tekla
         {
             var info = new BoltInfo();
             info.Id = group.Identifier.ID;
-            info.Diameter = group.BoltSize;
+            info.BoltSize = group.BoltSize;
+            info.HoleDiameter = ReadHoleDiameter(group);
+            info.Diameter = info.HoleDiameter > 0 ? info.HoleDiameter : group.BoltSize;
+            info.HoleType = group.HoleType.ToString();
             info.Position = group.BoltStandard;
 
             var positions = group.BoltPositions;
@@ -194,11 +254,11 @@ namespace TeklaDrawer.Tekla
                     var point = item as Point;
                     if (point == null)
                         continue;
-                    var viewPoint = ToView(view, point);
-                    info.Centers.Add(new XY(viewPoint.X, viewPoint.Y));
+                    info.Centers.Add(ToView(view, point));
                 }
             }
 
+            info.Centers = DimensionGeometry.OrderAlongAxis(info.Centers, Axis.X);
             info.Count = info.Centers.Count;
             if (info.Centers.Count > 0)
             {
@@ -209,6 +269,60 @@ namespace TeklaDrawer.Tekla
             }
 
             return info;
+        }
+
+        private static double ReadHoleDiameter(BoltGroup group)
+        {
+            double hole = 0;
+            group.GetReportProperty("HOLE.DIAMETER", ref hole);
+            if (hole > 0)
+                return hole;
+            return group.BoltSize + group.Tolerance;
+        }
+
+        private static StraightDimensionSet.StraightDimensionSetAttributes LoadDimensionAttributes(TSD.View view, string attributeFile)
+        {
+            string name = string.IsNullOrWhiteSpace(attributeFile) ? "standard" : attributeFile;
+            try
+            {
+                var attributes = new StraightDimensionSet.StraightDimensionSetAttributes();
+                attributes.LoadAttributes(name);
+                return attributes;
+            }
+            catch (Exception)
+            {
+                return new StraightDimensionSet.StraightDimensionSetAttributes();
+            }
+        }
+
+        private static TSD.Bolt FindDrawingBolt(TSD.View view, int modelId)
+        {
+            if (modelId == 0)
+                return null;
+            var objects = view.GetAllObjects(typeof(TSD.Bolt));
+            while (objects.MoveNext())
+            {
+                var bolt = objects.Current as TSD.Bolt;
+                if (bolt != null && bolt.ModelIdentifier.ID == modelId)
+                    return bolt;
+            }
+            return null;
+        }
+
+        private static string ClassifyViewRole(TSD.View view)
+        {
+            if (view == null)
+                return string.Empty;
+            string type = view.ViewType.ToString();
+            if (type.IndexOf("Front", StringComparison.OrdinalIgnoreCase) >= 0)
+                return "Front";
+            if (type.IndexOf("Top", StringComparison.OrdinalIgnoreCase) >= 0)
+                return "Longitudinal";
+            if (type.IndexOf("End", StringComparison.OrdinalIgnoreCase) >= 0)
+                return "End";
+            if (type.IndexOf("Section", StringComparison.OrdinalIgnoreCase) >= 0)
+                return string.IsNullOrEmpty(view.Name) ? "Section" : view.Name;
+            return view.Name ?? type;
         }
 
         private static string ReadPosition(TSM.Part part)
@@ -243,6 +357,11 @@ namespace TeklaDrawer.Tekla
                 || name.IndexOf("stiff", StringComparison.OrdinalIgnoreCase) >= 0;
         }
 
+        private static bool StartsWithPlate(string profile)
+        {
+            return !string.IsNullOrEmpty(profile) && profile.StartsWith("PL", StringComparison.OrdinalIgnoreCase);
+        }
+
         private static XY ToView(TSD.View view, Point modelPoint)
         {
             var display = view.DisplayCoordinateSystem;
@@ -250,6 +369,31 @@ namespace TeklaDrawer.Tekla
             var matrix = MatrixFactory.ByCoordinateSystems(display, viewCs);
             var transformed = matrix.Transform(modelPoint);
             return new XY(transformed.X, transformed.Y);
+        }
+
+        private static void AddProjectedBox(TSD.View view, Point min, Point max, List<XY> points)
+        {
+            points.Add(ToView(view, new Point(min.X, min.Y, min.Z)));
+            points.Add(ToView(view, new Point(min.X, min.Y, max.Z)));
+            points.Add(ToView(view, new Point(min.X, max.Y, min.Z)));
+            points.Add(ToView(view, new Point(min.X, max.Y, max.Z)));
+            points.Add(ToView(view, new Point(max.X, min.Y, min.Z)));
+            points.Add(ToView(view, new Point(max.X, min.Y, max.Z)));
+            points.Add(ToView(view, new Point(max.X, max.Y, min.Z)));
+            points.Add(ToView(view, new Point(max.X, max.Y, max.Z)));
+        }
+
+        private static Bounds2 BoundsOf(List<XY> points)
+        {
+            double minX = double.MaxValue, minY = double.MaxValue, maxX = double.MinValue, maxY = double.MinValue;
+            foreach (var p in points)
+            {
+                minX = Math.Min(minX, p.X);
+                minY = Math.Min(minY, p.Y);
+                maxX = Math.Max(maxX, p.X);
+                maxY = Math.Max(maxY, p.Y);
+            }
+            return new Bounds2(minX, minY, maxX, maxY);
         }
 
         private static WebSide InferSide(Bounds2 bounds)

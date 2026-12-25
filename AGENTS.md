@@ -37,6 +37,7 @@ dotnet build TeklaDrawer.sln -c Release /p:TeklaDir="C:\Program Files\Tekla Stru
 - `TeklaDrawer.Tekla` и `TeklaDrawer.App` компилируются на Windows, где есть Tekla Open API.
 - Живые чертежи и съём фикстур (`ViewGeometryExporter`) выполняются в Tekla 2020.
 - Захваченный `ViewGeometry` сохраняйте JSON-ом и прогоняйте через `DrawingPlanner` на Linux.
+- Реальные экспорты 12КМ2 (`n3.json`, `p4.json`, `g9.json`) лежат в `tests/TeklaDrawer.Core.Tests/Fixtures/12KM2/` и читаются через `Km2ExportLoader`.
 
 ## Соглашения
 
