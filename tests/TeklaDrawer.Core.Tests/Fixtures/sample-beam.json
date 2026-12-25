@@ -1,0 +1,62 @@
+{
+  "Bounds": {
+    "Left": 0,
+    "Bottom": 0,
+    "Right": 4254,
+    "Top": 200
+  },
+  "Parts": [
+    {
+      "Id": 1,
+      "Position": "1175",
+      "Bounds": { "Left": 0, "Bottom": 0, "Right": 4254, "Top": 200 },
+      "Points": [],
+      "IsRib": false,
+      "IsMain": true,
+      "IsPlate": false,
+      "Side": "Center",
+      "Role": "Main",
+      "Thickness": 6
+    },
+    {
+      "Id": 20,
+      "Position": "1555",
+      "Bounds": { "Left": 1127, "Bottom": 8, "Right": 1135, "Top": 192 },
+      "Points": [],
+      "IsRib": true,
+      "IsMain": false,
+      "IsPlate": false,
+      "Side": "Near",
+      "Role": "Rib",
+      "Thickness": 8
+    },
+    {
+      "Id": 30,
+      "Position": "1695",
+      "Bounds": { "Left": 1670, "Bottom": 8, "Right": 1678, "Top": 192 },
+      "Points": [],
+      "IsRib": true,
+      "IsMain": false,
+      "IsPlate": false,
+      "Side": "Far",
+      "Role": "Rib",
+      "Thickness": 8
+    }
+  ],
+  "Bolts": [
+    {
+      "Id": 100,
+      "Centers": [
+        { "X": 12, "Y": 70 },
+        { "X": 12, "Y": 130 }
+      ],
+      "Diameter": 14,
+      "Count": 2,
+      "Side": "Near",
+      "Position": null
+    }
+  ],
+  "MainPartId": 1,
+  "MainPartIds": [ 1 ],
+  "ViewRole": "Front"
+}

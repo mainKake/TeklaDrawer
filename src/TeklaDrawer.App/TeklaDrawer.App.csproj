@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net48</TargetFramework>
+    <RootNamespace>TeklaDrawer</RootNamespace>
+    <AssemblyName>TeklaDrawer</AssemblyName>
+    <Description>WinForms host for TeklaDrawer. Build on Windows with Tekla Structures 2020.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\TeklaDrawer.Core\TeklaDrawer.Core.csproj" />
+    <ProjectReference Include="..\TeklaDrawer.Tekla\TeklaDrawer.Tekla.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Reference Include="System.Windows.Forms" />
+    <Reference Include="System.Drawing" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="..\..\presets\kmd-beam-v1.json" Link="presets\kmd-beam-v1.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

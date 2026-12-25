@@ -1,0 +1,14 @@
+{
+  "Name": "kmd-beam-v1",
+  "SheetFormat": "A3",
+  "Landscape": true,
+  "AllowedScaleDenominators": [ 5, 10, 15, 20, 25, 40, 50, 75, 100 ],
+  "ForcedScaleDenominator": null,
+  "DimensionReserveMm": 80,
+  "ChainDimensionsOnly": true,
+  "IncludeHoleMarks": true,
+  "IncludeWeldMarks": false,
+  "ShortenOnlyWhenViewDoesNotFit": true,
+  "StationToleranceMm": 1.0,
+  "SectionDepthMm": 200
+}

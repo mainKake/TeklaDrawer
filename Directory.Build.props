@@ -1,0 +1,9 @@
+<Project>
+  <PropertyGroup>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <Deterministic>true</Deterministic>
+    <Company>TeklaDrawer</Company>
+    <Product>TeklaDrawer</Product>
+  </PropertyGroup>
+</Project>
