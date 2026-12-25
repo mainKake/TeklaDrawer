@@ -1,20 +1,52 @@
 # TeklaDrawer
 
-Планировщик чертежей КМД для Tekla Structures 2020.
+Планировщик чертежей КМД для Tekla Structures 2020. Первая цель — балки.
 
-## Архитектура
+Доменная логика живёт в `TeklaDrawer.Core` и собирается на Linux. Адаптер Tekla Open API и WinForms-приложение собираются на Windows с установленной Tekla Structures 2020.
 
-- Models.cs — структуры данных
-- DrawingPlanner.cs — чистый планировщик (без Tekla API)
-- UnitOfWork.cs — единица работы
-- TeklaAdapter.cs — адаптер Tekla API
-- MainForm.cs — окно WinForms
-- Program.cs — точка входа
+## Структура
 
-## Сборка
-
-```bat
-build.bat
+```
+TeklaDrawer.sln
+src/TeklaDrawer.Core/          netstandard2.0 — модели, планировщик, ГОСТ 2.302, JSON
+src/TeklaDrawer.Tekla/         net48 — адаптер Tekla 2020 (`$(TeklaDir)`)
+src/TeklaDrawer.App/           net48 WinForms — Program, Theme, MainForm
+tests/TeklaDrawer.Core.Tests/  net8.0 xUnit
+presets/kmd-beam-v1.json       файловый пресет правил
+SPEC.md                        согласованная спецификация v1
+AGENTS.md                      инструкции для агентов
 ```
 
-Требует Tekla Structures 2020 для работы с реальными чертежами.
+## Сборка и тесты на Linux
+
+Ядро и тесты не требуют Tekla:
+
+```bash
+dotnet test tests/TeklaDrawer.Core.Tests
+```
+
+Эквивалентно:
+
+```bash
+dotnet build tests/TeklaDrawer.Core.Tests/TeklaDrawer.Core.Tests.csproj
+dotnet test tests/TeklaDrawer.Core.Tests/TeklaDrawer.Core.Tests.csproj --no-build
+```
+
+## Сборка на Windows
+
+Нужны .NET SDK, .NET Framework 4.8 targeting pack и Tekla Structures 2020.
+
+Путь к Open API задаётся свойством MSBuild `TeklaDir` (по умолчанию `C:\Program Files\Tekla Structures\2020.0\nt\bin\plugins\`):
+
+```bat
+dotnet build TeklaDrawer.sln -c Release /p:TeklaDir="C:\Program Files\Tekla Structures\2020.0\nt\bin\plugins\\"
+```
+
+Либо `build.bat`. Проприетарные DLL Tekla в репозиторий не коммитятся.
+
+Запуск приложения: `src\TeklaDrawer.App\bin\Release\net48\TeklaDrawer.exe` при открытой Tekla Structures 2020.
+
+## Документы
+
+- [SPEC.md](SPEC.md) — компоновка, размеры, марки, масштабы, усечение
+- [AGENTS.md](AGENTS.md) — граница Linux / Windows и правила правок

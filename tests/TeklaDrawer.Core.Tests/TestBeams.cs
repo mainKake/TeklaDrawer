@@ -1,0 +1,161 @@
+using System.Collections.Generic;
+
+namespace TeklaDrawer.Core.Tests
+{
+    internal static class TestBeams
+    {
+        public static BeamAssembly SampleKmdBeam()
+        {
+            var beam = new BeamAssembly
+            {
+                Name = "Б1",
+                Length = 4254,
+                Height = 200,
+                FlangeWidth = 100,
+                WebThickness = 6,
+                FlangeThickness = 8
+            };
+
+            var web = CreateMain(1, "1175", new Bounds2(0, 0, 4254, 200));
+            beam.MainParts.Add(web);
+            beam.Parts.Add(web);
+
+            beam.Parts.Add(Plate(10, "1175", new Bounds2(0, 0, 25, 200), WebSide.Center));
+            beam.Parts.Add(Plate(11, "1175", new Bounds2(4229, 0, 4254, 200), WebSide.Center));
+
+            beam.Parts.Add(Rib(20, "1555", 1131, WebSide.Near));
+            beam.Parts.Add(Rib(21, "1555", 2131, WebSide.Near));
+            beam.Parts.Add(Rib(22, "1555", 3131, WebSide.Near));
+            beam.Parts.Add(Rib(23, "1555", 4131, WebSide.Near));
+
+            beam.Parts.Add(Rib(30, "1695", 1674, WebSide.Far));
+            beam.Parts.Add(Rib(31, "1695", 2274, WebSide.Far));
+            beam.Parts.Add(Rib(32, "1695", 3474, WebSide.Far));
+
+            beam.Bolts.Add(Holes(100, 14, WebSide.Near, new XY(12, 70), new XY(12, 130)));
+            beam.Bolts.Add(Holes(101, 14, WebSide.Far, new XY(4242, 103)));
+
+            var view = new ViewGeometry
+            {
+                Bounds = new Bounds2(0, 0, 4254, 200),
+                MainPartId = 1,
+                ViewRole = "Front"
+            };
+            view.MainPartIds.Add(1);
+            view.Parts.AddRange(beam.Parts);
+            view.Bolts.AddRange(beam.Bolts);
+            beam.Front = view;
+            beam.Longitudinal = view;
+            return beam;
+        }
+
+        public static BeamAssembly WeldedMultiMainBeam()
+        {
+            var beam = new BeamAssembly
+            {
+                Name = "Б2",
+                Length = 4340,
+                Height = 320,
+                FlangeWidth = 320,
+                WebThickness = 10,
+                FlangeThickness = 16
+            };
+
+            beam.MainParts.Add(CreateMain(1, "1124", new Bounds2(0, 0, 4340, 320)));
+            beam.MainParts.Add(CreateMain(2, "1283", new Bounds2(0, 0, 4340, 16)));
+            beam.MainParts.Add(CreateMain(3, "1441", new Bounds2(0, 304, 4340, 320)));
+            beam.Parts.AddRange(beam.MainParts);
+
+            beam.Parts.Add(Rib(40, "1283", 794, WebSide.Near));
+            beam.Parts.Add(Plate(41, "1243", new Bounds2(0, 0, 104, 320), WebSide.Far));
+            beam.Parts.Add(Plate(42, "1244", new Bounds2(2000, 80, 2100, 240), WebSide.Far));
+            beam.Bolts.Add(Holes(200, 22, WebSide.Near, new XY(50, 110), new XY(50, 160), new XY(50, 210)));
+
+            var view = new ViewGeometry
+            {
+                Bounds = new Bounds2(0, 0, 4340, 320),
+                MainPartId = 1,
+                ViewRole = "Front"
+            };
+            view.MainPartIds.AddRange(new[] { 1, 2, 3 });
+            view.Parts.AddRange(beam.Parts);
+            view.Bolts.AddRange(beam.Bolts);
+            beam.Front = view;
+            beam.Longitudinal = view;
+            return beam;
+        }
+
+        public static ViewGeometry SampleView()
+        {
+            return SampleKmdBeam().Front;
+        }
+
+        public static BeamAssembly LongBeamThatNeedsShortening()
+        {
+            var beam = SampleKmdBeam();
+            beam.Length = 18000;
+            beam.Front.Bounds = new Bounds2(0, 0, 18000, 200);
+            beam.Longitudinal.Bounds = beam.Front.Bounds;
+            foreach (var part in beam.Parts)
+            {
+                if (part.IsMain)
+                    part.Bounds = new Bounds2(0, 0, 18000, 200);
+            }
+            return beam;
+        }
+
+        private static PartInfo CreateMain(int id, string position, Bounds2 bounds)
+        {
+            return new PartInfo
+            {
+                Id = id,
+                Position = position,
+                Bounds = bounds,
+                IsMain = true,
+                Side = WebSide.Center,
+                Role = "Main"
+            };
+        }
+
+        private static PartInfo Rib(int id, string position, double x, WebSide side)
+        {
+            return new PartInfo
+            {
+                Id = id,
+                Position = position,
+                Bounds = new Bounds2(x - 4, 8, x + 4, 192),
+                IsRib = true,
+                Side = side,
+                Role = "Rib",
+                Thickness = 8
+            };
+        }
+
+        private static PartInfo Plate(int id, string position, Bounds2 bounds, WebSide side)
+        {
+            return new PartInfo
+            {
+                Id = id,
+                Position = position,
+                Bounds = bounds,
+                IsPlate = true,
+                Side = side,
+                Role = "Plate",
+                Thickness = bounds.Width
+            };
+        }
+
+        private static BoltInfo Holes(int id, double diameter, WebSide side, params XY[] centers)
+        {
+            var bolt = new BoltInfo
+            {
+                Id = id,
+                Diameter = diameter,
+                Side = side,
+                Count = centers.Length
+            };
+            bolt.Centers.AddRange(centers);
+            return bolt;
+        }
+    }
+}
