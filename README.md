@@ -45,7 +45,7 @@ dotnet build TeklaDrawer.sln -c Release /p:TeklaDir="C:\Program Files\Tekla Stru
 
 Либо `build.bat`. Проприетарные DLL Tekla в репозиторий не коммитятся.
 
-Запуск приложения: `src\TeklaDrawer.App\bin\Release\net48\TeklaDrawer.exe` при открытой Tekla Structures 2020.
+Запуск приложения: `src\TeklaDrawer.App\bin\Release\net48\TeklaDrawer.exe` при открытой Tekla Structures 2020. Сборка копирует нужные DLL Open API рядом с exe, поэтому каталог можно перенести, например на рабочий стол.
 
 ## Документы
 
