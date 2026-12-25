@@ -37,10 +37,10 @@ dotnet test tests/TeklaDrawer.Core.Tests/TeklaDrawer.Core.Tests.csproj --no-buil
 
 Нужны .NET SDK, .NET Framework 4.8 targeting pack и Tekla Structures 2020.
 
-Путь к Open API задаётся свойством MSBuild `TeklaDir` (по умолчанию `C:\Program Files\Tekla Structures\2020.0\nt\bin\plugins\`):
+Путь к Open API задаётся свойством MSBuild `TeklaDir` (по умолчанию `C:\Program Files\Tekla Structures\2020.0\nt\bin\plugins`). Завершающий слэш необязателен: сборка нормализует путь.
 
 ```bat
-dotnet build TeklaDrawer.sln -c Release /p:TeklaDir="C:\Program Files\Tekla Structures\2020.0\nt\bin\plugins\\"
+dotnet build TeklaDrawer.sln -c Release /p:TeklaDir="C:\Program Files\Tekla Structures\2020.0\nt\bin\plugins"
 ```
 
 Либо `build.bat`. Проприетарные DLL Tekla в репозиторий не коммитятся.

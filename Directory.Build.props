@@ -6,4 +6,9 @@
     <Company>TeklaDrawer</Company>
     <Product>TeklaDrawer</Product>
   </PropertyGroup>
+  <PropertyGroup>
+    <!-- Default Tekla 2020 Open API folder. Override with /p:TeklaDir=... ; trailing slash is optional. -->
+    <TeklaDir Condition="'$(TeklaDir)' == ''">C:\Program Files\Tekla Structures\2020.0\nt\bin\plugins</TeklaDir>
+    <TeklaHintDir>$([MSBuild]::EnsureTrailingSlash('$(TeklaDir)'))</TeklaHintDir>
+  </PropertyGroup>
 </Project>

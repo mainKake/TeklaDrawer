@@ -112,7 +112,7 @@ namespace TeklaDrawer.Tekla
             var shortening = plan != null ? plan.Shortening : null;
             bool cut = shortening != null && shortening.Applied;
             view.Attributes.Shortening.CutParts = cut;
-            view.Attributes.Shortening.SkewParts = false;
+            view.Attributes.Shortening.CutSkewParts = false;
             view.Attributes.Shortening.Offset = 1.0;
             view.Attributes.Shortening.CutPartType = cut
                 ? View.ShorteningCutPartType.BothDirections
@@ -194,7 +194,23 @@ namespace TeklaDrawer.Tekla
             attributes.LoadAttributes("standard");
             var viewAttributes = new View.ViewAttributes();
             viewAttributes.Scale = view.Attributes.Scale;
-            view.CreateSectionView(start, end, insertion, depth, depth, viewAttributes, attributes);
+
+            TSD.View sectionView;
+            TSD.SectionMark sectionMark;
+            if (!TSD.View.CreateSectionView(
+                    view,
+                    start,
+                    end,
+                    insertion,
+                    depth,
+                    depth,
+                    viewAttributes,
+                    attributes,
+                    out sectionView,
+                    out sectionMark))
+            {
+                throw new InvalidOperationException("Tekla Structures 2020 failed to create the section view.");
+            }
         }
 
         public void Commit()
@@ -283,6 +299,21 @@ namespace TeklaDrawer.Tekla
         private static StraightDimensionSet.StraightDimensionSetAttributes LoadDimensionAttributes(TSD.View view, string attributeFile)
         {
             string name = string.IsNullOrWhiteSpace(attributeFile) ? "standard" : attributeFile;
+            TSD.ModelObject modelObject = FindDimensionModelObject(view);
+            if (modelObject != null)
+            {
+                try
+                {
+                    return new StraightDimensionSet.StraightDimensionSetAttributes(modelObject, name);
+                }
+                catch (Exception)
+                {
+                    return new StraightDimensionSet.StraightDimensionSetAttributes(modelObject);
+                }
+            }
+
+            // Views without a drawing ModelObject still need attributes; keep the legacy constructors as a last resort.
+#pragma warning disable CS0618
             try
             {
                 var attributes = new StraightDimensionSet.StraightDimensionSetAttributes();
@@ -293,6 +324,26 @@ namespace TeklaDrawer.Tekla
             {
                 return new StraightDimensionSet.StraightDimensionSetAttributes();
             }
+#pragma warning restore CS0618
+        }
+
+        private static TSD.ModelObject FindDimensionModelObject(TSD.View view)
+        {
+            if (view == null)
+                return null;
+
+            var objects = view.GetAllObjects();
+            TSD.ModelObject fallback = null;
+            while (objects.MoveNext())
+            {
+                var part = objects.Current as TSD.Part;
+                if (part != null)
+                    return part;
+                if (fallback == null)
+                    fallback = objects.Current as TSD.ModelObject;
+            }
+
+            return fallback;
         }
 
         private static TSD.Bolt FindDrawingBolt(TSD.View view, int modelId)

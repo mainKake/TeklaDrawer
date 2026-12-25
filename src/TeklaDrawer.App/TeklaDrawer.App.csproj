@@ -5,6 +5,7 @@
     <RootNamespace>TeklaDrawer</RootNamespace>
     <AssemblyName>TeklaDrawer</AssemblyName>
     <Description>WinForms host for TeklaDrawer. Build on Windows with Tekla Structures 2020.</Description>
+    <!-- TeklaDir / TeklaHintDir come from Directory.Build.props and are consumed by TeklaDrawer.Tekla. -->
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\TeklaDrawer.Core\TeklaDrawer.Core.csproj" />
