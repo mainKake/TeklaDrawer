@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using Tekla.Structures.Drawing;
 using Tekla.Structures.Geometry3d;
@@ -38,6 +39,100 @@ namespace TeklaDrawer.Tekla
         public TSD.Drawing GetActiveDrawing()
         {
             return _drawingHandler.GetActiveDrawing();
+        }
+
+        /// <summary>
+        /// Selected assemblies from the active model. Parts resolve to their parent assembly;
+        /// duplicate assembly ids are collapsed so one beam is processed once.
+        /// </summary>
+        public List<TSM.Assembly> GetSelectedAssemblies()
+        {
+            var items = new List<ModelSelectionItem>();
+            var byId = new Dictionary<int, TSM.Assembly>();
+
+            var selector = new TSM.UI.ModelObjectSelector();
+            var selected = selector.GetSelectedObjects();
+            while (selected.MoveNext())
+            {
+                var assembly = selected.Current as TSM.Assembly;
+                if (assembly != null)
+                {
+                    TrySelect(assembly);
+                    int id = assembly.Identifier != null ? assembly.Identifier.ID : 0;
+                    items.Add(new ModelSelectionItem
+                    {
+                        Kind = ModelSelectionKind.Assembly,
+                        ObjectId = id,
+                        AssemblyId = id
+                    });
+                    if (id != 0)
+                        byId[id] = assembly;
+                    continue;
+                }
+
+                var part = selected.Current as TSM.Part;
+                if (part != null)
+                {
+                    TrySelect(part);
+                    var parent = part.GetAssembly();
+                    if (parent != null)
+                        TrySelect(parent);
+                    int partId = part.Identifier != null ? part.Identifier.ID : 0;
+                    int assemblyId = parent != null && parent.Identifier != null ? parent.Identifier.ID : 0;
+                    items.Add(new ModelSelectionItem
+                    {
+                        Kind = ModelSelectionKind.Part,
+                        ObjectId = partId,
+                        AssemblyId = assemblyId
+                    });
+                    if (parent != null && assemblyId != 0)
+                        byId[assemblyId] = parent;
+                    continue;
+                }
+
+                items.Add(new ModelSelectionItem { Kind = ModelSelectionKind.Other });
+            }
+
+            var result = new List<TSM.Assembly>();
+            foreach (var id in AssemblySelection.UniqueAssemblyIds(items))
+            {
+                TSM.Assembly assembly;
+                if (byId.TryGetValue(id, out assembly) && assembly != null)
+                    result.Add(assembly);
+            }
+
+            return result;
+        }
+
+        public SelectedDrawingBatch CreateAndDimensionSelected(DrawingRules rules)
+        {
+            var batch = new SelectedDrawingBatch();
+            rules = rules ?? DrawingRules.DefaultBeamV1();
+
+            if (!IsModelConnected)
+            {
+                batch.Message = AssemblySelection.ModelDisconnectedMessage;
+                return batch;
+            }
+
+            if (!IsDrawingConnected)
+            {
+                batch.Message = AssemblySelection.DrawingDisconnectedMessage;
+                return batch;
+            }
+
+            var assemblies = GetSelectedAssemblies();
+            if (assemblies.Count == 0)
+            {
+                batch.EmptySelection = true;
+                batch.Message = AssemblySelection.EmptySelectionMessage;
+                return batch;
+            }
+
+            foreach (var assembly in assemblies)
+                batch.Assemblies.Add(CreateAndDimensionAssembly(assembly, rules));
+
+            return batch;
         }
 
         public ViewGeometry ReadView(object teklaView, HashSet<int> memberIds)
@@ -97,6 +192,18 @@ namespace TeklaDrawer.Tekla
             if (any)
                 geometry.Bounds = new Bounds2(min.X, min.Y, max.X, max.Y);
 
+            return geometry;
+        }
+
+        public ViewGeometry ReadView(object teklaView, TSM.Assembly assembly)
+        {
+            var view = teklaView as TSD.View;
+            if (view == null)
+                throw new ArgumentException("teklaView must be a Tekla.Structures.Drawing.View.", "teklaView");
+
+            var memberIds = CollectAssemblyMemberIds(assembly);
+            var geometry = ReadView(view, memberIds.Count > 0 ? memberIds : null);
+            EnrichFromAssembly(geometry, view, assembly, memberIds);
             return geometry;
         }
 
@@ -219,6 +326,370 @@ namespace TeklaDrawer.Tekla
             if (drawing != null)
                 drawing.CommitChanges();
             _model.CommitChanges();
+        }
+
+        public TSD.View FindFrontView(TSD.Drawing drawing)
+        {
+            if (drawing == null)
+                return null;
+
+            TSD.View first = null;
+            var views = drawing.GetSheet().GetAllViews();
+            while (views.MoveNext())
+            {
+                var view = views.Current as TSD.View;
+                if (view == null)
+                    continue;
+                if (first == null)
+                    first = view;
+                if (view.ViewType == TSD.View.ViewTypes.FrontView)
+                    return view;
+            }
+
+            return first;
+        }
+
+        public void ApplyPlan(TSD.Drawing drawing, TSD.View view, DrawingPlan plan, DrawingRules rules)
+        {
+            if (drawing == null)
+                throw new ArgumentNullException("drawing");
+            if (view == null)
+                throw new ArgumentNullException("view");
+            if (plan == null)
+                throw new ArgumentNullException("plan");
+            rules = rules ?? DrawingRules.DefaultBeamV1();
+
+            using (var uow = new UnitOfWork(this, this))
+            {
+                var frontPlan = plan.Views.Find(v => v.Role == "Front") ?? (plan.Views.Count > 0 ? plan.Views[0] : null);
+                uow.Writer.ApplyViewPlan(view, frontPlan, plan.Scale);
+                foreach (var row in plan.Dimensions)
+                    uow.Writer.CreateDimension(view, row);
+                foreach (var mark in plan.HoleMarks)
+                    uow.Writer.CreateHoleMark(view, mark);
+                foreach (var section in plan.Sections)
+                    uow.Writer.CreateSection(drawing, view, section, rules.SectionDepthMm);
+                uow.Commit();
+            }
+
+            try
+            {
+                _drawingHandler.SaveActiveDrawing();
+            }
+            catch (Exception)
+            {
+                // CommitChanges already persisted the drawing database edits.
+            }
+        }
+
+        private AssemblyDrawingOutcome CreateAndDimensionAssembly(TSM.Assembly assembly, DrawingRules rules)
+        {
+            var outcome = new AssemblyDrawingOutcome();
+            FillAssemblyIdentity(assembly, outcome);
+
+            try
+            {
+                if (!IsModelConnected)
+                {
+                    outcome.Error = AssemblySelection.ModelDisconnectedMessage;
+                    return outcome;
+                }
+
+                if (!IsDrawingConnected)
+                {
+                    outcome.Error = AssemblySelection.DrawingDisconnectedMessage;
+                    return outcome;
+                }
+
+                bool created;
+                string error;
+                TSD.AssemblyDrawing drawing;
+                if (!TryCreateOrOpenAssemblyDrawing(assembly, out drawing, out created, out error))
+                {
+                    outcome.Error = error;
+                    return outcome;
+                }
+
+                outcome.DrawingCreated = created;
+                outcome.DrawingOpenedExisting = !created;
+
+                if (!_drawingHandler.SetActiveDrawing(drawing, true))
+                {
+                    outcome.Error = "Не удалось открыть сборочный чертёж в Tekla.";
+                    return outcome;
+                }
+
+                var frontView = FindFrontView(drawing);
+                if (frontView == null)
+                {
+                    outcome.Error = AssemblySelection.NoFrontViewMessage;
+                    return outcome;
+                }
+
+                var geometry = ReadView(frontView, assembly);
+                outcome.Geometry = geometry;
+                if (geometry.Parts == null || geometry.Parts.Count == 0)
+                {
+                    outcome.Error = "Не удалось прочитать геометрию главного вида.";
+                    return outcome;
+                }
+
+                var planner = new DrawingPlanner(rules);
+                var plan = planner.Plan(geometry);
+                outcome.Plan = plan;
+                outcome.SheetFormat = plan.SheetFormat;
+                outcome.ScaleLabel = plan.Scale != null ? plan.Scale.Label : null;
+                outcome.ShorteningApplied = plan.ShorteningApplied;
+                outcome.DimensionCount = plan.Dimensions != null ? plan.Dimensions.Count : 0;
+                outcome.SectionCount = plan.Sections != null ? plan.Sections.Count : 0;
+                outcome.HoleMarkCount = plan.HoleMarks != null ? plan.HoleMarks.Count : 0;
+
+                ApplyPlan(drawing, frontView, plan, rules);
+                outcome.Success = true;
+                return outcome;
+            }
+            catch (Exception ex)
+            {
+                outcome.Success = false;
+                outcome.Error = ex.Message;
+                return outcome;
+            }
+        }
+
+        private bool TryCreateOrOpenAssemblyDrawing(
+            TSM.Assembly assembly,
+            out TSD.AssemblyDrawing drawing,
+            out bool created,
+            out string error)
+        {
+            drawing = null;
+            created = false;
+            error = null;
+
+            CloseActiveDrawingIfNeeded();
+
+            var candidate = new TSD.AssemblyDrawing(assembly.Identifier);
+            bool inserted = false;
+            try
+            {
+                inserted = candidate.Insert();
+            }
+            catch (Exception)
+            {
+                inserted = false;
+            }
+
+            if (inserted)
+            {
+                drawing = candidate;
+                created = true;
+                return true;
+            }
+
+            var existing = FindExistingAssemblyDrawing(assembly.Identifier.ID);
+            if (existing != null)
+            {
+                drawing = existing;
+                created = false;
+                return true;
+            }
+
+            error = AssemblySelection.CreateFailedMessage;
+            return false;
+        }
+
+        private TSD.AssemblyDrawing FindExistingAssemblyDrawing(int assemblyId)
+        {
+            if (assemblyId == 0)
+                return null;
+
+            var drawings = _drawingHandler.GetDrawings();
+            while (drawings.MoveNext())
+            {
+                var assemblyDrawing = drawings.Current as TSD.AssemblyDrawing;
+                if (assemblyDrawing == null)
+                    continue;
+
+                try
+                {
+                    assemblyDrawing.Select();
+                }
+                catch (Exception)
+                {
+                }
+
+                if (assemblyDrawing.AssemblyIdentifier != null &&
+                    assemblyDrawing.AssemblyIdentifier.ID == assemblyId)
+                    return assemblyDrawing;
+            }
+
+            return null;
+        }
+
+        private void CloseActiveDrawingIfNeeded()
+        {
+            var active = _drawingHandler.GetActiveDrawing();
+            if (active == null)
+                return;
+            _drawingHandler.CloseActiveDrawing(true);
+        }
+
+        private static void FillAssemblyIdentity(TSM.Assembly assembly, AssemblyDrawingOutcome outcome)
+        {
+            if (assembly == null || outcome == null)
+                return;
+
+            outcome.AssemblyId = assembly.Identifier != null ? assembly.Identifier.ID : 0;
+            outcome.Name = assembly.Name;
+
+            string mark = string.Empty;
+            assembly.GetReportProperty("ASSEMBLY_POS", ref mark);
+            outcome.Mark = mark;
+
+            var main = assembly.GetMainPart() as TSM.Part;
+            if (main != null)
+            {
+                TrySelect(main);
+                if (main.Profile != null)
+                    outcome.Profile = main.Profile.ProfileString;
+                if (string.IsNullOrWhiteSpace(outcome.Name))
+                    outcome.Name = main.Name;
+            }
+        }
+
+        private HashSet<int> CollectAssemblyMemberIds(TSM.Assembly assembly)
+        {
+            var ids = new HashSet<int>();
+            foreach (var part in CollectAssemblyParts(assembly))
+            {
+                if (part != null && part.Identifier != null)
+                    ids.Add(part.Identifier.ID);
+            }
+            return ids;
+        }
+
+        private List<TSM.Part> CollectAssemblyParts(TSM.Assembly assembly)
+        {
+            var parts = new List<TSM.Part>();
+            if (assembly == null)
+                return parts;
+
+            TrySelect(assembly);
+            AddPart(parts, assembly.GetMainPart() as TSM.Part);
+
+            var secondaries = assembly.GetSecondaries();
+            if (secondaries != null)
+            {
+                foreach (var item in secondaries)
+                    AddPart(parts, item as TSM.Part);
+            }
+
+            var subAssemblies = assembly.GetSubAssemblies();
+            if (subAssemblies != null)
+            {
+                foreach (var item in subAssemblies)
+                {
+                    var sub = item as TSM.Assembly;
+                    if (sub == null)
+                        continue;
+                    foreach (var part in CollectAssemblyParts(sub))
+                        AddPart(parts, part);
+                }
+            }
+
+            return parts;
+        }
+
+        private static void AddPart(List<TSM.Part> parts, TSM.Part part)
+        {
+            if (part == null || part.Identifier == null)
+                return;
+            TrySelect(part);
+            foreach (var existing in parts)
+            {
+                if (existing.Identifier.ID == part.Identifier.ID)
+                    return;
+            }
+            parts.Add(part);
+        }
+
+        private void EnrichFromAssembly(ViewGeometry geometry, TSD.View view, TSM.Assembly assembly, HashSet<int> memberIds)
+        {
+            if (geometry == null || view == null || assembly == null)
+                return;
+
+            var seenParts = new HashSet<int>();
+            foreach (var part in geometry.Parts)
+            {
+                if (part != null)
+                    seenParts.Add(part.Id);
+            }
+
+            var seenBolts = new HashSet<int>();
+            foreach (var bolt in geometry.Bolts)
+            {
+                if (bolt != null)
+                    seenBolts.Add(bolt.Id);
+            }
+
+            bool any = geometry.Bounds.Valid;
+            var min = new Point(geometry.Bounds.Left, geometry.Bounds.Bottom, 0);
+            var max = new Point(geometry.Bounds.Right, geometry.Bounds.Top, 0);
+
+            foreach (var modelPart in CollectAssemblyParts(assembly))
+            {
+                if (modelPart == null || modelPart.Identifier == null)
+                    continue;
+                if (memberIds != null && memberIds.Count > 0 && !memberIds.Contains(modelPart.Identifier.ID))
+                    continue;
+
+                if (!seenParts.Contains(modelPart.Identifier.ID))
+                {
+                    var info = ReadPart(view, modelPart);
+                    geometry.Parts.Add(info);
+                    seenParts.Add(info.Id);
+                    if (info.IsMain)
+                    {
+                        geometry.MainPartId = info.Id;
+                        if (!geometry.MainPartIds.Contains(info.Id))
+                            geometry.MainPartIds.Add(info.Id);
+                    }
+                    Expand(ref min, ref max, info.Bounds, ref any);
+                }
+
+                var bolts = modelPart.GetBolts();
+                if (bolts == null)
+                    continue;
+                while (bolts.MoveNext())
+                {
+                    var group = bolts.Current as BoltGroup;
+                    if (group == null || group.Identifier == null)
+                        continue;
+                    if (!seenBolts.Add(group.Identifier.ID))
+                        continue;
+
+                    var bolt = ReadBolt(view, group);
+                    geometry.Bolts.Add(bolt);
+                    foreach (var center in bolt.Centers)
+                        Expand(ref min, ref max, new Bounds2(center.X, center.Y, center.X, center.Y), ref any);
+                }
+            }
+
+            if (any)
+                geometry.Bounds = new Bounds2(min.X, min.Y, max.X, max.Y);
+        }
+
+        private static void TrySelect(TSM.ModelObject modelObject)
+        {
+            if (modelObject == null)
+                return;
+            try
+            {
+                modelObject.Select();
+            }
+            catch (Exception)
+            {
+            }
         }
 
         private PartInfo ReadPart(TSD.View view, TSM.Part part)

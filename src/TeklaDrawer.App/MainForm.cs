@@ -11,19 +11,21 @@ namespace TeklaDrawer
     {
         private readonly Label _status;
         private readonly TextBox _log;
+        private readonly AccentButton _createButton;
         private readonly AccentButton _planFixtureButton;
         private readonly AccentButton _planActiveButton;
         private readonly AccentButton _applyButton;
         private DrawingPlan _lastPlan;
         private ViewGeometry _lastGeometry;
         private DrawingRules _rules;
+        private bool _busy;
 
         public MainForm()
         {
             Text = "TeklaDrawer — планировщик КМД";
             StartPosition = FormStartPosition.CenterScreen;
-            MinimumSize = new Size(720, 520);
-            Size = new Size(860, 620);
+            MinimumSize = new Size(760, 560);
+            Size = new Size(900, 660);
             BackColor = Theme.Background;
             ForeColor = Theme.White;
             Font = new Font("Segoe UI", 10F);
@@ -41,35 +43,39 @@ namespace TeklaDrawer
 
             _status = new Label
             {
-                Text = "Готово. Правила: " + _rules.Name,
+                Text = "Выберите балку или сборку в модели и нажмите «Создать и образмерить чертёж». Правила: " + _rules.Name,
                 AutoSize = true,
                 ForeColor = Theme.Muted,
                 Location = new Point(22, 52)
             };
 
-            _planFixtureButton = new AccentButton
+            _createButton = new AccentButton
             {
-                Text = "Спланировать фикстуру",
-                Width = 220,
-                Location = new Point(20, 88)
+                Text = "Создать и образмерить чертёж",
+                Width = 840,
+                Height = 44,
+                Font = new Font("Segoe UI", 12F, FontStyle.Bold),
+                Location = new Point(20, 84),
+                Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right
             };
-            _planFixtureButton.Click += OnPlanFixture;
+            _createButton.Click += OnCreateAndDimension;
 
-            _planActiveButton = new AccentButton
+            var secondaryCaption = new Label
             {
-                Text = "Считать активный вид",
-                Width = 220,
-                Location = new Point(252, 88)
+                Text = "Дополнительно",
+                AutoSize = true,
+                ForeColor = Theme.Muted,
+                Location = new Point(22, 140)
             };
+
+            _planActiveButton = CreateSecondaryButton("Считать активный вид", 20, 164);
             _planActiveButton.Click += OnPlanActiveView;
 
-            _applyButton = new AccentButton
-            {
-                Text = "Применить к чертежу",
-                Width = 220,
-                Location = new Point(484, 88)
-            };
+            _applyButton = CreateSecondaryButton("Применить к активному чертежу", 252, 164);
             _applyButton.Click += OnApply;
+
+            _planFixtureButton = CreateSecondaryButton("Спланировать фикстуру", 484, 164);
+            _planFixtureButton.Click += OnPlanFixture;
 
             _log = new TextBox
             {
@@ -79,17 +85,53 @@ namespace TeklaDrawer
                 BackColor = Theme.Field,
                 ForeColor = Theme.White,
                 BorderStyle = BorderStyle.None,
-                Location = new Point(20, 140),
-                Size = new Size(800, 420),
+                Location = new Point(20, 216),
+                Size = new Size(840, 380),
                 Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right
             };
 
             Controls.Add(title);
             Controls.Add(_status);
-            Controls.Add(_planFixtureButton);
+            Controls.Add(_createButton);
+            Controls.Add(secondaryCaption);
             Controls.Add(_planActiveButton);
             Controls.Add(_applyButton);
+            Controls.Add(_planFixtureButton);
             Controls.Add(_log);
+        }
+
+        private static AccentButton CreateSecondaryButton(string text, int x, int y)
+        {
+            return new AccentButton
+            {
+                Text = text,
+                Width = 220,
+                Height = 32,
+                Font = new Font("Segoe UI", 9F, FontStyle.Bold),
+                BackColor = Theme.Surface,
+                Location = new Point(x, y)
+            };
+        }
+
+        private void OnCreateAndDimension(object sender, EventArgs e)
+        {
+            RunBusy(() =>
+            {
+                var adapter = new TeklaAdapter();
+                var batch = adapter.CreateAndDimensionSelected(_rules);
+                _log.Text = AssemblyDrawingLog.FormatBatch(batch);
+                SetStatus(AssemblyDrawingLog.FormatStatus(batch));
+
+                if (batch.Assemblies.Count > 0)
+                {
+                    var last = batch.Assemblies[batch.Assemblies.Count - 1];
+                    if (last != null)
+                    {
+                        _lastPlan = last.Plan;
+                        _lastGeometry = last.Geometry;
+                    }
+                }
+            });
         }
 
         private void OnPlanFixture(object sender, EventArgs e)
@@ -101,7 +143,7 @@ namespace TeklaDrawer
                 if (dialog.ShowDialog(this) != DialogResult.OK)
                     return;
 
-                try
+                RunBusy(() =>
                 {
                     var json = File.ReadAllText(dialog.FileName);
                     if (json.IndexOf("\"assembly\"", StringComparison.Ordinal) >= 0 &&
@@ -118,17 +160,13 @@ namespace TeklaDrawer
 
                     _lastGeometry = JsonFixtures.DeserializeViewGeometry(json);
                     RunPlanner(_lastGeometry, "Фикстура: " + Path.GetFileName(dialog.FileName));
-                }
-                catch (Exception ex)
-                {
-                    ShowError(ex);
-                }
+                });
             }
         }
 
         private void OnPlanActiveView(object sender, EventArgs e)
         {
-            try
+            RunBusy(() =>
             {
                 var adapter = new TeklaAdapter();
                 if (!adapter.IsDrawingConnected)
@@ -144,27 +182,16 @@ namespace TeklaDrawer
                     return;
                 }
 
-                object firstView = null;
-                var views = drawing.GetSheet().GetAllViews();
-                while (views.MoveNext())
-                {
-                    firstView = views.Current;
-                    break;
-                }
-
-                if (firstView == null)
+                var frontView = adapter.FindFrontView(drawing);
+                if (frontView == null)
                 {
                     SetStatus("На чертеже нет видов.");
                     return;
                 }
 
-                _lastGeometry = adapter.ReadView(firstView, null);
+                _lastGeometry = adapter.ReadView(frontView, (System.Collections.Generic.HashSet<int>)null);
                 RunPlanner(_lastGeometry, "Активный вид Tekla");
-            }
-            catch (Exception ex)
-            {
-                ShowError(ex);
-            }
+            });
         }
 
         private void OnApply(object sender, EventArgs e)
@@ -175,7 +202,7 @@ namespace TeklaDrawer
                 return;
             }
 
-            try
+            RunBusy(() =>
             {
                 var adapter = new TeklaAdapter();
                 if (!adapter.IsDrawingConnected)
@@ -191,33 +218,16 @@ namespace TeklaDrawer
                     return;
                 }
 
-                object firstView = null;
-                var views = drawing.GetSheet().GetAllViews();
-                while (views.MoveNext())
+                var frontView = adapter.FindFrontView(drawing);
+                if (frontView == null)
                 {
-                    firstView = views.Current;
-                    break;
+                    SetStatus("На чертеже нет видов.");
+                    return;
                 }
 
-                using (var uow = new UnitOfWork(adapter, adapter))
-                {
-                    var frontPlan = _lastPlan.Views.Find(v => v.Role == "Front") ?? (_lastPlan.Views.Count > 0 ? _lastPlan.Views[0] : null);
-                    uow.Writer.ApplyViewPlan(firstView, frontPlan, _lastPlan.Scale);
-                    foreach (var row in _lastPlan.Dimensions)
-                        uow.Writer.CreateDimension(firstView, row);
-                    foreach (var mark in _lastPlan.HoleMarks)
-                        uow.Writer.CreateHoleMark(firstView, mark);
-                    foreach (var section in _lastPlan.Sections)
-                        uow.Writer.CreateSection(drawing, firstView, section, _rules.SectionDepthMm);
-                    uow.Commit();
-                }
-
+                adapter.ApplyPlan(drawing, frontView, _lastPlan, _rules);
                 SetStatus("План применён к активному чертежу.");
-            }
-            catch (Exception ex)
-            {
-                ShowError(ex);
-            }
+            });
         }
 
         private void RunPlanner(ViewGeometry geometry, string source)
@@ -270,6 +280,38 @@ namespace TeklaDrawer
             }
 
             return DrawingRules.DefaultBeamV1();
+        }
+
+        private void RunBusy(Action action)
+        {
+            if (_busy)
+                return;
+
+            _busy = true;
+            SetButtonsEnabled(false);
+            UseWaitCursor = true;
+            try
+            {
+                action();
+            }
+            catch (Exception ex)
+            {
+                ShowError(ex);
+            }
+            finally
+            {
+                UseWaitCursor = false;
+                SetButtonsEnabled(true);
+                _busy = false;
+            }
+        }
+
+        private void SetButtonsEnabled(bool enabled)
+        {
+            _createButton.Enabled = enabled;
+            _planFixtureButton.Enabled = enabled;
+            _planActiveButton.Enabled = enabled;
+            _applyButton.Enabled = enabled;
         }
 
         private void SetStatus(string text)
