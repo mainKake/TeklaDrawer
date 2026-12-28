@@ -504,6 +504,13 @@ namespace TeklaDrawer
             if (webHoleStations.Count > 0)
             {
                 var tierB = new List<double> { left, right };
+                if (mainBounds.Valid)
+                {
+                    if (mainBounds.Left > left + 0.5 && mainBounds.Left < right - 0.5)
+                        tierB.Add(mainBounds.Left);
+                    if (mainBounds.Right > left + 0.5 && mainBounds.Right < right - 0.5)
+                        tierB.Add(mainBounds.Right);
+                }
                 tierB.AddRange(webHoleStations);
                 tierB = DimensionGeometry.RoundStations(tierB);
                 if (tierB.Count >= 2)

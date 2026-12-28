@@ -43,7 +43,7 @@ namespace TeklaDrawer.Core.Tests
 
             Assert.Equal(5990, Span(front, "A", Axis.X), 1);
             Assert.Equal(390, Span(front, "A", Axis.Y), 1);
-            Assert.Equal(new[] { 70.0, 5850.0, 70.0 }, Steps(front, "B", Axis.X));
+            Assert.Equal(new[] { 20.0, 50.0, 5850.0, 50.0, 20.0 }, Steps(front, "B", Axis.X));
             Assert.Equal(2, front.HoleMarks.Count);
             Assert.All(front.HoleMarks, m => Assert.Equal("3 отв. Ø14", m.Text));
             Assert.DoesNotContain(front.Dimensions, d => d.Tier == "C" && d.Axis == Axis.X);
@@ -191,6 +191,43 @@ namespace TeklaDrawer.Core.Tests
         }
 
         [Fact]
+        public void V16_TierB_TiesWebHolesToMainProfileEndsInsideProtrudingPlates()
+        {
+            var front = new DrawingPlanner().PlanBeam(V16Beam(5, 25, 5975, 5995, 75, 5925)).Views.Single(v => v.Role == "Front");
+            Assert.Equal(new[] { 20.0, 50.0, 5850.0, 50.0, 20.0 }, Steps(front, "B", Axis.X));
+            Assert.Equal(5990, Steps(front, "B", Axis.X).Sum());
+            Assert.Equal(5990, Span(front, "A", Axis.X), 1);
+        }
+
+        [Fact]
+        public void TierB_AddsOnlyTheProtrudingMainProfileEnd()
+        {
+            var front = new DrawingPlanner().PlanBeam(V16Beam(5, 25, 5995, 5995, 75, 5925)).Views.Single(v => v.Role == "Front");
+            Assert.Equal(new[] { 20.0, 50.0, 5850.0, 70.0 }, Steps(front, "B", Axis.X));
+            Assert.Equal(5990, Steps(front, "B", Axis.X).Sum());
+        }
+
+        [Fact]
+        public void TierB_FlushMainProfile_DoesNotAddExtraStations()
+        {
+            var front = new DrawingPlanner().PlanBeam(V16Beam(5, 5, 5995, 5995, 75, 5925)).Views.Single(v => v.Role == "Front");
+            Assert.Equal(new[] { 70.0, 5850.0, 70.0 }, Steps(front, "B", Axis.X));
+            Assert.Equal(5990, Steps(front, "B", Axis.X).Sum());
+        }
+
+        [Fact]
+        public void TierB_FractionalOverhang_RoundsToIntegerStepsWithoutDuplicates()
+        {
+            var front = new DrawingPlanner().PlanBeam(V16Beam(5, 24.8, 4275.2, 4295, 75, 4225)).Views.Single(v => v.Role == "Front");
+            var steps = Steps(front, "B", Axis.X);
+            Assert.All(steps, step => Assert.Equal(Math.Round(step, MidpointRounding.AwayFromZero), step));
+            Assert.DoesNotContain(0.0, steps);
+            Assert.Equal(4290, steps.Sum());
+            Assert.Equal(4290, Span(front, "A", Axis.X), 1);
+            Assert.Equal(6, front.Dimensions.Single(d => d.Tier == "B" && d.Axis == Axis.X).Points.Count);
+        }
+
+        [Fact]
         public void DistinctHolePatternsOnTheSameHalf_GetSteppedVerticalOffsets()
         {
             var beam = N1Beam();
@@ -249,6 +286,25 @@ namespace TeklaDrawer.Core.Tests
             beam.Parts.Add(Rib(51, 200));
             beam.Parts.Add(Rib(52, 4800));
             beam.Parts.Add(Rib(53, 9400));
+            return Finish(beam);
+        }
+
+        private static BeamAssembly V16Beam(
+            double left,
+            double mainLeft,
+            double mainRight,
+            double right,
+            double leftHole,
+            double rightHole)
+        {
+            var beam = BaseBeam("в-16", mainRight - mainLeft, 390, 300);
+            beam.Parts[0].Bounds = new Bounds2(mainLeft, 0, mainRight, 390);
+            if (mainLeft > left)
+                beam.Parts.Add(Plate(40, "PL10", new Bounds2(left, 0, mainLeft, 390)));
+            if (right > mainRight)
+                beam.Parts.Add(Plate(41, "PL10", new Bounds2(mainRight, 0, right, 390)));
+            beam.Bolts.Add(WebHoles(201, leftHole));
+            beam.Bolts.Add(WebHoles(202, rightHole));
             return Finish(beam);
         }
 
