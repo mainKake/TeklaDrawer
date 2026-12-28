@@ -141,6 +141,9 @@ namespace TeklaDrawer.Tekla
             if (view == null)
                 throw new ArgumentException("teklaView must be a Tekla.Structures.Drawing.View.", "teklaView");
 
+            try { view.Select(); }
+            catch (Exception) { }
+
             var geometry = new ViewGeometry();
             geometry.ViewRole = ClassifyViewRole(view);
 
@@ -213,9 +216,9 @@ namespace TeklaDrawer.Tekla
             if (view == null)
                 throw new ArgumentException("teklaView must be a Tekla.Structures.Drawing.View.", "teklaView");
 
+            try { view.Select(); }
+            catch (Exception) { }
             ApplyScaleAndShortening(view, plan, scale);
-            if (plan != null && plan.Placement != null)
-                PlaceViewOnSheet(view, plan.Placement);
             view.Modify();
         }
 
@@ -231,6 +234,9 @@ namespace TeklaDrawer.Tekla
             if (row.Style == DimensionStyle.Ordinate)
                 return;
 
+            try { drawingView.Select(); }
+            catch (Exception) { }
+
             var ordered = DimensionGeometry.OrderAlongAxis(row.Points, row.Axis);
             var points = new PointList();
             foreach (var p in ordered)
@@ -243,9 +249,28 @@ namespace TeklaDrawer.Tekla
             var attributes = LoadDimensionAttributes(drawingView, row.AttributeFile);
             attributes.DimensionType = DimensionSetBaseAttributes.DimensionTypes.Relative;
             ApplyGostFont(attributes, ResolveDrawingFont(drawingView.GetDrawing()));
+            ApplyIntegerFormat(attributes);
+
+            double scale = drawingView.Attributes != null && drawingView.Attributes.Scale > 0
+                ? drawingView.Attributes.Scale
+                : 10;
+            double distance = DimensionGeometry.ViewDistanceFromPaper(row.Offset, scale);
 
             var handler = new StraightDimensionSetHandler();
-            handler.CreateDimensionSet(drawingView, points, direction, Math.Abs(row.Offset), attributes);
+            var created = handler.CreateDimensionSet(drawingView, points, direction, distance, attributes);
+            if (created != null)
+            {
+                try
+                {
+                    created.Select();
+                    created.Distance = row.Offset >= 0 ? distance : -distance;
+                    ApplyIntegerFormat(created.Attributes);
+                    created.Modify();
+                }
+                catch (Exception)
+                {
+                }
+            }
         }
 
         public void CreateHoleMark(object teklaView, HoleMark mark)
@@ -273,7 +298,7 @@ namespace TeklaDrawer.Tekla
             if (diameterSymbol != null)
                 drawingMark.Attributes.Content.Add(diameterSymbol);
             else
-                drawingMark.Attributes.Content.Add(new TextElement(DrawingFonts.DiameterSignText, font));
+                drawingMark.Attributes.Content.Add(new TextElement("%%c", font));
             drawingMark.Attributes.Content.Add(new TextElement(
                 DrawingFonts.FormatDiameter(mark.Diameter),
                 font));
@@ -416,6 +441,8 @@ namespace TeklaDrawer.Tekla
 
             AnnotateCreatedSections(plan, rules);
             drawing.CommitChanges();
+            PlaceViewsAfterFramesSettle(drawing, view, longitudinal, plan);
+            drawing.CommitChanges();
 
             try
             {
@@ -479,8 +506,21 @@ namespace TeklaDrawer.Tekla
                     return outcome;
                 }
 
+                var beam = BeamAssembly.FromView(geometry);
+                var longitudinalView = FindLongitudinalView(drawing, frontView);
+                if (longitudinalView != null)
+                {
+                    var longitudinalGeometry = ReadView(longitudinalView, assembly);
+                    if (longitudinalGeometry != null && longitudinalGeometry.Bounds.Valid)
+                    {
+                        beam.Longitudinal = longitudinalGeometry;
+                        if (longitudinalGeometry.Bounds.Height > 0)
+                            beam.FlangeWidth = longitudinalGeometry.Bounds.Height;
+                    }
+                }
+
                 var planner = new DrawingPlanner(rules);
-                var plan = planner.Plan(geometry);
+                var plan = planner.PlanBeam(beam);
                 outcome.Plan = plan;
                 outcome.SheetFormat = plan.SheetFormat;
                 outcome.ScaleLabel = plan.Scale != null ? plan.Scale.Label : null;
@@ -1025,7 +1065,49 @@ namespace TeklaDrawer.Tekla
         {
             if (view == null || placement == null)
                 return;
-            view.Origin = new Point(placement.OriginX, placement.OriginY, 0);
+
+            try { view.Select(); }
+            catch (Exception) { }
+
+            double frameX = 0;
+            double frameY = 0;
+            try
+            {
+                if (view.FrameOrigin != null)
+                {
+                    frameX = view.FrameOrigin.X;
+                    frameY = view.FrameOrigin.Y;
+                }
+            }
+            catch (Exception)
+            {
+            }
+
+            view.Origin = new Point(placement.FrameLeft - frameX, placement.FrameBottom - frameY, 0);
+        }
+
+        private void PlaceViewsAfterFramesSettle(TSD.Drawing drawing, TSD.View frontView, TSD.View longitudinal, DrawingPlan plan)
+        {
+            var frontPlan = FindViewPlan(plan, "Front");
+            PlaceSettledView(frontView, frontPlan);
+
+            var longitudinalPlan = FindViewPlan(plan, "Longitudinal");
+            PlaceSettledView(longitudinal, longitudinalPlan);
+
+            foreach (var created in _createdSections)
+            {
+                if (created == null || created.View == null)
+                    continue;
+                PlaceSettledView(created.View, FindSectionPlan(plan, created.Request));
+            }
+        }
+
+        private static void PlaceSettledView(TSD.View view, ViewPlan plan)
+        {
+            if (view == null || plan == null || plan.Placement == null)
+                return;
+            PlaceViewOnSheet(view, plan.Placement);
+            view.Modify();
         }
 
         private void ApplySheetSize(TSD.Drawing drawing, DrawingPlan plan)
@@ -1338,6 +1420,13 @@ namespace TeklaDrawer.Tekla
             font.Name = DrawingFonts.Resolve(fontName);
             font.Height = DrawingFonts.DefaultMarkHeightMm;
             return font;
+        }
+
+        private static void ApplyIntegerFormat(StraightDimensionSet.StraightDimensionSetAttributes attributes)
+        {
+            if (attributes == null || attributes.Format == null)
+                return;
+            attributes.Format.Format = DimensionSetBaseAttributes.DimensionValueFormats.NoDecimals;
         }
 
         private static void ApplyGostFont(StraightDimensionSet.StraightDimensionSetAttributes attributes, string fontName)

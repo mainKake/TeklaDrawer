@@ -76,8 +76,9 @@ namespace TeklaDrawer
     /// </summary>
     public static class SheetLayout
     {
-        public const double ViewGapMm = 10;
-        public const double DimensionPadMm = 6;
+        public const double ViewGapMm = 12;
+        public const double DimensionPadMm = 16;
+        public const double NotesReserveMm = 70;
 
         public static SheetRect FreeArea(SheetFormat sheet)
         {
@@ -87,6 +88,15 @@ namespace TeklaDrawer
                 sheet.MarginBottomMm + sheet.BottomReserveMm,
                 sheet.WidthMm - sheet.MarginRightMm - sheet.RightReserveMm,
                 sheet.HeightMm - sheet.MarginTopMm);
+        }
+
+        public static SheetRect SectionArea(SheetFormat sheet)
+        {
+            var free = FreeArea(sheet);
+            double right = Math.Min(free.Right, sheet.WidthMm - sheet.MarginRightMm - sheet.RightReserveMm - NotesReserveMm);
+            if (right <= free.Left + 40)
+                right = free.Right;
+            return new SheetRect(free.Left, free.Bottom, right, free.Top);
         }
 
         public static SheetRect SheetBounds(SheetFormat sheet)
@@ -121,18 +131,19 @@ namespace TeklaDrawer
                     mains.Add(view);
             }
 
+            var sectionArea = SectionArea(sheet);
             double sectionBandTop = free.Bottom;
             if (sections.Count > 0)
             {
-                double cursorLeft = free.Left;
-                double rowBottom = free.Bottom;
+                double cursorLeft = sectionArea.Left;
+                double rowBottom = sectionArea.Bottom;
                 double rowHeight = 0;
                 foreach (var section in sections)
                 {
-                    var size = FitSize(MeasurePaperSize(section, plan, scale), free);
-                    if (cursorLeft + size.Width > free.Right + 1e-6 && cursorLeft > free.Left + 1e-6)
+                    var size = FitSize(MeasurePaperSize(section, plan, scale), sectionArea);
+                    if (cursorLeft + size.Width > sectionArea.Right + 1e-6 && cursorLeft > sectionArea.Left + 1e-6)
                     {
-                        cursorLeft = free.Left;
+                        cursorLeft = sectionArea.Left;
                         rowBottom += rowHeight + ViewGapMm;
                         rowHeight = 0;
                     }
@@ -157,17 +168,20 @@ namespace TeklaDrawer
                 sectionBandTop = rowBottom + rowHeight + ViewGapMm;
             }
 
+            double mainFloor = Math.Max(free.Bottom, sectionBandTop);
+            double mainBand = Math.Max(24, free.Top - mainFloor);
+            double gapTotal = mains.Count > 1 ? ViewGapMm * (mains.Count - 1) : 0;
+            double slot = mains.Count > 0 ? Math.Max(20, (mainBand - gapTotal) / mains.Count) : mainBand;
             double cursorTop = free.Top;
             foreach (var view in mains)
             {
                 var size = FitSize(MeasurePaperSize(view, plan, scale), free);
+                if (size.Height > slot)
+                    size.Height = slot;
+
                 double frameBottom = cursorTop - size.Height;
-                if (frameBottom < sectionBandTop)
-                    frameBottom = sectionBandTop;
-                if (frameBottom + size.Height > free.Top)
-                    frameBottom = free.Top - size.Height;
-                if (frameBottom < free.Bottom)
-                    frameBottom = free.Bottom;
+                if (frameBottom < mainFloor)
+                    frameBottom = mainFloor;
 
                 PlaceView(view, free.Left, frameBottom, size.Width, size.Height, scale);
                 cursorTop = frameBottom - ViewGapMm;
@@ -286,8 +300,16 @@ namespace TeklaDrawer
             var size = new PaperSize();
             size.Width = modelW / scale + DimensionPadMm * 2;
             size.Height = modelH / scale + DimensionPadMm * 2;
-            if (size.Width < 20) size.Width = 20;
-            if (size.Height < 20) size.Height = 20;
+            if (string.Equals(view.Role, "Section", StringComparison.OrdinalIgnoreCase))
+            {
+                if (size.Width < 36) size.Width = 36;
+                if (size.Height < 40) size.Height = 40;
+            }
+            else
+            {
+                if (size.Width < 36) size.Width = 36;
+                if (size.Height < 44) size.Height = 44;
+            }
             return size;
         }
 

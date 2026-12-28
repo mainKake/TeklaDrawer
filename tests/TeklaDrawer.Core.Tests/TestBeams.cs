@@ -85,6 +85,53 @@ namespace TeklaDrawer.Core.Tests
             return beam;
         }
 
+        public static BeamAssembly ChannelI3()
+        {
+            var beam = new BeamAssembly
+            {
+                Name = "и-3",
+                Mark = "и-3",
+                Profile = "[ 20П",
+                Length = 2310,
+                Height = 200,
+                FlangeWidth = 76,
+                SheetFormat = "A3"
+            };
+
+            var web = CreateMain(1, "и-3", new Bounds2(0, 0, 2310, 200));
+            web.Profile = "[ 20П";
+            beam.MainParts.Add(web);
+            beam.Parts.Add(web);
+            beam.Parts.Add(Plate(10, "1284", new Bounds2(0, 0, 10, 200), WebSide.Center));
+            beam.Parts.Add(Plate(11, "1284", new Bounds2(2300, 0, 2310, 200), WebSide.Center));
+            beam.Bolts.Add(Holes(100, 14, WebSide.Near, new XY(40, 60), new XY(40, 140)));
+            beam.Bolts.Add(Holes(101, 14, WebSide.Far, new XY(2270, 100)));
+
+            var front = new ViewGeometry
+            {
+                Bounds = new Bounds2(0, 0, 2310, 200),
+                MainPartId = 1,
+                ViewRole = "Front"
+            };
+            front.MainPartIds.Add(1);
+            front.Parts.AddRange(beam.Parts);
+            front.Bolts.AddRange(beam.Bolts);
+
+            var longitudinal = new ViewGeometry
+            {
+                Bounds = new Bounds2(0, 0, 2310, 76),
+                MainPartId = 1,
+                ViewRole = "Longitudinal"
+            };
+            longitudinal.MainPartIds.Add(1);
+            longitudinal.Parts.Add(CreateMain(1, "и-3", new Bounds2(0, 0, 2310, 76)));
+            longitudinal.Bolts.Add(Holes(100, 14, WebSide.Near, new XY(40, 20), new XY(40, 50)));
+
+            beam.Front = front;
+            beam.Longitudinal = longitudinal;
+            return beam;
+        }
+
         public static ViewGeometry SampleView()
         {
             return SampleKmdBeam().Front;

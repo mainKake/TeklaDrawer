@@ -66,6 +66,7 @@ namespace TeklaDrawer
 
             Flatten(plan);
             ApplyUniformScale(plan);
+            SanitizeDimensions(plan);
             PlaceHoleMarks(plan);
             SheetLayout.Apply(plan, rules);
 
@@ -479,16 +480,16 @@ namespace TeklaDrawer
             double left = view.ModelBounds.Valid ? view.ModelBounds.Left : 0;
             double right = view.ModelBounds.Valid ? Math.Max(view.ModelBounds.Right, left + beam.Length) : left + beam.Length;
 
-            var overall = Chain(Axis.X, new[] { left, right }, 28, "A", "Front", WebSide.Unknown, ReferenceKind.Face, top);
+            var overall = Chain(Axis.X, new[] { left, right }, 32, "A", "Front", WebSide.Unknown, ReferenceKind.Face, y);
             view.Dimensions.Add(overall);
 
             var height = Chain(Axis.Y, new[] { y, top }, -18, "A", "Front", WebSide.Unknown, ReferenceKind.Face, left);
             view.Dimensions.Add(height);
 
-            var assemblyStations = CollectAssemblyStations(beam, rules.StationToleranceMm, left, right);
+            var assemblyStations = ClampStations(CollectAssemblyStations(beam, rules.StationToleranceMm, left, right), left, right, rules.StationToleranceMm);
             AddDedupedAssemblyDimensions(view, assemblyStations, left, right, y, rules);
 
-            var chainStations = CollectAllStations(beam, rules.StationToleranceMm);
+            var chainStations = ClampStations(CollectAllStations(beam, rules.StationToleranceMm), left, right, rules.StationToleranceMm);
             EnsureEnds(chainStations, left, right, rules.StationToleranceMm);
             if (chainStations.Count >= 2)
             {
@@ -524,11 +525,11 @@ namespace TeklaDrawer
             double bottom = view.ModelBounds.Valid ? view.ModelBounds.Bottom : 0;
             double top = view.ModelBounds.Valid ? view.ModelBounds.Top : beam.Height;
 
-            view.Dimensions.Add(Chain(Axis.X, new[] { left, right }, 28, "A", "Longitudinal", WebSide.Unknown, ReferenceKind.Face, top));
+            view.Dimensions.Add(Chain(Axis.X, new[] { left, right }, 32, "A", "Longitudinal", WebSide.Unknown, ReferenceKind.Face, bottom));
             view.Dimensions.Add(Chain(Axis.Y, new[] { bottom, top }, -18, "A", "Longitudinal", WebSide.Unknown, ReferenceKind.Face, left));
 
-            var near = CollectSideStations(beam, WebSide.Near, rules.StationToleranceMm);
-            var far = CollectSideStations(beam, WebSide.Far, rules.StationToleranceMm);
+            var near = ClampStations(CollectSideStations(beam, WebSide.Near, rules.StationToleranceMm), left, right, rules.StationToleranceMm);
+            var far = ClampStations(CollectSideStations(beam, WebSide.Far, rules.StationToleranceMm), left, right, rules.StationToleranceMm);
             EnsureEnds(near, left, right, rules.StationToleranceMm);
             EnsureEnds(far, left, right, rules.StationToleranceMm);
 
@@ -542,7 +543,7 @@ namespace TeklaDrawer
                 view.Dimensions.Add(Chain(Axis.X, far, -12, "C", "Longitudinal", WebSide.Far, ReferenceKind.Axis, bottom));
             }
 
-            var assembly = CollectAssemblyStations(beam, rules.StationToleranceMm, left, right);
+            var assembly = ClampStations(CollectAssemblyStations(beam, rules.StationToleranceMm, left, right), left, right, rules.StationToleranceMm);
             AddDedupedAssemblyDimensions(view, assembly, left, right, bottom, rules);
             AddHoleMarks(view, beam, rules);
             return view;
@@ -599,8 +600,8 @@ namespace TeklaDrawer
                     horizontal.Add(station);
             }
 
-            horizontal = UniqueSorted(horizontal, rules.StationToleranceMm);
-            vertical = UniqueSorted(vertical, rules.StationToleranceMm);
+            horizontal = ClampStations(horizontal, view.ModelBounds.Left, view.ModelBounds.Right, rules.StationToleranceMm);
+            vertical = ClampStations(vertical, view.ModelBounds.Bottom, view.ModelBounds.Top, rules.StationToleranceMm);
 
             if (horizontal.Count >= 2)
             {
@@ -678,7 +679,7 @@ namespace TeklaDrawer
                 view.Dimensions.Add(Chain(
                     Axis.X,
                     new[] { a, b },
-                    20,
+                    22,
                     "B",
                     view.Role,
                     WebSide.Unknown,
@@ -712,7 +713,7 @@ namespace TeklaDrawer
                 view.Dimensions.Add(Chain(
                     Axis.X,
                     new[] { part.Bounds.Left, part.Bounds.Right },
-                    20,
+                    22,
                     "B",
                     "Front",
                     part.Side,
@@ -837,6 +838,12 @@ namespace TeklaDrawer
             }
 
             unique.Sort((a, b) => a.Position.CompareTo(b.Position));
+            if (beam.Front != null && beam.Front.Bounds.Valid)
+            {
+                double left = beam.Front.Bounds.Left;
+                double right = beam.Front.Bounds.Right;
+                unique.RemoveAll(s => s == null || s.Position < left - 1.0 || s.Position > right + 1.0);
+            }
             return unique;
         }
 
@@ -1072,12 +1079,57 @@ namespace TeklaDrawer
             if (plan == null || plan.Views == null)
                 return;
 
+            double scale = plan.Scale != null ? plan.Scale.Denominator : 10;
+            double offset = HoleMarkPlacement.OffsetForScale(scale);
             foreach (var view in plan.Views)
             {
                 if (view == null || view.HoleMarks == null)
                     continue;
+                int stagger = 0;
                 foreach (var mark in view.HoleMarks)
-                    HoleMarkPlacement.Place(mark, view.ModelBounds, HoleMarkPlacement.DefaultOffsetMm);
+                {
+                    HoleMarkPlacement.Place(mark, view.ModelBounds, offset, stagger);
+                    stagger++;
+                }
+            }
+        }
+
+        private static List<double> ClampStations(List<double> stations, double left, double right, double tolerance)
+        {
+            return DimensionGeometry.ClampStations(stations, left, right, tolerance);
+        }
+
+        private static void SanitizeDimensions(DrawingPlan plan)
+        {
+            if (plan == null || plan.Views == null)
+                return;
+
+            foreach (var view in plan.Views)
+            {
+                if (view == null || view.Dimensions == null || !view.ModelBounds.Valid)
+                    continue;
+
+                double maxSpan = view.ModelBounds.Width;
+                if (view.ModelBounds.Height > maxSpan)
+                    maxSpan = view.ModelBounds.Height;
+                maxSpan += 2.0;
+
+                for (int i = view.Dimensions.Count - 1; i >= 0; i--)
+                {
+                    var row = view.Dimensions[i];
+                    if (row == null || !DimensionGeometry.PointsNearBounds(row, view.ModelBounds, 2.0)
+                        || !DimensionGeometry.SpanWithin(row, maxSpan, 2.0))
+                    {
+                        view.Dimensions.RemoveAt(i);
+                    }
+                }
+            }
+
+            plan.Dimensions.Clear();
+            foreach (var view in plan.Views)
+            {
+                if (view != null && view.Dimensions != null)
+                    plan.Dimensions.AddRange(view.Dimensions);
             }
         }
 
@@ -1137,10 +1189,9 @@ namespace TeklaDrawer
                 }
             }
 
-            if (bolt.Centers == null)
-                yield break;
-            foreach (var c in bolt.Centers)
-                yield return c.X;
+            double flange = Math.Max(beam.FlangeWidth, 1);
+            yield return IsChannel(beam) ? 0 : -flange * 0.5;
+            yield return IsChannel(beam) ? flange : flange * 0.5;
         }
 
         private static IEnumerable<double> SectionVerticalStations(BeamAssembly beam, BoltInfo bolt, double height)
@@ -1154,10 +1205,9 @@ namespace TeklaDrawer
             }
             if (source.Centers == null)
                 yield break;
-            double minY = beam.Front != null && beam.Front.Bounds.Valid ? beam.Front.Bounds.Bottom : 0;
-            double maxY = beam.Front != null && beam.Front.Bounds.Valid ? beam.Front.Bounds.Top : height;
+            double originY = beam.Front != null && beam.Front.Bounds.Valid ? beam.Front.Bounds.Bottom : 0;
             foreach (var c in source.Centers)
-                yield return Clamp(c.Y, minY, maxY);
+                yield return Clamp(c.Y - originY, 0, height);
         }
 
         private static IEnumerable<double> SectionPartHorizontalStations(BeamAssembly beam, PartInfo part)
@@ -1174,8 +1224,9 @@ namespace TeklaDrawer
                 }
             }
 
-            yield return part.Bounds.Left;
-            yield return part.Bounds.Right;
+            double flange = Math.Max(beam.FlangeWidth, 1);
+            yield return IsChannel(beam) ? 0 : -flange * 0.5;
+            yield return IsChannel(beam) ? flange : flange * 0.5;
         }
 
         private static double LongitudinalWebAxis(BeamAssembly beam)

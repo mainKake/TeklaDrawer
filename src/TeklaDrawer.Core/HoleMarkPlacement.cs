@@ -10,31 +10,38 @@ namespace TeklaDrawer
     public static class HoleMarkPlacement
     {
         public const double DefaultOffsetMm = 40;
-        public const double NeighbourhoodMm = 80;
+        public const double PaperOffsetMm = 14;
+        public const double NeighbourhoodMm = 180;
 
         public static void Place(HoleMark mark, Bounds2 viewBounds, double offsetMm)
+        {
+            Place(mark, viewBounds, offsetMm, 0);
+        }
+
+        public static void Place(HoleMark mark, Bounds2 viewBounds, double offsetMm, int staggerIndex)
         {
             if (mark == null)
                 return;
 
             double offset = offsetMm > 0 ? offsetMm : DefaultOffsetMm;
             XY hole = mark.Location;
-            double textX = hole.X;
+            double textX = hole.X + staggerIndex * Math.Max(offset * 0.35, 12);
             double textY = hole.Y + offset;
 
             if (viewBounds.Valid)
             {
-                if (hole.Y >= viewBounds.CenterY)
-                    textY = hole.Y + offset;
-                else
-                    textY = hole.Y - offset;
-
-                textX = Clamp(textX, viewBounds.Left - NeighbourhoodMm, viewBounds.Right + NeighbourhoodMm);
-                textY = Clamp(textY, viewBounds.Bottom - NeighbourhoodMm, viewBounds.Top + NeighbourhoodMm);
+                textY = viewBounds.Top + offset;
+                textX = Clamp(textX, viewBounds.Left, viewBounds.Right);
             }
 
             mark.LeaderStart = hole;
             mark.Insertion = new XY(textX, textY);
+        }
+
+        public static double OffsetForScale(double scaleDenominator)
+        {
+            double scale = scaleDenominator > 0 ? scaleDenominator : 10;
+            return PaperOffsetMm * scale;
         }
 
         public static bool IsInsideNeighbourhood(XY point, Bounds2 viewBounds, double neighbourhoodMm)

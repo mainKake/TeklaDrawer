@@ -47,8 +47,9 @@ namespace TeklaDrawer.Core.Tests
             Assert.NotEmpty(front.HoleMarks);
             Assert.All(front.HoleMarks, mark =>
             {
-                Assert.True(HoleMarkPlacement.IsInsideNeighbourhood(mark.LeaderStart, front.ModelBounds, 80));
-                Assert.True(HoleMarkPlacement.IsInsideNeighbourhood(mark.Insertion, front.ModelBounds, 80));
+                Assert.True(HoleMarkPlacement.IsInsideNeighbourhood(mark.LeaderStart, front.ModelBounds, HoleMarkPlacement.NeighbourhoodMm));
+                Assert.True(HoleMarkPlacement.IsInsideNeighbourhood(mark.Insertion, front.ModelBounds, HoleMarkPlacement.NeighbourhoodMm));
+                Assert.True(mark.Insertion.Y >= front.ModelBounds.Top + 1);
                 Assert.True(Math.Abs(mark.Insertion.Y - mark.LeaderStart.Y) > 1);
                 Assert.Contains("отв. Ø", mark.Text);
                 Assert.DoesNotContain(" отв. O", mark.Text);
@@ -67,8 +68,8 @@ namespace TeklaDrawer.Core.Tests
             {
                 Assert.True(mark.Insertion.X >= front.ModelBounds.Left - 80);
                 Assert.True(mark.Insertion.X <= front.ModelBounds.Right + 80);
-                Assert.True(mark.Insertion.Y >= front.ModelBounds.Bottom - 80);
-                Assert.True(mark.Insertion.Y <= front.ModelBounds.Top + 80);
+                Assert.True(mark.Insertion.Y >= front.ModelBounds.Top);
+                Assert.True(mark.Insertion.Y <= front.ModelBounds.Top + HoleMarkPlacement.NeighbourhoodMm);
                 Assert.False(Math.Abs(mark.Insertion.X) < 1 && Math.Abs(mark.Insertion.Y) < 1);
             });
         }
@@ -88,7 +89,7 @@ namespace TeklaDrawer.Core.Tests
             var overall = front.Dimensions.First(d => d.Tier == "A" && d.Axis == Axis.X);
             Assert.Equal(2545, overall.Points.Min(p => p.X), 1);
             Assert.Equal(2545 + 4254, overall.Points.Max(p => p.X), 1);
-            Assert.All(overall.Points, p => Assert.Equal(front.ModelBounds.Top, p.Y, 1));
+            Assert.All(overall.Points, p => Assert.Equal(front.ModelBounds.Bottom, p.Y, 1));
             Assert.DoesNotContain(front.Dimensions, d => d.Points.Any(p => Math.Abs(p.X) < 1 && Math.Abs(p.Y) < 1));
         }
 
@@ -185,6 +186,103 @@ namespace TeklaDrawer.Core.Tests
             Assert.False(DrawingFonts.IsGostFont("Arial"));
             Assert.Equal("2 отв. Ø14", DrawingFonts.FormatHoleMark(2, 14));
             Assert.True(DrawingFonts.ContainsDiameterSign(DrawingFonts.FormatHoleMark(1, 14)));
+        }
+
+        [Fact]
+        public void ChannelI3_DimensionsStayWithin2310AndKeepOverallLength()
+        {
+            var beam = TestBeams.ChannelI3();
+            var plan = new DrawingPlanner().PlanBeam(beam);
+            var front = plan.Views.Single(v => v.Role == "Front");
+
+            Assert.Equal("1:10", plan.Scale.Label);
+            Assert.False(plan.ShorteningApplied);
+            Assert.Contains(front.Dimensions, d => d.Tier == "A" && d.Axis == Axis.X
+                && Math.Abs(Math.Abs(d.Points.Last().X - d.Points.First().X) - 2310) < 1.5);
+
+            Assert.All(front.Dimensions, row =>
+            {
+                Assert.True(DimensionGeometry.PointsNearBounds(row, front.ModelBounds, 2.0));
+                Assert.True(DimensionGeometry.SpanWithin(row, 2312, 2.0));
+                Assert.All(row.Points, p =>
+                {
+                    Assert.InRange(p.X, front.ModelBounds.Left - 2, front.ModelBounds.Right + 2);
+                    Assert.InRange(p.Y, front.ModelBounds.Bottom - 2, front.ModelBounds.Top + 2);
+                });
+            });
+
+            var spans = front.Dimensions
+                .Where(d => d.Axis == Axis.X)
+                .Select(d => Math.Abs(d.Points.Last().X - d.Points.First().X))
+                .ToList();
+            Assert.DoesNotContain(spans, span => span > 2311);
+            Assert.DoesNotContain(spans, span => Math.Abs(span - 2600) < 1 || Math.Abs(span - 4695) < 1);
+        }
+
+        [Fact]
+        public void ChannelI3_SectionStationsStayInsideFlangeAndViewsDoNotEnterNotes()
+        {
+            var plan = new DrawingPlanner().PlanBeam(TestBeams.ChannelI3());
+            var sheet = SheetFormat.Parse("A3", true);
+            var sectionArea = SheetLayout.SectionArea(sheet);
+            var sections = plan.Views.Where(v => v.Role == "Section").ToList();
+
+            Assert.NotEmpty(sections);
+            Assert.All(sections, section =>
+            {
+                Assert.True(section.ModelBounds.Width <= 80);
+                Assert.All(section.Dimensions, row =>
+                {
+                    Assert.True(DimensionGeometry.PointsNearBounds(row, section.ModelBounds, 2.0));
+                    Assert.True(DimensionGeometry.SpanWithin(row, 210, 2.0));
+                });
+                Assert.NotNull(section.Placement);
+                Assert.True(sectionArea.Contains(section.Placement.Frame, 0.5));
+            });
+        }
+
+        [Fact]
+        public void ChannelI3_FrontAndTopViewsOccupyDistinctVerticalBands()
+        {
+            var plan = new DrawingPlanner().PlanBeam(TestBeams.ChannelI3());
+            var front = plan.Views.Single(v => v.Role == "Front");
+            var top = plan.Views.Single(v => v.Role == "Longitudinal");
+
+            Assert.NotNull(front.Placement);
+            Assert.NotNull(top.Placement);
+            Assert.True(Math.Abs(front.Placement.FrameBottom - top.Placement.FrameBottom) >= 20);
+            Assert.False(front.Placement.Frame.Overlaps(top.Placement.Frame, 0.5));
+            Assert.True(front.Placement.Frame.Top <= plan.FreeArea.Top + 0.5);
+            Assert.True(plan.FreeArea.Top <= plan.SheetHeightMm - 10);
+        }
+
+        [Fact]
+        public void ChannelI3_HoleMarksSitOutsideTheBeamAndChainsUseSeparatedPaperOffsets()
+        {
+            var plan = new DrawingPlanner().PlanBeam(TestBeams.ChannelI3());
+            var front = plan.Views.Single(v => v.Role == "Front");
+
+            Assert.All(front.HoleMarks, mark =>
+            {
+                Assert.True(mark.Insertion.Y >= front.ModelBounds.Top + 50);
+                Assert.Contains("Ø", mark.Text);
+                Assert.DoesNotContain("O14", mark.Text.Replace("Ø", string.Empty));
+            });
+
+            var offsets = front.Dimensions.Where(d => d.Axis == Axis.X).Select(d => Math.Abs(d.Offset)).Distinct().OrderBy(v => v).ToList();
+            Assert.True(offsets.Count >= 2);
+            for (int i = 1; i < offsets.Count; i++)
+                Assert.True(offsets[i] - offsets[i - 1] >= 8);
+
+            Assert.Equal(120, DimensionGeometry.ViewDistanceFromPaper(12, 10), 3);
+            Assert.Equal(320, DimensionGeometry.ViewDistanceFromPaper(32, 10), 3);
+        }
+
+        [Fact]
+        public void OutlierStationsBeyondAssemblyLengthAreDropped()
+        {
+            var stations = DimensionGeometry.ClampStations(new[] { -40.0, 0, 296, 2310, 2600, 4695 }, 0, 2310, 1);
+            Assert.Equal(new[] { 0.0, 296.0, 2310.0 }, stations);
         }
 
         [Fact]

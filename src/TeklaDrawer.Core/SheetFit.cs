@@ -73,11 +73,11 @@ namespace TeklaDrawer
             sheet.HeightMm = landscape ? shortSide : longSide;
             sheet.MarginLeftMm = 20;
             sheet.MarginRightMm = 5;
-            sheet.MarginTopMm = 5;
+            sheet.MarginTopMm = 12;
             sheet.MarginBottomMm = 5;
             sheet.TitleBlockHeightMm = 55;
-            sheet.RightReserveMm = landscape ? 185 : 40;
-            sheet.BottomReserveMm = 70;
+            sheet.RightReserveMm = landscape ? 150 : 40;
+            sheet.BottomReserveMm = 78;
             return sheet;
         }
     }

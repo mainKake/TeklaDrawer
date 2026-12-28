@@ -84,6 +84,43 @@ namespace TeklaDrawer
             return points;
         }
 
+        public static double ViewDistanceFromPaper(double paperMm, double scaleDenominator)
+        {
+            double scale = scaleDenominator > 0 ? scaleDenominator : 1.0;
+            return Math.Abs(paperMm) * scale;
+        }
+
+        public static List<double> ClampStations(IEnumerable<double> stations, double left, double right, double tolerance)
+        {
+            var result = new List<double>();
+            if (stations == null)
+                return result;
+
+            double min = Math.Min(left, right);
+            double max = Math.Max(left, right);
+            double tol = tolerance > 0 ? tolerance : 0;
+            foreach (var station in stations)
+            {
+                if (station < min - tol || station > max + tol)
+                    continue;
+                double clamped = station;
+                if (clamped < min) clamped = min;
+                if (clamped > max) clamped = max;
+                result.Add(clamped);
+            }
+            return UniqueSorted(result, tol);
+        }
+
+        public static bool SpanWithin(DimensionRow row, double maxSpan, double tolerance)
+        {
+            if (row == null || row.Points == null || row.Points.Count < 2)
+                return false;
+            double span = row.Axis == Axis.X
+                ? Math.Abs(row.Points[row.Points.Count - 1].X - row.Points[0].X)
+                : Math.Abs(row.Points[row.Points.Count - 1].Y - row.Points[0].Y);
+            return span <= maxSpan + (tolerance > 0 ? tolerance : 0);
+        }
+
         public static bool PointsNearBounds(DimensionRow row, Bounds2 bounds, double neighbourhoodMm)
         {
             if (row == null || row.Points == null || row.Points.Count == 0)
