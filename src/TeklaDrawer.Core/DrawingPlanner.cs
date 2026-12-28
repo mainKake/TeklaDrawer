@@ -70,7 +70,7 @@ namespace TeklaDrawer
             PlaceHoleMarks(plan);
             SheetLayout.Apply(plan, rules);
             if (!plan.ViewsInsideFreeArea)
-                plan = FitOnLargerSheet(beam, plan, rules);
+                FitOnLargerSheet(beam, plan, rules);
 
             if (!rules.IncludeHoleMarks)
                 plan.HoleMarks.Clear();
@@ -84,25 +84,29 @@ namespace TeklaDrawer
             return plan;
         }
 
-        private static DrawingPlan FitOnLargerSheet(BeamAssembly beam, DrawingPlan failed, DrawingRules rules)
+        private static void FitOnLargerSheet(BeamAssembly beam, DrawingPlan plan, DrawingRules rules)
         {
-            var formats = SheetFormat.FormatsFrom(failed.SheetFormat);
+            var formats = SheetFormat.FormatsFrom(plan.SheetFormat);
+            var layout = MeasureLayout(beam, rules);
             for (int i = 1; i < formats.Count; i++)
             {
-                var nextRules = DrawingRules.DefaultBeamV1();
+                var nextRules = rules.Clone();
                 nextRules.SheetFormat = formats[i];
-                nextRules.Landscape = rules.Landscape;
-                nextRules.PreferredScaleDenominator = rules.PreferredScaleDenominator;
-                nextRules.ForcedScaleDenominator = rules.ForcedScaleDenominator;
-                nextRules.DimensionReserveMm = rules.DimensionReserveMm;
-                nextRules.IncludeHoleMarks = rules.IncludeHoleMarks;
-                nextRules.StationToleranceMm = rules.StationToleranceMm;
-                var retry = PlanBeam(beam, nextRules);
-                if (retry.ViewsInsideFreeArea)
-                    return retry;
-                failed = retry;
+                plan.SheetFormat = formats[i];
+                plan.Warnings.RemoveAll(w =>
+                    (w ?? string.Empty).IndexOf("Формат листа", StringComparison.OrdinalIgnoreCase) >= 0
+                    || (w ?? string.Empty).IndexOf("не поместилась", StringComparison.OrdinalIgnoreCase) >= 0
+                    || (w ?? string.Empty).IndexOf("Масштаб уменьшен", StringComparison.OrdinalIgnoreCase) >= 0);
+                SelectLayout(beam, layout, plan, nextRules);
+                foreach (var view in plan.Views)
+                {
+                    if (view != null)
+                        view.Shortening = ShorteningForView(view, plan, nextRules);
+                }
+                SheetLayout.Apply(plan, nextRules);
+                if (plan.ViewsInsideFreeArea)
+                    return;
             }
-            return failed;
         }
 
         private static void NormalizeBeam(BeamAssembly beam)
@@ -282,9 +286,7 @@ namespace TeklaDrawer
             else if (beam.Height > 0)
                 axisY = beam.Height * 0.5;
 
-            double axisZ = 0;
-            if (HasDistinctLongitudinal(beam) && beam.Longitudinal.Bounds.Valid)
-                axisZ = IsChannel(beam) || IsAngleProfile(beam.Profile) ? beam.Longitudinal.Bounds.Bottom : beam.Longitudinal.Bounds.CenterY;
+            double axisZ = LongitudinalWebAxis(beam);
 
             foreach (var part in beam.Parts)
             {
@@ -707,6 +709,10 @@ namespace TeklaDrawer
                     continue;
                 if (IsAnglePart(part))
                     stations.Add(AngleHeelX(beam, part));
+                else if (part.Bounds.Left <= left + 0.5 && part.Bounds.Right < right - 0.5)
+                    stations.Add(part.Bounds.Right);
+                else if (part.Bounds.Right >= right - 0.5 && part.Bounds.Left > left + 0.5)
+                    stations.Add(part.Bounds.Left);
                 else
                     stations.Add(part.Bounds.Left);
             }
@@ -844,7 +850,11 @@ namespace TeklaDrawer
                 {
                     double axis = LongitudinalWebAxis(beam);
                     foreach (var c in match.Centers)
-                        yield return heelProfile ? c.Y - (beam.Longitudinal.Bounds.Valid ? beam.Longitudinal.Bounds.Bottom : 0) : c.Y - axis;
+                    {
+                        if (Math.Abs(c.Y - axis) <= 10.0)
+                            continue;
+                        yield return c.Y - axis;
+                    }
                     yield break;
                 }
             }
@@ -944,12 +954,13 @@ namespace TeklaDrawer
             if (!rules.IncludeHoleMarks)
                 return;
 
+            var mainBounds = MainPartBounds(beam);
             foreach (var bolt in beam.Bolts)
             {
                 if (bolt == null) continue;
-                if (string.Equals(view.Role, "Front", StringComparison.OrdinalIgnoreCase) && !IsFrontWebHole(bolt, MainPartBounds(beam)))
+                if (string.Equals(view.Role, "Front", StringComparison.OrdinalIgnoreCase) && !IsFrontWebHole(bolt, mainBounds))
                     continue;
-                if (string.Equals(view.Role, "Longitudinal", StringComparison.OrdinalIgnoreCase) && !IsLongitudinalFlangeHole(bolt))
+                if (string.Equals(view.Role, "Longitudinal", StringComparison.OrdinalIgnoreCase) && !IsLongitudinalFlangeHole(beam, bolt))
                     continue;
                 var mark = MakeHoleMark(bolt);
                 view.HoleMarks.Add(mark);
@@ -1086,7 +1097,9 @@ namespace TeklaDrawer
                     + ":" + (part.Role ?? string.Empty)
                     + ":" + part.Side
                     + ":" + (part.IsRib ? "R" : "P")
-                    + ":" + (part.IsMain ? "M" : "S"));
+                    + ":" + (part.IsMain ? "M" : "S")
+                    + ":" + DimensionGeometry.RoundMm(part.Bounds.Height).ToString(CultureInfo.InvariantCulture)
+                    + ":" + DimensionGeometry.RoundMm(part.Bounds.Width).ToString(CultureInfo.InvariantCulture));
             }
 
             foreach (var bolt in BoltsNear(beam, x, tol).OrderBy(b => HoleDiameterOf(b)).ThenBy(b => b.Count).ThenBy(b => b.Side))
@@ -1334,9 +1347,10 @@ namespace TeklaDrawer
         private static List<double> CollectWebHoleStations(BeamAssembly beam, double tol)
         {
             var stations = new List<double>();
+            var mainBounds = MainPartBounds(beam);
             foreach (var bolt in beam.Bolts)
             {
-                if (!IsFrontWebHole(bolt, MainPartBounds(beam)) || bolt.Centers == null)
+                if (!IsFrontWebHole(bolt, mainBounds) || bolt.Centers == null)
                     continue;
                 foreach (var center in bolt.Centers)
                     stations.Add(center.X);
@@ -1354,9 +1368,10 @@ namespace TeklaDrawer
             double tol)
         {
             var clusters = new List<HoleCluster>();
+            var mainBounds = MainPartBounds(beam);
             foreach (var bolt in beam.Bolts)
             {
-                if (!IsFrontWebHole(bolt, MainPartBounds(beam)) || bolt.Centers == null || bolt.Centers.Count == 0)
+                if (!IsFrontWebHole(bolt, mainBounds) || bolt.Centers == null || bolt.Centers.Count == 0)
                     continue;
 
                 double x = bolt.Centers.Average(c => c.X);
@@ -1612,20 +1627,6 @@ namespace TeklaDrawer
             return bolt.Diameter;
         }
 
-        private static string SectionDedupKey(string signature)
-        {
-            if (string.IsNullOrEmpty(signature))
-                return string.Empty;
-            var tokens = signature.Split('|');
-            for (int i = 0; i < tokens.Length; i++)
-            {
-                int split = tokens[i].IndexOf(':');
-                if (split > 0 && tokens[i].IndexOf("H:", StringComparison.Ordinal) != 0)
-                    tokens[i] = tokens[i].Substring(split + 1);
-            }
-            return string.Join("|", tokens);
-        }
-
         private static bool CoveredByHoleSection(BeamAssembly beam, List<SectionRequest> unique, double position, DrawingRules rules)
         {
             double tol = AssociationTolerance(rules);
@@ -1688,36 +1689,104 @@ namespace TeklaDrawer
             if (part == null || string.IsNullOrEmpty(part.Profile))
                 return false;
 
-            string token = part.Profile + ":" + (part.Role ?? string.Empty) + ":" + part.Side;
+            string token = (part.Position ?? string.Empty)
+                + ":" + (part.Profile ?? string.Empty)
+                + ":" + (part.Role ?? string.Empty)
+                + ":" + part.Side
+                + ":" + (part.IsRib ? "R" : "P")
+                + ":" + (part.IsMain ? "M" : "S")
+                + ":" + DimensionGeometry.RoundMm(part.Bounds.Height).ToString(CultureInfo.InvariantCulture)
+                + ":" + DimensionGeometry.RoundMm(part.Bounds.Width).ToString(CultureInfo.InvariantCulture);
             foreach (var section in unique)
             {
-                if (section != null && (section.Signature ?? string.Empty).IndexOf(token, StringComparison.Ordinal) >= 0)
+                if (section != null && SectionDedupKey(section.Signature).IndexOf(SectionDedupKey(token), StringComparison.Ordinal) >= 0)
                     return true;
             }
             return false;
         }
 
-        private static string PartTypeKey(string signature)
+        private static string SectionDedupKey(string signature)
         {
             if (string.IsNullOrEmpty(signature))
                 return string.Empty;
-            var parts = new List<string>();
-            foreach (var token in signature.Split('|'))
+            var tokens = signature.Split('|');
+            for (int i = 0; i < tokens.Length; i++)
             {
-                if (token.StartsWith("H:", StringComparison.Ordinal) || token.IndexOf(":M", StringComparison.Ordinal) >= 0)
+                if (tokens[i].StartsWith("H:", StringComparison.Ordinal))
                     continue;
-                int split = token.IndexOf(':');
-                parts.Add(split > 0 ? token.Substring(split + 1) : token);
+                int split = tokens[i].IndexOf(':');
+                if (split > 0)
+                    tokens[i] = tokens[i].Substring(split + 1);
             }
-            parts.Sort(StringComparer.Ordinal);
-            return string.Join("|", parts);
+            return string.Join("|", tokens);
         }
 
-        private static bool IsLongitudinalFlangeHole(BoltInfo bolt)
+        private static bool IsLongitudinalFlangeHole(BeamAssembly beam, BoltInfo bolt)
         {
-            if (bolt == null || !bolt.NormalKnown || !bolt.IsMainPartBolt)
+            if (bolt == null || !bolt.IsMainPartBolt)
                 return false;
-            return Math.Abs(bolt.NormalY) >= 0.9;
+            var longitudinal = FindBolt(beam != null ? beam.Longitudinal : null, bolt.Id);
+            if (longitudinal != null && longitudinal.FrontNormalKnown)
+                return longitudinal.FrontNormal >= 0.9;
+            if (bolt.NormalKnown)
+                return Math.Abs(bolt.NormalY) >= 0.9;
+            return false;
+        }
+
+        private static double AngleLegThickness(PartInfo part)
+        {
+            double parsed = ParseAngleThickness(part != null ? part.Profile : null);
+            double leg = ParseAngleLegWidth(part != null ? part.Profile : null);
+            double thickness = part != null ? part.Thickness : 0;
+            if (parsed > 0 && (thickness <= 0 || (leg > 0 && thickness >= leg - 0.5) || Math.Abs(thickness - leg) <= 1.0))
+                return parsed;
+            if (thickness > 0 && (leg <= 0 || thickness < leg - 0.5))
+                return thickness;
+            return parsed > 0 ? parsed : 9;
+        }
+
+        private static double ParseAngleThickness(string profile)
+        {
+            if (string.IsNullOrEmpty(profile))
+                return 0;
+            int mark = IndexOfThicknessMark(profile);
+            if (mark < 0 || mark + 1 >= profile.Length)
+                return 0;
+            int start = mark + 1;
+            int end = start;
+            while (end < profile.Length && (char.IsDigit(profile[end]) || profile[end] == '.'))
+                end++;
+            double thickness;
+            if (end > start && double.TryParse(profile.Substring(start, end - start), NumberStyles.Float, CultureInfo.InvariantCulture, out thickness))
+                return thickness;
+            return 0;
+        }
+
+        private static double ParseAngleLegWidth(string profile)
+        {
+            if (string.IsNullOrEmpty(profile) || profile.Length < 2)
+                return 0;
+            int start = 0;
+            if (profile[0] == 'L' || profile[0] == 'l' || profile[0] == 'У' || profile[0] == 'у')
+                start = 1;
+            int end = start;
+            while (end < profile.Length && (char.IsDigit(profile[end]) || profile[end] == '.'))
+                end++;
+            double width;
+            if (end > start && double.TryParse(profile.Substring(start, end - start), NumberStyles.Float, CultureInfo.InvariantCulture, out width))
+                return width;
+            return 0;
+        }
+
+        private static int IndexOfThicknessMark(string profile)
+        {
+            for (int i = 0; i < profile.Length; i++)
+            {
+                char c = profile[i];
+                if (c == 'X' || c == 'x' || c == '×' || c == 'Х' || c == 'х')
+                    return i;
+            }
+            return -1;
         }
 
         private static bool HasEndConnectionWebHoles(BeamAssembly beam, Bounds2 assembly, Bounds2 main)
@@ -1743,7 +1812,7 @@ namespace TeklaDrawer
                 return part.Bounds.CenterX;
 
             double heel = AngleHeelX(beam, part);
-            double thickness = part.Thickness > 0 ? part.Thickness : 9;
+            double thickness = AngleLegThickness(part);
             if (Math.Abs(heel - part.Bounds.Right) <= 1.0)
                 return part.Bounds.Right - thickness * 0.5;
             if (Math.Abs(heel - part.Bounds.Left) <= 1.0)
@@ -1808,7 +1877,9 @@ namespace TeklaDrawer
 
         private static bool IsAngleProfile(string profile)
         {
-            return !string.IsNullOrEmpty(profile) && profile.StartsWith("L", StringComparison.OrdinalIgnoreCase);
+            return !string.IsNullOrEmpty(profile)
+                && (profile.StartsWith("L", StringComparison.OrdinalIgnoreCase)
+                    || profile.StartsWith("У", StringComparison.OrdinalIgnoreCase));
         }
 
         private static bool IsChannel(BeamAssembly beam)
@@ -1829,6 +1900,7 @@ namespace TeklaDrawer
                 return false;
             return profile.StartsWith("U", StringComparison.OrdinalIgnoreCase)
                 || profile.StartsWith("[", StringComparison.OrdinalIgnoreCase)
+                || profile.StartsWith("Ш", StringComparison.OrdinalIgnoreCase)
                 || profile.IndexOf("U20", StringComparison.OrdinalIgnoreCase) >= 0;
         }
 
@@ -1839,25 +1911,6 @@ namespace TeklaDrawer
                 && beam.Front != null
                 && beam.Longitudinal != beam.Front
                 && !string.Equals(beam.Longitudinal.ViewRole, beam.Front.ViewRole, StringComparison.OrdinalIgnoreCase);
-        }
-
-        private static IEnumerable<double> SectionHorizontalStations(BeamAssembly beam, BoltInfo bolt)
-        {
-            if (HasDistinctLongitudinal(beam))
-            {
-                var match = FindBolt(beam.Longitudinal, bolt.Id);
-                if (match != null && match.Centers != null)
-                {
-                    double axis = LongitudinalWebAxis(beam);
-                    foreach (var c in match.Centers)
-                        yield return c.Y - axis;
-                    yield break;
-                }
-            }
-
-            double flange = Math.Max(beam.FlangeWidth, 1);
-            yield return IsChannel(beam) ? 0 : -flange * 0.5;
-            yield return IsChannel(beam) ? flange : flange * 0.5;
         }
 
         private static IEnumerable<double> SectionVerticalStations(BeamAssembly beam, BoltInfo bolt, double height)
@@ -1871,28 +1924,10 @@ namespace TeklaDrawer
             }
             if (source.Centers == null)
                 yield break;
-            double originY = beam.Front != null && beam.Front.Bounds.Valid ? beam.Front.Bounds.Bottom : 0;
+            var mainBounds = MainPartBounds(beam);
+            double originY = mainBounds.Valid ? mainBounds.Bottom : (beam.Front != null && beam.Front.Bounds.Valid ? beam.Front.Bounds.Bottom : 0);
             foreach (var c in source.Centers)
                 yield return Clamp(c.Y - originY, 0, height);
-        }
-
-        private static IEnumerable<double> SectionPartHorizontalStations(BeamAssembly beam, PartInfo part)
-        {
-            if (HasDistinctLongitudinal(beam))
-            {
-                var match = FindPart(beam.Longitudinal, part.Id);
-                if (match != null && match.Bounds.Valid)
-                {
-                    double axis = LongitudinalWebAxis(beam);
-                    yield return match.Bounds.Bottom - axis;
-                    yield return match.Bounds.Top - axis;
-                    yield break;
-                }
-            }
-
-            double flange = Math.Max(beam.FlangeWidth, 1);
-            yield return IsChannel(beam) ? 0 : -flange * 0.5;
-            yield return IsChannel(beam) ? flange : flange * 0.5;
         }
 
         private static double LongitudinalWebAxis(BeamAssembly beam)
@@ -1902,10 +1937,10 @@ namespace TeklaDrawer
                 foreach (var part in beam.Longitudinal.Parts)
                 {
                     if (part != null && part.IsMain && part.Bounds.Valid)
-                        return IsChannel(beam) ? part.Bounds.Bottom : part.Bounds.CenterY;
+                        return IsChannel(beam) || IsAngleProfile(beam.Profile) ? part.Bounds.Bottom : part.Bounds.CenterY;
                 }
                 if (beam.Longitudinal.Bounds.Valid)
-                    return IsChannel(beam) ? beam.Longitudinal.Bounds.Bottom : beam.Longitudinal.Bounds.CenterY;
+                    return IsChannel(beam) || IsAngleProfile(beam.Profile) ? beam.Longitudinal.Bounds.Bottom : beam.Longitudinal.Bounds.CenterY;
             }
             return 0;
         }
@@ -1917,17 +1952,6 @@ namespace TeklaDrawer
             {
                 if (bolt != null && bolt.Id == id)
                     return bolt;
-            }
-            return null;
-        }
-
-        private static PartInfo FindPart(ViewGeometry view, int id)
-        {
-            if (view == null || view.Parts == null) return null;
-            foreach (var part in view.Parts)
-            {
-                if (part != null && part.Id == id)
-                    return part;
             }
             return null;
         }

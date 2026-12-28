@@ -42,6 +42,28 @@ namespace TeklaDrawer
             return new DrawingRules();
         }
 
+        public DrawingRules Clone()
+        {
+            return new DrawingRules
+            {
+                Name = Name,
+                SheetFormat = SheetFormat,
+                Landscape = Landscape,
+                AllowedScaleDenominators = AllowedScaleDenominators != null
+                    ? new List<double>(AllowedScaleDenominators)
+                    : new List<double>(GostScale.BeamPreferredDenominators),
+                ForcedScaleDenominator = ForcedScaleDenominator,
+                PreferredScaleDenominator = PreferredScaleDenominator,
+                DimensionReserveMm = DimensionReserveMm,
+                ChainDimensionsOnly = ChainDimensionsOnly,
+                IncludeHoleMarks = IncludeHoleMarks,
+                IncludeWeldMarks = IncludeWeldMarks,
+                ShortenOnlyWhenViewDoesNotFit = ShortenOnlyWhenViewDoesNotFit,
+                StationToleranceMm = StationToleranceMm,
+                SectionDepthMm = SectionDepthMm
+            };
+        }
+
         public static DrawingRules Load(string path)
         {
             if (string.IsNullOrWhiteSpace(path))

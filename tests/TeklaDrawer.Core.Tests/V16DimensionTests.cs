@@ -94,6 +94,88 @@ namespace TeklaDrawer.Core.Tests
         }
 
         [Fact]
+        public void ChannelWebHoleNearHeel_DoesNotEmitThreeMillimetreTie()
+        {
+            var beam = ChannelWithHole();
+            beam.Longitudinal.Parts[0].Bounds = new Bounds2(0, -32, 1200, 44);
+            beam.Longitudinal.Bounds = new Bounds2(0, -32, 1200, 44);
+            beam.Longitudinal.Bolts[0].Centers[0] = new XY(200, -29);
+            var plan = new DrawingPlanner().PlanBeam(beam);
+            var section = plan.Views.First(v => v.Role == "Section" && v.HoleMarks.Count > 0);
+            Assert.DoesNotContain(section.Dimensions, d => d.Tier == "C" && d.Axis == Axis.X);
+        }
+
+        [Fact]
+        public void BottomPlate_DoesNotShiftSectionHoleStations()
+        {
+            var beam = N1WithBottomPlate();
+            var plan = new DrawingPlanner().PlanBeam(beam);
+            var section = plan.Views.First(v => v.Role == "Section" && v.HoleMarks.Count > 0);
+            var vertical = section.Dimensions.Single(d => d.Tier == "C" && d.Axis == Axis.Y);
+            Assert.Equal(390, vertical.Points.Max(p => p.Y) - vertical.Points.Min(p => p.Y), 1);
+            Assert.Contains(vertical.Points, p => Math.Abs(p.Y - 110) < 1.5);
+        }
+
+        [Fact]
+        public void RotatedProfile_UsesLongitudinalViewNormalForFlangeMarks()
+        {
+            var beam = V16Beam();
+            var flange = new BoltInfo
+            {
+                Id = 301,
+                Diameter = 14,
+                HoleDiameter = 14,
+                Count = 1,
+                NormalY = 0,
+                NormalZ = 1,
+                NormalKnown = true,
+                IsMainPartBolt = true
+            };
+            flange.Centers.Add(new XY(3000, 40));
+            beam.Bolts.Add(flange);
+            beam.Front.Bolts.Add(flange);
+            var longitudinal = new BoltInfo { Id = 301, FrontNormal = 1, FrontNormalKnown = true, IsMainPartBolt = true, Count = 1 };
+            longitudinal.Centers.Add(new XY(3000, 80));
+            beam.Longitudinal.Bolts.Add(longitudinal);
+
+            var plan = new DrawingPlanner().PlanBeam(beam);
+            var view = plan.Views.Single(v => v.Role == "Longitudinal");
+            Assert.Contains(view.HoleMarks, m => m.BoltId == 301);
+            Assert.DoesNotContain(view.HoleMarks, m => m.BoltId == 201);
+        }
+
+        [Fact]
+        public void CyrillicChannelAndAngleProfiles_AreRecognized()
+        {
+            var channel = ChannelWithHole();
+            channel.Profile = "Ш20";
+            channel.MainParts[0].Profile = "Ш20";
+            var channelPlan = new DrawingPlanner().PlanBeam(channel);
+            var channelSection = channelPlan.Views.First(v => v.Role == "Section");
+            Assert.Equal(0, channelSection.Dimensions.First(d => d.Tier == "A" && d.Axis == Axis.X).Points.Min(p => p.X), 1);
+
+            var angle = V16Beam();
+            angle.Profile = "У125X9";
+            var anglePlan = new DrawingPlanner().PlanBeam(angle);
+            Assert.Contains(anglePlan.Sections, s => Math.Abs(s.Position - 540.75) < 0.4);
+        }
+
+        [Fact]
+        public void FitOnLargerSheet_PreservesCustomRules()
+        {
+            var rules = DrawingRules.DefaultBeamV1();
+            rules.SheetFormat = "A3";
+            rules.IncludeHoleMarks = false;
+            rules.DimensionReserveMm = 90;
+            rules.PreferredScaleDenominator = 10;
+            var plan = DrawingPlanner.PlanBeam(V16Beam(), rules);
+            Assert.False(rules.IncludeHoleMarks);
+            Assert.Equal(90, rules.DimensionReserveMm);
+            Assert.Empty(plan.HoleMarks);
+            Assert.True(plan.ViewsInsideFreeArea);
+        }
+
+        [Fact]
         public void FromView_DoesNotTreatFrontHeightAsFlangeWidth()
         {
             var view = V16Beam().Front;
@@ -129,15 +211,15 @@ namespace TeklaDrawer.Core.Tests
             var main = Part(1, "в-16", "I40H1_57837_2017", new Bounds2(25, -191.5, 5975, 191.5), true, false, false, WebSide.Center);
             beam.MainParts.Add(main);
             beam.Parts.Add(main);
-            beam.Parts.Add(Part(1245, "1245", "PL10", new Bounds2(5, -191.5, 95, 191.5), false, false, true, WebSide.Center));
-            beam.Parts.Add(Part(1246, "1246", "PL10", new Bounds2(5905, -191.5, 5995, 191.5), false, false, true, WebSide.Center));
+            beam.Parts.Add(Part(1245, "1245", "PL10", new Bounds2(5, -191.5, 130, 191.5), false, false, true, WebSide.Unknown));
+            beam.Parts.Add(Part(1246, "1246", "PL10", new Bounds2(5870, -191.5, 5995, 191.5), false, false, true, WebSide.Unknown));
 
-            beam.Parts.Add(Angle(1244, 420.25, 545.25, WebSide.Far));
-            beam.Parts.Add(Angle(1257, 1950, 2075, WebSide.Far));
-            beam.Parts.Add(Angle(1258, 4050, 4175, WebSide.Far));
-            beam.Parts.Add(Angle(1259, 4729.75, 4854.75, WebSide.Far));
+            beam.Parts.Add(Angle(1244, 420.25, 545.25, 270, WebSide.Far));
+            beam.Parts.Add(Angle(1257, 1950, 2075, 80, WebSide.Far));
+            beam.Parts.Add(Angle(1258, 4050, 4175, 80, WebSide.Far, "1257"));
+            beam.Parts.Add(Angle(1259, 4729.75, 4854.75, 270, WebSide.Far, "1244"));
 
-            foreach (var left in new[] { 130.0, 744.5, 1744.5, 2744.5, 3744.5, 4744.5, 5744.5, 5870.0 })
+            foreach (var left in new[] { 744.5, 1744.5, 2744.5, 3744.5, 4744.5, 5744.5 })
                 beam.Parts.Add(Rib(1600 + (int)left, left, WebSide.Near));
 
             beam.Bolts.Add(WebGroup(201, 75, true, -84.5, 0.5, 85.5));
@@ -150,8 +232,8 @@ namespace TeklaDrawer.Core.Tests
             var longitudinalParts = beam.Parts.Select(ClonePart).ToList();
             var longitudinalBolts = new List<BoltInfo>
             {
-                LongBolt(201, 75, 0),
-                LongBolt(202, 5925, 0),
+                LongBolt(201, 75, 5),
+                LongBolt(202, 5925, -5),
                 LongBolt(203, 555, -75),
                 LongBolt(204, 746.5, 184.5),
                 LongBolt(205, 1950, -74.76)
@@ -160,8 +242,10 @@ namespace TeklaDrawer.Core.Tests
             {
                 if (part.IsMain)
                     part.Bounds = new Bounds2(25, -149.5, 5975, 149.5);
-                else if (part.Side == WebSide.Near)
-                    part.Bounds = new Bounds2(part.Bounds.Left, 80, part.Bounds.Right, 149.5);
+                else if (part.IsRib)
+                    part.Bounds = new Bounds2(part.Bounds.Left, 149.5, part.Bounds.Right, 219.5);
+                else if (part.IsPlate && (part.Position == "1245" || part.Position == "1246"))
+                    part.Bounds = new Bounds2(part.Bounds.Left, 4.75, part.Bounds.Right, 14.75);
                 else if (part.Side == WebSide.Far)
                     part.Bounds = new Bounds2(part.Bounds.Left, -149.5, part.Bounds.Right, -80);
                 else
@@ -172,7 +256,28 @@ namespace TeklaDrawer.Core.Tests
             }
 
             beam.Front = front;
-            beam.Longitudinal = View("Longitudinal", new Bounds2(5, -149.5, 5995, 149.5), longitudinalParts, longitudinalBolts);
+            beam.Longitudinal = View("Longitudinal", new Bounds2(5, -149.5, 5995, 219.5), longitudinalParts, longitudinalBolts);
+            return beam;
+        }
+
+        private static BeamAssembly N1WithBottomPlate()
+        {
+            var beam = new BeamAssembly
+            {
+                Mark = "н-1",
+                Profile = "I40H2_57837_2017",
+                Length = 4340,
+                Height = 390,
+                FlangeWidth = 300,
+                SheetFormat = "A3"
+            };
+            var main = Part(1, "н-1", beam.Profile, new Bounds2(0, 0, 4340, 390), true, false, false, WebSide.Center);
+            beam.MainParts.Add(main);
+            beam.Parts.Add(main);
+            beam.Parts.Add(Part(20, "20", "PL10", new Bounds2(200, -10, 1800, 0), false, false, true, WebSide.Center));
+            beam.Bolts.Add(WebGroup(11, 600, true, 110, 195, 280));
+            beam.Front = View("Front", new Bounds2(0, -10, 4340, 390), beam.Parts, beam.Bolts);
+            beam.Longitudinal = View("Longitudinal", new Bounds2(0, -150, 4340, 150), new[] { Part(1, "н-1", beam.Profile, new Bounds2(0, -150, 4340, 150), true, false, false, WebSide.Center) }, new[] { LongBolt(11, 600, 0) });
             return beam;
         }
 
@@ -197,16 +302,12 @@ namespace TeklaDrawer.Core.Tests
             return beam;
         }
 
-        private static PartInfo Angle(int id, double left, double right, WebSide side)
+        private static PartInfo Angle(int id, double left, double right, double height, WebSide side, string position = null)
         {
-            var part = Part(id, id.ToString(), "L125X9", new Bounds2(left, -40, right, 80), false, false, false, side);
-            part.Thickness = 9;
+            var part = Part(id, position ?? id.ToString(), "L125X9_8509_93", new Bounds2(left, -40, right, -40 + height), false, false, false, side);
+            part.Thickness = 125;
             part.HasHeel = true;
-            part.HeelX = Math.Abs(right - 545.25) < 0.1 || Math.Abs(right - 4854.75) < 0.1 ? right : left;
-            if (id == 1257 || id == 1258)
-                part.HeelX = left;
-            if (id == 1244 || id == 1259)
-                part.HeelX = right;
+            part.HeelX = id == 1257 || id == 1258 ? left : right;
             return part;
         }
 
@@ -235,7 +336,9 @@ namespace TeklaDrawer.Core.Tests
 
         private static PartInfo ClonePart(PartInfo part)
         {
-            return Part(part.Id, part.Position, part.Profile, part.Bounds, part.IsMain, part.IsRib, part.IsPlate, part.Side);
+            var clone = Part(part.Id, part.Position, part.Profile, part.Bounds, part.IsMain, part.IsRib, part.IsPlate, part.Side);
+            clone.Thickness = part.Thickness;
+            return clone;
         }
 
         private static BoltInfo WebGroup(int id, double x, bool web, params double[] ys)

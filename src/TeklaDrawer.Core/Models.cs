@@ -129,6 +129,7 @@ namespace TeklaDrawer
         public int MainPartId;
         public List<int> MainPartIds = new List<int>();
         public string ViewRole;
+        public double FlangeWidth;
     }
 
     public sealed class DimensionRow
@@ -253,7 +254,7 @@ namespace TeklaDrawer
             beam.Length = view.Bounds.Valid ? view.Bounds.Width : 0;
             beam.MainPartLength = beam.Length;
             beam.Height = view.Bounds.Valid ? view.Bounds.Height : 0;
-            beam.FlangeWidth = 0;
+            beam.FlangeWidth = view.FlangeWidth > 0 ? view.FlangeWidth : 0;
 
             if (view.Parts != null)
             {

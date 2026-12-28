@@ -176,6 +176,9 @@ namespace TeklaDrawer.Tekla
                         geometry.MainPartId = info.Id;
                         if (!geometry.MainPartIds.Contains(info.Id))
                             geometry.MainPartIds.Add(info.Id);
+                        double width = ReadPartWidth(modelObject);
+                        if (width > 0)
+                            geometry.FlangeWidth = width;
                     }
 
                     Expand(ref min, ref max, info.Bounds, ref any);
@@ -511,9 +514,8 @@ namespace TeklaDrawer.Tekla
                 }
 
                 var beam = BeamAssembly.FromView(geometry);
-                double profileWidth = ReadMainPartWidth(assembly);
-                if (profileWidth > 0)
-                    beam.FlangeWidth = profileWidth;
+                if (geometry.FlangeWidth > 0)
+                    beam.FlangeWidth = geometry.FlangeWidth;
                 var longitudinalView = FindLongitudinalView(drawing, frontView);
                 if (longitudinalView != null)
                 {
@@ -521,9 +523,8 @@ namespace TeklaDrawer.Tekla
                     if (longitudinalGeometry != null && longitudinalGeometry.Bounds.Valid)
                     {
                         beam.Longitudinal = longitudinalGeometry;
-                        CopyLongitudinalSectionGeometry(beam, longitudinalGeometry);
-                        if (beam.FlangeWidth <= 0 && longitudinalGeometry.Bounds.Height > 0)
-                            beam.FlangeWidth = longitudinalGeometry.Bounds.Height;
+                        if (beam.FlangeWidth <= 0)
+                            beam.FlangeWidth = MainPartViewHeight(longitudinalGeometry);
                     }
                 }
 
@@ -746,6 +747,9 @@ namespace TeklaDrawer.Tekla
                         geometry.MainPartId = info.Id;
                         if (!geometry.MainPartIds.Contains(info.Id))
                             geometry.MainPartIds.Add(info.Id);
+                        double width = ReadPartWidth(modelPart);
+                        if (width > 0)
+                            geometry.FlangeWidth = width;
                     }
                     Expand(ref min, ref max, info.Bounds, ref any);
                 }
@@ -770,34 +774,16 @@ namespace TeklaDrawer.Tekla
                 geometry.Bounds = new Bounds2(min.X, min.Y, max.X, max.Y);
         }
 
-        private static double ReadMainPartWidth(TSM.Assembly assembly)
+        private static double MainPartViewHeight(ViewGeometry geometry)
         {
-            if (assembly == null)
+            if (geometry == null || geometry.Parts == null)
                 return 0;
-            var main = assembly.GetMainPart() as TSM.Part;
-            if (main == null)
-                return 0;
-            TrySelect(main);
-            double width = 0;
-            if (main.GetReportProperty("WIDTH", ref width) && width > 0)
-                return width;
-            if (main.GetReportProperty("PROFILE.WIDTH", ref width) && width > 0)
-                return width;
-            return 0;
-        }
-
-        private static void CopyLongitudinalSectionGeometry(BeamAssembly beam, ViewGeometry longitudinal)
-        {
-            if (beam == null || longitudinal == null || longitudinal.Parts == null)
-                return;
-            foreach (var part in longitudinal.Parts)
+            foreach (var part in geometry.Parts)
             {
-                if (part == null || !part.Bounds.Valid)
-                    continue;
-                part.MinZ = part.Bounds.Bottom;
-                part.MaxZ = part.Bounds.Top;
-                part.HasZBounds = true;
+                if (part != null && part.IsMain && part.Bounds.Valid)
+                    return part.Bounds.Height;
             }
+            return 0;
         }
 
         private static void TrySelect(TSM.ModelObject modelObject)
@@ -834,8 +820,34 @@ namespace TeklaDrawer.Tekla
             info.Points = DimensionGeometry.OrderAlongAxis(info.Points, Axis.X);
             info.Bounds = BoundsOf(info.Points);
             info.Side = info.IsMain ? WebSide.Center : WebSide.Unknown;
-            info.Thickness = SmallestExtent(solid.MinimumPoint, solid.MaximumPoint);
+            info.Thickness = ReadProfileThickness(part);
+            if (info.Thickness <= 0)
+                info.Thickness = SmallestExtent(solid.MinimumPoint, solid.MaximumPoint);
             return info;
+        }
+
+        private static double ReadProfileThickness(TSM.Part part)
+        {
+            if (part == null)
+                return 0;
+            double thickness = 0;
+            if (part.GetReportProperty("PROFILE.FLANGE_THICKNESS", ref thickness) && thickness > 0)
+                return thickness;
+            if (part.GetReportProperty("PROFILE.PLATE_THICKNESS", ref thickness) && thickness > 0)
+                return thickness;
+            return 0;
+        }
+
+        private static double ReadPartWidth(TSM.Part part)
+        {
+            if (part == null)
+                return 0;
+            double width = 0;
+            if (part.GetReportProperty("WIDTH", ref width) && width > 0)
+                return width;
+            if (part.GetReportProperty("PROFILE.WIDTH", ref width) && width > 0)
+                return width;
+            return 0;
         }
 
         private BoltInfo ReadBolt(TSD.View view, BoltGroup group, TSM.Part mainPart)
