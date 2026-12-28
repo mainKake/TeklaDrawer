@@ -94,9 +94,6 @@ namespace TeklaDrawer
         public WebSide Side;
         public string Role;
         public double Thickness;
-        public double LocalMinX;
-        public double LocalMaxX;
-        public bool HasLocalBounds;
     }
 
     public sealed class BoltInfo
@@ -114,6 +111,8 @@ namespace TeklaDrawer
         public double NormalY;
         public double NormalZ;
         public bool NormalKnown;
+        public double FrontNormal;
+        public bool FrontNormalKnown;
         public bool IsMainPartBolt;
     }
 

@@ -8,7 +8,7 @@ namespace TeklaDrawer.Core.Tests
     public sealed class MainViewDimensionTests
     {
         [Fact]
-        public void N1_UsesSolidLengthProfileHeightAndRibAxesWithoutWebHoles()
+        public void N1_UsesSolidLengthAndProfileHeightWithoutRibChainOrWebHoles()
         {
             var plan = new DrawingPlanner().PlanBeam(N1Beam());
             var front = plan.Views.Single(v => v.Role == "Front");
@@ -16,9 +16,23 @@ namespace TeklaDrawer.Core.Tests
             Assert.Equal(4340, Span(front, "A", Axis.X), 1);
             Assert.Equal(390, Span(front, "A", Axis.Y), 1);
             Assert.DoesNotContain(front.Dimensions, d => d.Tier == "B");
+            Assert.DoesNotContain(front.Dimensions, d => d.Tier == "C" && d.Axis == Axis.X);
             Assert.Empty(front.HoleMarks);
-            Assert.Equal(new[] { 150.0, 3400.0, 690.0, 100.0 }, Steps(front, "C", Axis.X));
-            Assert.Single(front.Dimensions, d => d.Tier == "C" && d.Axis == Axis.X);
+            AssertIntegerDimensions(front);
+        }
+
+        [Fact]
+        public void N4_RoundsOverallLengthAndOmitsRibChain()
+        {
+            var plan = new DrawingPlanner().PlanBeam(N4Beam());
+            var front = plan.Views.Single(v => v.Role == "Front");
+
+            Assert.Equal(9570, Span(front, "A", Axis.X), 1);
+            Assert.Equal(390, Span(front, "A", Axis.Y), 1);
+            Assert.DoesNotContain(front.Dimensions, d => d.Tier == "B");
+            Assert.DoesNotContain(front.Dimensions, d => d.Tier == "C" && d.Axis == Axis.X);
+            Assert.Empty(front.HoleMarks);
+            AssertIntegerDimensions(front);
         }
 
         [Fact]
@@ -32,13 +46,13 @@ namespace TeklaDrawer.Core.Tests
             Assert.Equal(new[] { 70.0, 5850.0, 70.0 }, Steps(front, "B", Axis.X));
             Assert.Equal(2, front.HoleMarks.Count);
             Assert.All(front.HoleMarks, m => Assert.Equal("3 отв. Ø14", m.Text));
-            Assert.Equal(
-                new[] { 20.0, 577.0, 850.0, 850.0, 248.0, 252.0, 1000.0, 1000.0, 1173.0, 20.0 },
-                Steps(front, "C", Axis.X));
+            Assert.DoesNotContain(front.Dimensions, d => d.Tier == "C" && d.Axis == Axis.X);
 
             var vertical = front.Dimensions.Where(d => d.Axis == Axis.Y && d.Tier == "C").ToList();
             Assert.Single(vertical);
             Assert.Equal(new[] { 110.0, 85.0, 85.0, 110.0 }, StepsOf(vertical[0]));
+            Assert.Equal(5990, Steps(front, "B", Axis.X).Sum());
+            AssertIntegerDimensions(front);
         }
 
         [Fact]
@@ -67,17 +81,85 @@ namespace TeklaDrawer.Core.Tests
         public void SlopedBeamLocalBounds_UseSolidLengthAlongLocalX()
         {
             var beam = N1Beam();
-            foreach (var part in beam.Parts.Where(p => p.IsMain))
-            {
-                part.HasLocalBounds = true;
-                part.LocalMinX = 0;
-                part.LocalMaxX = 4340;
-                part.Bounds = new Bounds2(0, 0, 4340, 390);
-            }
+            beam.Length = 4350;
+            beam.Front.Bounds = new Bounds2(0, 0, 4350, 420);
 
             var front = new DrawingPlanner().PlanBeam(beam).Views.Single(v => v.Role == "Front");
             Assert.Equal(4340, Span(front, "A", Axis.X), 1);
             Assert.NotEqual(4350, Span(front, "A", Axis.X), 1);
+        }
+
+        [Fact]
+        public void DifferentLeftAndRightHolePatterns_GetSeparateVerticalChains()
+        {
+            var beam = N1Beam();
+            beam.Bolts.Clear();
+            beam.Bolts.Add(WebHoles(301, 80));
+            var right = WebHoles(302, 4260);
+            right.Centers.Clear();
+            right.Centers.Add(new XY(4260, 140));
+            right.Centers.Add(new XY(4260, 250));
+            right.Count = 2;
+            beam.Bolts.Add(right);
+            beam.Front.Bolts = beam.Bolts;
+
+            var front = new DrawingPlanner().PlanBeam(beam).Views.Single(v => v.Role == "Front");
+            var vertical = front.Dimensions.Where(d => d.Axis == Axis.Y && d.Tier == "C").ToList();
+            Assert.Equal(2, vertical.Count);
+            Assert.Contains(vertical, d => StepsOf(d).SequenceEqual(new[] { 110.0, 85.0, 85.0, 110.0 }));
+            Assert.Contains(vertical, d => StepsOf(d).SequenceEqual(new[] { 140.0, 110.0, 140.0 }));
+        }
+
+        [Fact]
+        public void NonWebBolts_DoNotCreateHoleSections()
+        {
+            var plan = new DrawingPlanner().PlanBeam(N1Beam());
+            Assert.DoesNotContain(plan.Sections, s => s.Reason == "Отверстия");
+        }
+
+        [Fact]
+        public void FrontBounds_AreNotUsedWhenExternalBoltsInflateTheViewBox()
+        {
+            var beam = N1Beam();
+            beam.Front.Bounds = new Bounds2(-200, -80, 4600, 500);
+            var plan = new DrawingPlanner().PlanBeam(beam);
+            var front = plan.Views.Single(v => v.Role == "Front");
+            Assert.Equal(4340, Span(front, "A", Axis.X), 1);
+            Assert.All(plan.Sections, s => Assert.InRange(s.Position, 0, 4340));
+        }
+
+        [Fact]
+        public void RotatedAngleWebHoles_UseFrontViewNormal()
+        {
+            var beam = N1Beam();
+            beam.Bolts.Clear();
+            var web = Bolt(401, 2000, 195, 0, 1, 0, true, 1);
+            web.FrontNormal = 1;
+            web.FrontNormalKnown = true;
+            var flange = Bolt(402, 2100, 40, 0, 0, 1, true, 1);
+            flange.FrontNormal = 0;
+            flange.FrontNormalKnown = true;
+            beam.Bolts.Add(web);
+            beam.Bolts.Add(flange);
+            beam.Front.Bolts = beam.Bolts;
+
+            var front = new DrawingPlanner().PlanBeam(beam).Views.Single(v => v.Role == "Front");
+            Assert.Single(front.HoleMarks);
+            Assert.Equal(401, front.HoleMarks[0].BoltId);
+            Assert.Contains(front.Dimensions, d => d.Tier == "B");
+        }
+
+        [Fact]
+        public void RoundedChainSteps_SumToRoundedOverallLength()
+        {
+            var beam = N4Beam();
+            beam.Bolts.Add(WebHoles(501, 100.4));
+            beam.Front.Bolts = beam.Bolts;
+            var front = new DrawingPlanner().PlanBeam(beam).Views.Single(v => v.Role == "Front");
+            double overall = Span(front, "A", Axis.X);
+            Assert.Equal(9570, overall, 1);
+            Assert.Equal(overall, Steps(front, "B", Axis.X).Sum());
+            AssertIntegerDimensions(front);
         }
 
         private static BeamAssembly N1Beam()
@@ -88,6 +170,16 @@ namespace TeklaDrawer.Core.Tests
             beam.Parts.Add(Rib(32, 3550));
             beam.Parts.Add(Rib(33, 4240));
             beam.Bolts.Add(Bolt(211607845, 1345, 120, 1, 0, 0, true, 2));
+            return Finish(beam);
+        }
+
+        private static BeamAssembly N4Beam()
+        {
+            var beam = BaseBeam("н-4", 9569.5, 390, 300);
+            beam.Parts[0].Bounds = new Bounds2(10, 0, 9579.5, 390);
+            beam.Parts.Add(Rib(51, 200));
+            beam.Parts.Add(Rib(52, 4800));
+            beam.Parts.Add(Rib(53, 9400));
             return Finish(beam);
         }
 
@@ -248,9 +340,16 @@ namespace TeklaDrawer.Core.Tests
             return steps.ToArray();
         }
 
-        private static bool Nearly(double a, double b)
+        private static void AssertIntegerDimensions(ViewPlan view)
         {
-            return Math.Abs(a - b) < 1.5;
+            foreach (var row in view.Dimensions)
+            {
+                foreach (var point in row.Points)
+                {
+                    Assert.Equal(Math.Round(point.X, MidpointRounding.AwayFromZero), point.X);
+                    Assert.Equal(Math.Round(point.Y, MidpointRounding.AwayFromZero), point.Y);
+                }
+            }
         }
     }
 }

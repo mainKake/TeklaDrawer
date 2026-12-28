@@ -119,7 +119,7 @@ namespace TeklaDrawer.Core.Tests
             var front = plan.Views.Single(v => v.Role == "Front");
             Assert.Contains(front.Dimensions, d => d.Tier == "A" && d.Axis == Axis.X && d.Reference == ReferenceKind.Face);
             var overall = front.Dimensions.First(d => d.Tier == "A" && d.Axis == Axis.X);
-            Assert.Equal(beam.Length, Math.Abs(overall.Points.Last().X - overall.Points.First().X), 1);
+            Assert.Equal(DimensionGeometry.RoundMm(beam.Length), Math.Abs(overall.Points.Last().X - overall.Points.First().X), 1);
         }
 
         [Fact]

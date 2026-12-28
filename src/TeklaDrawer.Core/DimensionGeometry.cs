@@ -84,6 +84,21 @@ namespace TeklaDrawer
             return points;
         }
 
+        public static double RoundMm(double value)
+        {
+            return Math.Round(value, MidpointRounding.AwayFromZero);
+        }
+
+        public static List<double> RoundStations(IEnumerable<double> stations)
+        {
+            var rounded = new List<double>();
+            if (stations == null)
+                return rounded;
+            foreach (var station in stations)
+                rounded.Add(RoundMm(station));
+            return rounded;
+        }
+
         public static double ViewDistanceFromPaper(double paperMm, double scaleDenominator)
         {
             double scale = scaleDenominator > 0 ? scaleDenominator : 1.0;
