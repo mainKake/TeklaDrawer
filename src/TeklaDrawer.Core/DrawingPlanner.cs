@@ -117,13 +117,22 @@ namespace TeklaDrawer
             if (beam.MainPartLength <= 0)
                 beam.MainPartLength = InferMainPartLength(beam);
 
-            if (beam.Height <= 0)
+            EnsureMainParts(beam);
+
+            double mainHeight = MainPartHeight(beam);
+            if (mainHeight > 0)
+                beam.Height = mainHeight;
+            else if (beam.Height <= 0)
             {
                 if (beam.Front != null && beam.Front.Bounds.Valid)
                     beam.Height = beam.Front.Bounds.Height;
                 else
                     beam.Height = InferHeight(beam);
             }
+
+            double assemblyLength = AssemblySolidLength(beam);
+            if (assemblyLength > 0)
+                beam.Length = assemblyLength;
 
             if (beam.FlangeWidth <= 0)
             {
@@ -134,7 +143,6 @@ namespace TeklaDrawer
             }
 
             InferMissingSides(beam);
-            EnsureMainParts(beam);
         }
 
         private static void EnsureMainParts(BeamAssembly beam)
@@ -470,27 +478,49 @@ namespace TeklaDrawer
             var view = new ViewPlan();
             view.Role = "Front";
             view.Title = "Главный вид";
-            view.ModelBounds = beam.Front != null && beam.Front.Bounds.Valid
-                ? beam.Front.Bounds
-                : new Bounds2(0, 0, beam.Length, beam.Height);
+            var assemblyBounds = AssemblySolidBounds(beam);
+            var mainBounds = MainPartBounds(beam);
+            view.ModelBounds = assemblyBounds.Valid
+                ? new Bounds2(
+                    assemblyBounds.Left,
+                    mainBounds.Valid ? mainBounds.Bottom : assemblyBounds.Bottom,
+                    assemblyBounds.Right,
+                    mainBounds.Valid ? mainBounds.Top : assemblyBounds.Top)
+                : (beam.Front != null && beam.Front.Bounds.Valid
+                    ? beam.Front.Bounds
+                    : new Bounds2(0, 0, beam.Length, beam.Height));
             view.Shortening = null;
 
-            double y = view.ModelBounds.Valid ? view.ModelBounds.Bottom : 0;
-            double top = view.ModelBounds.Valid ? view.ModelBounds.Top : beam.Height;
+            double featureTol = FeatureTolerance(rules);
+            double y = mainBounds.Valid ? mainBounds.Bottom : (view.ModelBounds.Valid ? view.ModelBounds.Bottom : 0);
+            double top = mainBounds.Valid ? mainBounds.Top : (view.ModelBounds.Valid ? view.ModelBounds.Top : beam.Height);
             double left = view.ModelBounds.Valid ? view.ModelBounds.Left : 0;
-            double right = view.ModelBounds.Valid ? Math.Max(view.ModelBounds.Right, left + beam.Length) : left + beam.Length;
+            double right = view.ModelBounds.Valid ? view.ModelBounds.Right : left + beam.Length;
 
-            var overall = Chain(Axis.X, new[] { left, right }, 32, "A", "Front", WebSide.Unknown, ReferenceKind.Face, y);
-            view.Dimensions.Add(overall);
+            view.Dimensions.Add(Chain(Axis.X, new[] { left, right }, 32, "A", "Front", WebSide.Unknown, ReferenceKind.Face, y));
+            view.Dimensions.Add(Chain(Axis.Y, new[] { y, top }, -18, "A", "Front", WebSide.Unknown, ReferenceKind.Face, left));
 
-            var height = Chain(Axis.Y, new[] { y, top }, -18, "A", "Front", WebSide.Unknown, ReferenceKind.Face, left);
-            view.Dimensions.Add(height);
+            var webHoleStations = CollectWebHoleStations(beam, featureTol);
+            if (webHoleStations.Count > 0)
+            {
+                var tierB = new List<double> { left, right };
+                tierB.AddRange(webHoleStations);
+                tierB = DimensionGeometry.UniqueSorted(tierB, featureTol);
+                if (tierB.Count >= 2)
+                {
+                    view.Dimensions.Add(Chain(
+                        Axis.X,
+                        tierB,
+                        22,
+                        "B",
+                        "Front",
+                        WebSide.Unknown,
+                        ReferenceKind.Axis,
+                        top));
+                }
+            }
 
-            var assemblyStations = ClampStations(CollectAssemblyStations(beam, rules.StationToleranceMm, left, right), left, right, rules.StationToleranceMm);
-            AddDedupedAssemblyDimensions(view, assemblyStations, left, right, y, rules);
-
-            var chainStations = ClampStations(CollectAllStations(beam, rules.StationToleranceMm), left, right, rules.StationToleranceMm);
-            EnsureEnds(chainStations, left, right, rules.StationToleranceMm);
+            var chainStations = CollectMainViewAxisStations(beam, left, right, featureTol);
             if (chainStations.Count >= 2)
             {
                 view.Dimensions.Add(Chain(
@@ -504,7 +534,7 @@ namespace TeklaDrawer
                     top));
             }
 
-            AddEndDetails(view, beam, left, right, y, top, rules);
+            AddMainViewVerticalHoleChain(view, beam, left, y, top, featureTol);
             AddHoleMarks(view, beam, rules);
             AddFrontSectionCallouts(view, beam, rules);
             return view;
@@ -754,6 +784,8 @@ namespace TeklaDrawer
             foreach (var bolt in beam.Bolts)
             {
                 if (bolt == null) continue;
+                if (string.Equals(view.Role, "Front", StringComparison.OrdinalIgnoreCase) && !IsFrontWebHole(bolt, MainPartBounds(beam)))
+                    continue;
                 var mark = MakeHoleMark(bolt);
                 view.HoleMarks.Add(mark);
             }
@@ -1008,6 +1040,240 @@ namespace TeklaDrawer
         private static List<double> UniqueSorted(IEnumerable<double> values, double tol)
         {
             return DimensionGeometry.UniqueSorted(values, tol);
+        }
+
+        private static double FeatureTolerance(DrawingRules rules)
+        {
+            double tol = rules != null ? rules.StationToleranceMm : 1.0;
+            if (tol <= 0 || tol > 0.5)
+                return 0.5;
+            return tol;
+        }
+
+        private static Bounds2 MainPartBounds(BeamAssembly beam)
+        {
+            bool any = false;
+            double minX = 0, minY = 0, maxX = 0, maxY = 0;
+            foreach (var part in beam.Parts)
+            {
+                if (part == null || !part.IsMain || !part.Bounds.Valid)
+                    continue;
+                if (!any)
+                {
+                    minX = part.Bounds.Left;
+                    minY = part.Bounds.Bottom;
+                    maxX = part.Bounds.Right;
+                    maxY = part.Bounds.Top;
+                    any = true;
+                }
+                else
+                {
+                    minX = Math.Min(minX, part.Bounds.Left);
+                    minY = Math.Min(minY, part.Bounds.Bottom);
+                    maxX = Math.Max(maxX, part.Bounds.Right);
+                    maxY = Math.Max(maxY, part.Bounds.Top);
+                }
+            }
+            return any ? new Bounds2(minX, minY, maxX, maxY) : new Bounds2();
+        }
+
+        private static Bounds2 AssemblySolidBounds(BeamAssembly beam)
+        {
+            bool any = false;
+            double minX = 0, minY = 0, maxX = 0, maxY = 0;
+            foreach (var part in beam.Parts)
+            {
+                if (part == null || !part.Bounds.Valid)
+                    continue;
+                if (!any)
+                {
+                    minX = part.Bounds.Left;
+                    minY = part.Bounds.Bottom;
+                    maxX = part.Bounds.Right;
+                    maxY = part.Bounds.Top;
+                    any = true;
+                }
+                else
+                {
+                    minX = Math.Min(minX, part.Bounds.Left);
+                    minY = Math.Min(minY, part.Bounds.Bottom);
+                    maxX = Math.Max(maxX, part.Bounds.Right);
+                    maxY = Math.Max(maxY, part.Bounds.Top);
+                }
+            }
+            return any ? new Bounds2(minX, minY, maxX, maxY) : new Bounds2();
+        }
+
+        private static double MainPartHeight(BeamAssembly beam)
+        {
+            var bounds = MainPartBounds(beam);
+            return bounds.Valid ? bounds.Height : 0;
+        }
+
+        private static double AssemblySolidLength(BeamAssembly beam)
+        {
+            var bounds = AssemblySolidBounds(beam);
+            return bounds.Valid ? bounds.Width : 0;
+        }
+
+        private static bool IsFrontWebHole(BoltInfo bolt)
+        {
+            return IsFrontWebHole(bolt, new Bounds2());
+        }
+
+        private static bool IsFrontWebHole(BoltInfo bolt, Bounds2 main)
+        {
+            if (bolt == null)
+                return false;
+            if (bolt.NormalKnown)
+            {
+                if (!bolt.IsMainPartBolt)
+                    return false;
+                if (Math.Abs(bolt.NormalZ) < 0.9)
+                    return false;
+            }
+
+            if (main.Valid && bolt.Centers != null && bolt.Centers.Count > 0)
+            {
+                bool anyInside = false;
+                foreach (var center in bolt.Centers)
+                {
+                    if (center.Y >= main.Bottom - 0.5 && center.Y <= main.Top + 0.5)
+                        anyInside = true;
+                }
+                if (!anyInside)
+                    return false;
+            }
+
+            return true;
+        }
+
+        private static List<double> CollectWebHoleStations(BeamAssembly beam, double tol)
+        {
+            var stations = new List<double>();
+            foreach (var bolt in beam.Bolts)
+            {
+                if (!IsFrontWebHole(bolt, MainPartBounds(beam)) || bolt.Centers == null)
+                    continue;
+                foreach (var center in bolt.Centers)
+                    stations.Add(center.X);
+            }
+            return DimensionGeometry.UniqueSorted(stations, tol);
+        }
+
+        private static List<double> CollectMainViewAxisStations(BeamAssembly beam, double left, double right, double tol)
+        {
+            var stations = new List<double> { left, right };
+            var main = MainPartBounds(beam);
+            if (main.Valid)
+            {
+                if (main.Left > left + tol)
+                    stations.Add(main.Left);
+                if (main.Right < right - tol)
+                    stations.Add(main.Right);
+            }
+
+            foreach (var part in beam.Parts)
+            {
+                if (!IsMainViewTransverseAxisPart(part, main, left, right))
+                    continue;
+                stations.Add((part.Bounds.Left + part.Bounds.Right) * 0.5);
+            }
+
+            return DimensionGeometry.UniqueSorted(stations, tol);
+        }
+
+        private static bool IsMainViewTransverseAxisPart(PartInfo part, Bounds2 main, double assemblyLeft, double assemblyRight)
+        {
+            if (part == null || part.IsMain || !part.Bounds.Valid)
+                return false;
+            if (IsAnglePart(part) || IsFlangeMountedPlate(part, main))
+                return false;
+            if (part.Bounds.Left <= assemblyLeft + 1.0 || part.Bounds.Right >= assemblyRight - 1.0)
+                return false;
+
+            double width = part.Bounds.Width;
+            if (width > 40)
+                return false;
+
+            if (main.Valid)
+            {
+                double overlap = Math.Min(part.Bounds.Top, main.Top) - Math.Max(part.Bounds.Bottom, main.Bottom);
+                if (overlap < main.Height * 0.45)
+                    return false;
+            }
+
+            return part.IsRib || part.IsPlate || IsRibName(part.Name);
+        }
+
+        private static bool IsAnglePart(PartInfo part)
+        {
+            string profile = part.Profile ?? string.Empty;
+            string name = part.Name ?? string.Empty;
+            return profile.StartsWith("L", StringComparison.OrdinalIgnoreCase)
+                || name.IndexOf("уголок", StringComparison.OrdinalIgnoreCase) >= 0
+                || name.IndexOf("angle", StringComparison.OrdinalIgnoreCase) >= 0;
+        }
+
+        private static bool IsFlangeMountedPlate(PartInfo part, Bounds2 main)
+        {
+            if (part == null || !part.Bounds.Valid || !main.Valid)
+                return false;
+            if (part.Bounds.Top <= main.Bottom + 1.0)
+                return true;
+            if (part.Bounds.Bottom >= main.Top - 1.0)
+                return true;
+            return false;
+        }
+
+        private static bool IsRibName(string name)
+        {
+            if (string.IsNullOrEmpty(name))
+                return false;
+            return name.IndexOf("ребро", StringComparison.OrdinalIgnoreCase) >= 0
+                || name.IndexOf("rib", StringComparison.OrdinalIgnoreCase) >= 0;
+        }
+
+        private static void AddMainViewVerticalHoleChain(
+            ViewPlan view,
+            BeamAssembly beam,
+            double left,
+            double bottom,
+            double top,
+            double tol)
+        {
+            var ys = new List<double>();
+            foreach (var bolt in beam.Bolts)
+            {
+                if (!IsFrontWebHole(bolt, MainPartBounds(beam)) || bolt.Centers == null)
+                    continue;
+                foreach (var center in bolt.Centers)
+                {
+                    if (center.Y < bottom - tol || center.Y > top + tol)
+                        continue;
+                    ys.Add(center.Y);
+                }
+            }
+
+            ys = DimensionGeometry.UniqueSorted(ys, tol);
+            if (ys.Count == 0)
+                return;
+
+            var stations = new List<double> { bottom, top };
+            stations.AddRange(ys);
+            stations = DimensionGeometry.UniqueSorted(stations, tol);
+            if (stations.Count < 2)
+                return;
+
+            view.Dimensions.Add(Chain(
+                Axis.Y,
+                stations,
+                -12,
+                "C",
+                "Front",
+                WebSide.Unknown,
+                ReferenceKind.Axis,
+                left));
         }
 
         private static bool IsSameSpan(double a1, double a2, double b1, double b2, double tol)

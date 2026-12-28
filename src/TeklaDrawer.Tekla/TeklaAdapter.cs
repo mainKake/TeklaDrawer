@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using Tekla.Structures.Drawing;
 using Tekla.Structures.Geometry3d;
 using Tekla.Structures.Model;
+using Tekla.Structures.Solid;
 using TSD = Tekla.Structures.Drawing;
 using TSM = Tekla.Structures.Model;
 using Point = Tekla.Structures.Geometry3d.Point;
@@ -183,7 +184,7 @@ namespace TeklaDrawer.Tekla
                     if (boltGroup == null)
                         continue;
 
-                    var bolt = ReadBolt(view, boltGroup);
+                    var bolt = ReadBolt(view, boltGroup, null);
                     geometry.Bolts.Add(bolt);
                     foreach (var center in bolt.Centers)
                     {
@@ -207,6 +208,7 @@ namespace TeklaDrawer.Tekla
             var memberIds = CollectAssemblyMemberIds(assembly);
             var geometry = ReadView(view, memberIds.Count > 0 ? memberIds : null);
             EnrichFromAssembly(geometry, view, assembly, memberIds);
+            RefreshBoltClassification(geometry, view, assembly);
             return geometry;
         }
 
@@ -753,7 +755,7 @@ namespace TeklaDrawer.Tekla
                     if (!seenBolts.Add(group.Identifier.ID))
                         continue;
 
-                    var bolt = ReadBolt(view, group);
+                    var bolt = ReadBolt(view, group, assembly.GetMainPart() as TSM.Part);
                     geometry.Bolts.Add(bolt);
                     foreach (var center in bolt.Centers)
                         Expand(ref min, ref max, new Bounds2(center.X, center.Y, center.X, center.Y), ref any);
@@ -791,24 +793,19 @@ namespace TeklaDrawer.Tekla
             info.Role = info.IsMain ? "Main" : (info.IsRib ? "Rib" : (info.IsPlate ? "Plate" : "Part"));
 
             var solid = part.GetSolid();
-            var min = solid.MinimumPoint;
-            var max = solid.MaximumPoint;
-            AddProjectedBox(view, min, max, info.Points);
-            var beam = part as TSM.Beam;
-            if (beam != null)
-            {
-                info.Points.Add(ToView(view, beam.StartPoint));
-                info.Points.Add(ToView(view, beam.EndPoint));
-            }
+            AddSolidVertices(view, solid, info.Points);
+            if (info.Points.Count == 0)
+                AddProjectedBox(view, solid.MinimumPoint, solid.MaximumPoint, info.Points);
 
             info.Points = DimensionGeometry.OrderAlongAxis(info.Points, Axis.X);
             info.Bounds = BoundsOf(info.Points);
             info.Side = info.IsMain ? WebSide.Center : WebSide.Unknown;
-            info.Thickness = Math.Abs(max.Z - min.Z);
+            info.Thickness = SmallestExtent(solid.MinimumPoint, solid.MaximumPoint);
+            FillLocalBounds(part, solid, info);
             return info;
         }
 
-        private BoltInfo ReadBolt(TSD.View view, BoltGroup group)
+        private BoltInfo ReadBolt(TSD.View view, BoltGroup group, TSM.Part mainPart)
         {
             var info = new BoltInfo();
             info.Id = group.Identifier.ID;
@@ -817,6 +814,8 @@ namespace TeklaDrawer.Tekla
             info.Diameter = info.HoleDiameter > 0 ? info.HoleDiameter : group.BoltSize;
             info.HoleType = group.HoleType.ToString();
             info.Position = group.BoltStandard;
+            FillBoltNormal(info, group, mainPart);
+            info.IsMainPartBolt = BoltPiercesMainPart(group, mainPart);
 
             var positions = group.BoltPositions;
             if (positions != null)
@@ -967,6 +966,188 @@ namespace TeklaDrawer.Tekla
             var matrix = MatrixFactory.ToCoordinateSystem(view.DisplayCoordinateSystem);
             var transformed = matrix.Transform(modelPoint);
             return new XY(transformed.X, transformed.Y);
+        }
+
+        private void RefreshBoltClassification(ViewGeometry geometry, TSD.View view, TSM.Assembly assembly)
+        {
+            if (geometry == null || geometry.Bolts == null || assembly == null)
+                return;
+
+            var mainPart = assembly.GetMainPart() as TSM.Part;
+            foreach (var bolt in geometry.Bolts)
+            {
+                if (bolt == null || bolt.Id == 0)
+                    continue;
+                var group = _model.SelectModelObject(new Tekla.Structures.Identifier(bolt.Id)) as BoltGroup;
+                if (group == null)
+                    continue;
+                FillBoltNormal(bolt, group, mainPart);
+                bolt.IsMainPartBolt = BoltPiercesMainPart(group, mainPart);
+            }
+        }
+
+        private static void FillBoltNormal(BoltInfo info, BoltGroup group, TSM.Part mainPart)
+        {
+            if (info == null || group == null)
+                return;
+
+            try
+            {
+                TrySelect(group);
+                var boltCs = group.GetCoordinateSystem();
+                if (boltCs == null)
+                    return;
+
+                var axisZ = Vector.Cross(boltCs.AxisX, boltCs.AxisY);
+                axisZ.Normalize();
+
+                if (mainPart != null)
+                {
+                    TrySelect(mainPart);
+                    var mainCs = mainPart.GetCoordinateSystem();
+                    var toLocal = MatrixFactory.ToCoordinateSystem(mainCs);
+                    var origin = toLocal.Transform(boltCs.Origin);
+                    var tip = new Point(boltCs.Origin);
+                    tip.Translate(axisZ.X, axisZ.Y, axisZ.Z);
+                    var localTip = toLocal.Transform(tip);
+                    axisZ = new Vector(localTip.X - origin.X, localTip.Y - origin.Y, localTip.Z - origin.Z);
+                    axisZ.Normalize();
+                }
+
+                info.NormalX = axisZ.X;
+                info.NormalY = axisZ.Y;
+                info.NormalZ = axisZ.Z;
+                info.NormalKnown = true;
+            }
+            catch (Exception)
+            {
+                info.NormalKnown = false;
+            }
+        }
+
+        private static bool BoltPiercesMainPart(BoltGroup group, TSM.Part mainPart)
+        {
+            if (group == null || mainPart == null || mainPart.Identifier == null)
+                return true;
+
+            int mainId = mainPart.Identifier.ID;
+            try
+            {
+                if (group.PartToBoltTo != null && group.PartToBoltTo.Identifier != null && group.PartToBoltTo.Identifier.ID == mainId)
+                    return true;
+                if (group.PartToBeBolted != null && group.PartToBeBolted.Identifier != null && group.PartToBeBolted.Identifier.ID == mainId)
+                    return true;
+                var others = group.OtherPartsToBolt;
+                if (others != null)
+                {
+                    foreach (var item in others)
+                    {
+                        var part = item as TSM.Part;
+                        if (part != null && part.Identifier != null && part.Identifier.ID == mainId)
+                            return true;
+                    }
+                }
+            }
+            catch (Exception)
+            {
+                return true;
+            }
+
+            return false;
+        }
+
+        private static void AddSolidVertices(TSD.View view, TSM.Solid solid, List<XY> points)
+        {
+            if (view == null || solid == null || points == null)
+                return;
+
+            try
+            {
+                var faces = solid.GetFaceEnumerator();
+                while (faces.MoveNext())
+                {
+                    var face = faces.Current as Tekla.Structures.Solid.Face;
+                    if (face == null)
+                        continue;
+                    var loops = face.GetLoopEnumerator();
+                    while (loops.MoveNext())
+                    {
+                        var loop = loops.Current as Tekla.Structures.Solid.Loop;
+                        if (loop == null)
+                            continue;
+                        var vertices = loop.GetVertexEnumerator();
+                        while (vertices.MoveNext())
+                        {
+                            var vertex = vertices.Current as Point;
+                            if (vertex != null)
+                                points.Add(ToView(view, vertex));
+                        }
+                    }
+                }
+            }
+            catch (Exception)
+            {
+            }
+        }
+
+        private static void FillLocalBounds(TSM.Part part, TSM.Solid solid, PartInfo info)
+        {
+            if (part == null || solid == null || info == null)
+                return;
+
+            try
+            {
+                TrySelect(part);
+                var cs = part.GetCoordinateSystem();
+                var toLocal = MatrixFactory.ToCoordinateSystem(cs);
+                double minX = double.MaxValue;
+                double maxX = double.MinValue;
+                bool any = false;
+
+                var faces = solid.GetFaceEnumerator();
+                while (faces.MoveNext())
+                {
+                    var face = faces.Current as Tekla.Structures.Solid.Face;
+                    if (face == null)
+                        continue;
+                    var loops = face.GetLoopEnumerator();
+                    while (loops.MoveNext())
+                    {
+                        var loop = loops.Current as Tekla.Structures.Solid.Loop;
+                        if (loop == null)
+                            continue;
+                        var vertices = loop.GetVertexEnumerator();
+                        while (vertices.MoveNext())
+                        {
+                            var vertex = vertices.Current as Point;
+                            if (vertex == null)
+                                continue;
+                            var local = toLocal.Transform(vertex);
+                            minX = Math.Min(minX, local.X);
+                            maxX = Math.Max(maxX, local.X);
+                            any = true;
+                        }
+                    }
+                }
+
+                if (any)
+                {
+                    info.LocalMinX = minX;
+                    info.LocalMaxX = maxX;
+                    info.HasLocalBounds = true;
+                }
+            }
+            catch (Exception)
+            {
+                info.HasLocalBounds = false;
+            }
+        }
+
+        private static double SmallestExtent(Point min, Point max)
+        {
+            if (min == null || max == null)
+                return 0;
+            return Math.Min(Math.Abs(max.X - min.X), Math.Min(Math.Abs(max.Y - min.Y), Math.Abs(max.Z - min.Z)));
         }
 
         private static void AddProjectedBox(TSD.View view, Point min, Point max, List<XY> points)

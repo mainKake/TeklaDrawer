@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 
 namespace TeklaDrawer.Core.Tests
@@ -147,6 +148,16 @@ namespace TeklaDrawer.Core.Tests
             {
                 if (part.IsMain)
                     part.Bounds = new Bounds2(0, 0, 1800, 200);
+                else if (part.Bounds.Valid && part.Bounds.Right > 1800)
+                    part.Bounds = new Bounds2(Math.Min(part.Bounds.Left, 1775), part.Bounds.Bottom, 1800, part.Bounds.Top);
+            }
+            foreach (var bolt in beam.Bolts)
+            {
+                for (int i = 0; i < bolt.Centers.Count; i++)
+                {
+                    if (bolt.Centers[i].X > 1800)
+                        bolt.Centers[i] = new XY(1788, bolt.Centers[i].Y);
+                }
             }
             return beam;
         }
@@ -163,6 +174,8 @@ namespace TeklaDrawer.Core.Tests
             {
                 if (part.IsMain)
                     part.Bounds = new Bounds2(0, 0, 1800, 600);
+                else if (part.Bounds.Valid && part.Bounds.Right > 1800)
+                    part.Bounds = new Bounds2(Math.Min(part.Bounds.Left, 1775), part.Bounds.Bottom, 1800, Math.Min(part.Bounds.Top, 600));
             }
             return beam;
         }
@@ -177,6 +190,10 @@ namespace TeklaDrawer.Core.Tests
             {
                 if (part.IsMain)
                     part.Bounds = new Bounds2(0, 0, 18000, 200);
+                else if (part.Bounds.Valid && part.Bounds.Right > 4254)
+                    part.Bounds = new Bounds2(part.Bounds.Left, part.Bounds.Bottom, 18000, part.Bounds.Top);
+                else if (part.IsPlate && part.Bounds.Left > 4000)
+                    part.Bounds = new Bounds2(17975, part.Bounds.Bottom, 18000, part.Bounds.Top);
             }
             return beam;
         }
