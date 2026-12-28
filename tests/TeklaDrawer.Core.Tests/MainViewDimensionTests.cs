@@ -162,6 +162,75 @@ namespace TeklaDrawer.Core.Tests
             AssertIntegerDimensions(front);
         }
 
+        [Theory]
+        [InlineData(-191.5, 191.5, 383)]
+        [InlineData(-37.5, 37.5, 75)]
+        public void SymmetricHalfMillimetreHeight_KeepsRoundedSpan(double bottom, double top, double expected)
+        {
+            var beam = BaseBeam("half-mm", 1000, top - bottom, 75);
+            beam.Parts[0].Bounds = new Bounds2(0, bottom, 1000, top);
+            Finish(beam);
+
+            var front = new DrawingPlanner().PlanBeam(beam).Views.Single(v => v.Role == "Front");
+            Assert.Equal(expected, Span(front, "A", Axis.Y), 1);
+            Assert.NotEqual(expected + 1, Span(front, "A", Axis.Y), 1);
+            AssertIntegerDimensions(front);
+        }
+
+        [Fact]
+        public void ShiftedFractionalLength_RoundsTheSpanNotBothEndsOutward()
+        {
+            var beam = BaseBeam("в-5", 3294.31, 200, 100);
+            beam.Parts[0].Bounds = new Bounds2(12.4, 0, 3306.71, 200);
+            Finish(beam);
+
+            var front = new DrawingPlanner().PlanBeam(beam).Views.Single(v => v.Role == "Front");
+            Assert.Equal(3294, Span(front, "A", Axis.X), 1);
+            Assert.Equal(9570, Span(new DrawingPlanner().PlanBeam(N4Beam()).Views.Single(v => v.Role == "Front"), "A", Axis.X), 1);
+            AssertIntegerDimensions(front);
+        }
+
+        [Fact]
+        public void DistinctHolePatternsOnTheSameHalf_GetSteppedVerticalOffsets()
+        {
+            var beam = N1Beam();
+            beam.Bolts.Clear();
+            beam.Bolts.Add(WebHoles(601, 80));
+            var second = WebHoles(602, 200);
+            second.Centers.Clear();
+            second.Centers.Add(new XY(200, 140));
+            second.Centers.Add(new XY(200, 250));
+            second.Count = 2;
+            var third = WebHoles(603, 320);
+            third.Centers.Clear();
+            third.Centers.Add(new XY(320, 100));
+            third.Centers.Add(new XY(320, 290));
+            third.Count = 2;
+            beam.Bolts.Add(second);
+            beam.Bolts.Add(third);
+            beam.Front.Bolts = beam.Bolts;
+
+            var front = new DrawingPlanner().PlanBeam(beam).Views.Single(v => v.Role == "Front");
+            var offsets = front.Dimensions
+                .Where(d => d.Axis == Axis.Y && d.Tier == "C")
+                .Select(d => d.Offset)
+                .OrderBy(o => o)
+                .ToArray();
+            Assert.Equal(new[] { -32.0, -22.0, -12.0 }, offsets);
+        }
+
+        [Fact]
+        public void RoundStations_CollapsesAdjacentValuesThatRoundToTheSameInteger()
+        {
+            var collapsed = DimensionGeometry.RoundStations(new[] { 9.6, 10.0, 18.2 });
+            Assert.Equal(new[] { 10.0, 19.0 }, collapsed);
+            Assert.DoesNotContain(0.0, StepsOfStations(collapsed));
+
+            var nearby = DimensionGeometry.RoundStations(new[] { 9.6, 10.4, 18.2 });
+            Assert.Equal(nearby.Distinct().Count(), nearby.Count);
+            Assert.DoesNotContain(0.0, StepsOfStations(nearby));
+        }
+
         private static BeamAssembly N1Beam()
         {
             var beam = BaseBeam("н-1", 4340, 390, 300);
@@ -337,6 +406,14 @@ namespace TeklaDrawer.Core.Tests
                 double b = row.Axis == Axis.X ? ordered[i + 1].X : ordered[i + 1].Y;
                 steps.Add(Math.Round(Math.Abs(b - a), 3));
             }
+            return steps.ToArray();
+        }
+
+        private static double[] StepsOfStations(IList<double> stations)
+        {
+            var steps = new List<double>();
+            for (int i = 0; i < stations.Count - 1; i++)
+                steps.Add(stations[i + 1] - stations[i]);
             return steps.ToArray();
         }
 

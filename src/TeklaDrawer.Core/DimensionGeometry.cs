@@ -91,11 +91,24 @@ namespace TeklaDrawer
 
         public static List<double> RoundStations(IEnumerable<double> stations)
         {
-            var rounded = new List<double>();
+            var raw = new List<double>();
             if (stations == null)
-                return rounded;
+                return raw;
             foreach (var station in stations)
-                rounded.Add(RoundMm(station));
+                raw.Add(station);
+            if (raw.Count == 0)
+                return raw;
+
+            raw.Sort();
+            double rawMin = raw[0];
+            double roundedMin = RoundMm(rawMin);
+            var rounded = new List<double>();
+            foreach (var station in raw)
+            {
+                double value = roundedMin + RoundMm(station - rawMin);
+                if (rounded.Count == 0 || rounded[rounded.Count - 1] != value)
+                    rounded.Add(value);
+            }
             return rounded;
         }
 

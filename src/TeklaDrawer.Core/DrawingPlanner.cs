@@ -494,10 +494,8 @@ namespace TeklaDrawer
             double featureTol = FeatureTolerance(rules);
             double y = mainBounds.Valid ? mainBounds.Bottom : (view.ModelBounds.Valid ? view.ModelBounds.Bottom : 0);
             double top = mainBounds.Valid ? mainBounds.Top : (view.ModelBounds.Valid ? view.ModelBounds.Top : beam.Height);
-            double left = DimensionGeometry.RoundMm(view.ModelBounds.Valid ? view.ModelBounds.Left : 0);
-            double right = DimensionGeometry.RoundMm(view.ModelBounds.Valid ? view.ModelBounds.Right : left + beam.Length);
-            y = DimensionGeometry.RoundMm(y);
-            top = DimensionGeometry.RoundMm(top);
+            double left = view.ModelBounds.Valid ? view.ModelBounds.Left : 0;
+            double right = view.ModelBounds.Valid ? view.ModelBounds.Right : left + beam.Length;
 
             view.Dimensions.Add(Chain(Axis.X, new[] { left, right }, 32, "A", "Front", WebSide.Unknown, ReferenceKind.Face, y));
             view.Dimensions.Add(Chain(Axis.Y, new[] { y, top }, -18, "A", "Front", WebSide.Unknown, ReferenceKind.Face, left));
@@ -507,7 +505,7 @@ namespace TeklaDrawer
             {
                 var tierB = new List<double> { left, right };
                 tierB.AddRange(webHoleStations);
-                tierB = DimensionGeometry.UniqueSorted(DimensionGeometry.RoundStations(tierB), featureTol);
+                tierB = DimensionGeometry.RoundStations(tierB);
                 if (tierB.Count >= 2)
                 {
                     view.Dimensions.Add(Chain(
@@ -1181,7 +1179,7 @@ namespace TeklaDrawer
                 {
                     if (center.Y < bottom - tol || center.Y > top + tol)
                         continue;
-                    ys.Add(DimensionGeometry.RoundMm(center.Y));
+                    ys.Add(center.Y);
                 }
                 ys = DimensionGeometry.UniqueSorted(ys, tol);
                 if (ys.Count == 0)
@@ -1226,6 +1224,8 @@ namespace TeklaDrawer
             }
 
             var emitted = new List<List<double>>();
+            int leftCount = 0;
+            int rightCount = 0;
             foreach (var cluster in clusters.OrderBy(c => c.X))
             {
                 bool already = false;
@@ -1241,7 +1241,8 @@ namespace TeklaDrawer
                     continue;
 
                 bool atLeft = Math.Abs(cluster.X - left) <= Math.Abs(cluster.X - right);
-                AddVerticalChain(view, cluster.Ys, bottom, top, atLeft ? left : right, atLeft ? -12 : 12, tol);
+                double offset = atLeft ? -12 - 10 * leftCount++ : 12 + 10 * rightCount++;
+                AddVerticalChain(view, cluster.Ys, bottom, top, atLeft ? left : right, offset, tol);
                 emitted.Add(cluster.Ys);
             }
         }
@@ -1257,7 +1258,7 @@ namespace TeklaDrawer
         {
             var stations = new List<double> { bottom, top };
             stations.AddRange(ys);
-            stations = DimensionGeometry.UniqueSorted(DimensionGeometry.RoundStations(stations), tol);
+            stations = DimensionGeometry.RoundStations(stations);
             if (stations.Count < 2)
                 return;
 
