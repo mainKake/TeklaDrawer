@@ -143,12 +143,10 @@ namespace TeklaDrawer.Core.Tests
             Assert.All(sections, v => Assert.False(v.Shortening.Applied));
         }
 
-        [Theory]
-        [InlineData("p4.json")]
-        [InlineData("g9.json")]
-        public void Planner_P4AndG9_KeepScale10WithoutShorteningWhenViewFits(string file)
+        [Fact]
+        public void Planner_P4_KeepsScale10WithoutShorteningWhenViewFits()
         {
-            var beam = Load(file);
+            var beam = Load("p4.json");
             var plan = DrawingPlanner.PlanBeam(beam, RulesFor(beam));
 
             Assert.Equal("1:10", plan.Scale.Label);
@@ -157,6 +155,19 @@ namespace TeklaDrawer.Core.Tests
             Assert.NotNull(plan.Shortening);
             Assert.False(plan.Shortening.Applied);
             Assert.False(plan.Shortening.CutParts);
+        }
+
+        [Fact]
+        public void Planner_G9_KeepsScale10AndShortensWhenTablesLeaveTooLittleWidth()
+        {
+            var beam = Load("g9.json");
+            var plan = DrawingPlanner.PlanBeam(beam, RulesFor(beam));
+
+            Assert.Equal("1:10", plan.Scale.Label);
+            Assert.Equal("A3", plan.SheetFormat);
+            Assert.True(plan.ShorteningApplied);
+            Assert.True(plan.Shortening.Applied);
+            Assert.True(plan.Shortening.CutParts);
         }
 
         [Fact]

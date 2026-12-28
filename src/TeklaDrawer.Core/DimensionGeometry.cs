@@ -63,6 +63,11 @@ namespace TeklaDrawer
 
         public static List<XY> ChainPoints(Axis axis, IEnumerable<double> stations)
         {
+            return ChainPoints(axis, stations, 0);
+        }
+
+        public static List<XY> ChainPoints(Axis axis, IEnumerable<double> stations, double face)
+        {
             var points = new List<XY>();
             if (stations == null)
                 return points;
@@ -72,11 +77,31 @@ namespace TeklaDrawer
             foreach (var station in ordered)
             {
                 if (axis == Axis.X)
-                    points.Add(new XY(station, 0));
+                    points.Add(new XY(station, face));
                 else
-                    points.Add(new XY(0, station));
+                    points.Add(new XY(face, station));
             }
             return points;
+        }
+
+        public static bool PointsNearBounds(DimensionRow row, Bounds2 bounds, double neighbourhoodMm)
+        {
+            if (row == null || row.Points == null || row.Points.Count == 0)
+                return false;
+            if (!bounds.Valid)
+                return true;
+
+            double pad = neighbourhoodMm > 0 ? neighbourhoodMm : 1.0;
+            foreach (var point in row.Points)
+            {
+                if (!point.IsValid)
+                    return false;
+                if (point.X < bounds.Left - pad || point.X > bounds.Right + pad)
+                    return false;
+                if (point.Y < bounds.Bottom - pad || point.Y > bounds.Top + pad)
+                    return false;
+            }
+            return true;
         }
 
         public static List<double> UniqueSorted(IEnumerable<double> values, double tolerance)

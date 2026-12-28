@@ -141,6 +141,8 @@ namespace TeklaDrawer
         public string Signature;
         public string Label;
         public WebSide Side;
+        public double SheetX;
+        public double SheetY;
     }
 
     public sealed class HoleMark
@@ -149,6 +151,8 @@ namespace TeklaDrawer
         public double Diameter;
         public string Text;
         public XY Location;
+        public XY LeaderStart;
+        public XY Insertion;
         public int BoltId;
     }
 
@@ -184,6 +188,8 @@ namespace TeklaDrawer
         public List<SectionRequest> Sections = new List<SectionRequest>();
         public List<HoleMark> HoleMarks = new List<HoleMark>();
         public ViewShortening Shortening;
+        public ViewPlacement Placement;
+        public double ScaleDenominator;
     }
 
     public sealed class DrawingPlan
@@ -199,6 +205,10 @@ namespace TeklaDrawer
         public bool ShorteningApplied;
         public ViewShortening Shortening;
         public string RulesName;
+        public SheetRect FreeArea;
+        public double SheetWidthMm;
+        public double SheetHeightMm;
+        public bool ViewsInsideFreeArea;
     }
 
     public sealed class BeamAssembly

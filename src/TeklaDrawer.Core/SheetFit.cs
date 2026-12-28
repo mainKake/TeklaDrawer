@@ -13,15 +13,21 @@ namespace TeklaDrawer
         public double MarginTopMm;
         public double MarginBottomMm;
         public double TitleBlockHeightMm;
+        public double RightReserveMm;
+        public double BottomReserveMm;
 
         public double UsableWidthMm
         {
-            get { return WidthMm - MarginLeftMm - MarginRightMm; }
+            get { return WidthMm - MarginLeftMm - MarginRightMm - RightReserveMm; }
         }
 
         public double UsableHeightMm
         {
-            get { return HeightMm - MarginTopMm - MarginBottomMm - TitleBlockHeightMm; }
+            get
+            {
+                double bottom = BottomReserveMm > TitleBlockHeightMm ? BottomReserveMm : TitleBlockHeightMm;
+                return HeightMm - MarginTopMm - MarginBottomMm - bottom;
+            }
         }
 
         public static readonly string[] SizeSeries = { "A4", "A3", "A2", "A1", "A0" };
@@ -70,6 +76,8 @@ namespace TeklaDrawer
             sheet.MarginTopMm = 5;
             sheet.MarginBottomMm = 5;
             sheet.TitleBlockHeightMm = 55;
+            sheet.RightReserveMm = landscape ? 185 : 40;
+            sheet.BottomReserveMm = 70;
             return sheet;
         }
     }

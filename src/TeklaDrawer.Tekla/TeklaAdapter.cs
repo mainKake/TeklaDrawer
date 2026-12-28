@@ -213,20 +213,9 @@ namespace TeklaDrawer.Tekla
             if (view == null)
                 throw new ArgumentException("teklaView must be a Tekla.Structures.Drawing.View.", "teklaView");
 
-            if (scale != null && scale.Denominator > 0)
-                view.Attributes.Scale = scale.Denominator;
-
-            var shortening = plan != null ? plan.Shortening : null;
-            bool cut = shortening != null && shortening.Applied;
-            view.Attributes.Shortening.CutParts = cut;
-            view.Attributes.Shortening.CutSkewParts = false;
-            view.Attributes.Shortening.Offset = 1.0;
-            view.Attributes.Shortening.CutPartType = cut
-                ? View.ShorteningCutPartType.BothDirections
-                : view.Attributes.Shortening.CutPartType;
-            if (cut && shortening.MinimumLength > 0)
-                view.Attributes.Shortening.MinimumLength = shortening.MinimumLength;
-
+            ApplyScaleAndShortening(view, plan, scale);
+            if (plan != null && plan.Placement != null)
+                PlaceViewOnSheet(view, plan.Placement);
             view.Modify();
         }
 
@@ -253,6 +242,7 @@ namespace TeklaDrawer.Tekla
 
             var attributes = LoadDimensionAttributes(drawingView, row.AttributeFile);
             attributes.DimensionType = DimensionSetBaseAttributes.DimensionTypes.Relative;
+            ApplyGostFont(attributes, ResolveDrawingFont(drawingView.GetDrawing()));
 
             var handler = new StraightDimensionSetHandler();
             handler.CreateDimensionSet(drawingView, points, direction, Math.Abs(row.Offset), attributes);
@@ -269,11 +259,29 @@ namespace TeklaDrawer.Tekla
             TSD.Bolt drawingBolt = FindDrawingBolt(view, mark.BoltId);
             if (drawingBolt == null)
                 return;
+            if (HasBoltMark(view, mark.BoltId))
+                return;
 
             var drawingMark = new Mark(drawingBolt);
+            LoadStandardMarkAttributes(drawingMark, drawingBolt);
+            var font = CreateGostFont(ResolveDrawingFont(view.GetDrawing()));
+            var diameterSymbol = FindDiameterSymbol(drawingMark.Attributes.Content);
             drawingMark.Attributes.Content.Clear();
-            drawingMark.Attributes.Content.Add(new TextElement(mark.Text ?? string.Empty));
-            drawingMark.InsertionPoint = new Point(mark.Location.X, mark.Location.Y, 0);
+            drawingMark.Attributes.Content.Add(new TextElement(
+                mark.Count.ToString(System.Globalization.CultureInfo.InvariantCulture) + " отв. ",
+                font));
+            if (diameterSymbol != null)
+                drawingMark.Attributes.Content.Add(diameterSymbol);
+            else
+                drawingMark.Attributes.Content.Add(new TextElement(DrawingFonts.DiameterSignText, font));
+            drawingMark.Attributes.Content.Add(new TextElement(
+                DrawingFonts.FormatDiameter(mark.Diameter),
+                font));
+
+            XY leader = mark.LeaderStart.IsValid ? mark.LeaderStart : mark.Location;
+            XY insertion = mark.Insertion.IsValid ? mark.Insertion : mark.Location;
+            drawingMark.Placing = new LeaderLinePlacing(new Point(leader.X, leader.Y, 0));
+            drawingMark.InsertionPoint = new Point(insertion.X, insertion.Y, 0);
             drawingMark.Insert();
         }
 
@@ -295,7 +303,7 @@ namespace TeklaDrawer.Tekla
 
             var start = new Point(x, minY, 0);
             var end = new Point(x, maxY, 0);
-            var insertion = new Point(x, minY - 80, 0);
+            var insertion = new Point(section.SheetX, section.SheetY, 0);
 
             var attributes = new SectionMark.SectionMarkAttributes();
             attributes.LoadAttributes("standard");
@@ -318,6 +326,12 @@ namespace TeklaDrawer.Tekla
             {
                 throw new InvalidOperationException("Tekla Structures 2020 failed to create the section view.");
             }
+
+            _createdSections.Add(new CreatedSection
+            {
+                Request = section,
+                View = sectionView
+            });
         }
 
         public void Commit()
@@ -351,6 +365,11 @@ namespace TeklaDrawer.Tekla
 
         public void ApplyPlan(TSD.Drawing drawing, TSD.View view, DrawingPlan plan, DrawingRules rules)
         {
+            ApplyPlan(drawing, view, plan, rules, true);
+        }
+
+        public void ApplyPlan(TSD.Drawing drawing, TSD.View view, DrawingPlan plan, DrawingRules rules, bool rebuildTemplateContent)
+        {
             if (drawing == null)
                 throw new ArgumentNullException("drawing");
             if (view == null)
@@ -359,18 +378,44 @@ namespace TeklaDrawer.Tekla
                 throw new ArgumentNullException("plan");
             rules = rules ?? DrawingRules.DefaultBeamV1();
 
+            _resolvedFont = null;
+            _createdSections.Clear();
+            ResolveDrawingFont(drawing);
+            ApplySheetSize(drawing, plan);
+            if (rebuildTemplateContent)
+                ClearRebuildableContent(drawing, view);
+
+            var longitudinal = FindLongitudinalView(drawing, view);
+
             using (var uow = new UnitOfWork(this, this))
             {
-                var frontPlan = plan.Views.Find(v => v.Role == "Front") ?? (plan.Views.Count > 0 ? plan.Views[0] : null);
+                var frontPlan = FindViewPlan(plan, "Front") ?? (plan.Views.Count > 0 ? plan.Views[0] : null);
                 uow.Writer.ApplyViewPlan(view, frontPlan, plan.Scale);
-                foreach (var row in plan.Dimensions)
-                    uow.Writer.CreateDimension(view, row);
-                foreach (var mark in plan.HoleMarks)
-                    uow.Writer.CreateHoleMark(view, mark);
-                foreach (var section in plan.Sections)
+                if (frontPlan != null)
+                {
+                    foreach (var row in frontPlan.Dimensions)
+                        uow.Writer.CreateDimension(view, row);
+                    foreach (var mark in frontPlan.HoleMarks)
+                        uow.Writer.CreateHoleMark(view, mark);
+                }
+
+                var longitudinalPlan = FindViewPlan(plan, "Longitudinal");
+                if (longitudinal != null && longitudinalPlan != null)
+                {
+                    uow.Writer.ApplyViewPlan(longitudinal, longitudinalPlan, plan.Scale);
+                    foreach (var row in longitudinalPlan.Dimensions)
+                        uow.Writer.CreateDimension(longitudinal, row);
+                    foreach (var mark in longitudinalPlan.HoleMarks)
+                        uow.Writer.CreateHoleMark(longitudinal, mark);
+                }
+
+                foreach (var section in UniqueSections(plan.Sections))
                     uow.Writer.CreateSection(drawing, view, section, rules.SectionDepthMm);
                 uow.Commit();
             }
+
+            AnnotateCreatedSections(plan, rules);
+            drawing.CommitChanges();
 
             try
             {
@@ -444,7 +489,7 @@ namespace TeklaDrawer.Tekla
                 outcome.SectionCount = plan.Sections != null ? plan.Sections.Count : 0;
                 outcome.HoleMarkCount = plan.HoleMarks != null ? plan.HoleMarks.Count : 0;
 
-                ApplyPlan(drawing, frontView, plan, rules);
+                ApplyPlan(drawing, frontView, plan, rules, true);
                 outcome.Success = true;
                 return outcome;
             }
@@ -718,7 +763,7 @@ namespace TeklaDrawer.Tekla
 
             info.Points = DimensionGeometry.OrderAlongAxis(info.Points, Axis.X);
             info.Bounds = BoundsOf(info.Points);
-            info.Side = InferSide(info.Bounds);
+            info.Side = info.IsMain ? WebSide.Center : WebSide.Unknown;
             info.Thickness = Math.Abs(max.Z - min.Z);
             return info;
         }
@@ -747,14 +792,7 @@ namespace TeklaDrawer.Tekla
 
             info.Centers = DimensionGeometry.OrderAlongAxis(info.Centers, Axis.X);
             info.Count = info.Centers.Count;
-            if (info.Centers.Count > 0)
-            {
-                double avgY = 0;
-                foreach (var c in info.Centers) avgY += c.Y;
-                avgY /= info.Centers.Count;
-                info.Side = avgY >= 0 ? WebSide.Near : WebSide.Far;
-            }
-
+            info.Side = WebSide.Unknown;
             return info;
         }
 
@@ -886,9 +924,7 @@ namespace TeklaDrawer.Tekla
 
         private static XY ToView(TSD.View view, Point modelPoint)
         {
-            var display = view.DisplayCoordinateSystem;
-            var viewCs = view.ViewCoordinateSystem;
-            var matrix = MatrixFactory.ByCoordinateSystems(display, viewCs);
+            var matrix = MatrixFactory.ToCoordinateSystem(view.DisplayCoordinateSystem);
             var transformed = matrix.Transform(modelPoint);
             return new XY(transformed.X, transformed.Y);
         }
@@ -918,15 +954,6 @@ namespace TeklaDrawer.Tekla
             return new Bounds2(minX, minY, maxX, maxY);
         }
 
-        private static WebSide InferSide(Bounds2 bounds)
-        {
-            if (!bounds.Valid)
-                return WebSide.Unknown;
-            if (Math.Abs(bounds.CenterY) <= 1.0)
-                return WebSide.Center;
-            return bounds.CenterY > 0 ? WebSide.Near : WebSide.Far;
-        }
-
         private static void Expand(ref Point min, ref Point max, Bounds2 bounds, ref bool any)
         {
             if (!any)
@@ -941,6 +968,430 @@ namespace TeklaDrawer.Tekla
             min.Y = Math.Min(min.Y, bounds.Bottom);
             max.X = Math.Max(max.X, bounds.Right);
             max.Y = Math.Max(max.Y, bounds.Top);
+        }
+
+        private static ViewPlan FindViewPlan(DrawingPlan plan, string role)
+        {
+            if (plan == null || plan.Views == null)
+                return null;
+            return plan.Views.Find(v => v != null && string.Equals(v.Role, role, StringComparison.OrdinalIgnoreCase));
+        }
+
+        private TSD.View FindLongitudinalView(TSD.Drawing drawing, TSD.View frontView)
+        {
+            if (drawing == null)
+                return null;
+
+            TSD.View top = null;
+            var views = drawing.GetSheet().GetAllViews();
+            while (views.MoveNext())
+            {
+                var view = views.Current as TSD.View;
+                if (view == null || view == frontView)
+                    continue;
+                if (view.ViewType == TSD.View.ViewTypes.TopView)
+                    return view;
+                if (top == null && ClassifyViewRole(view) == "Longitudinal")
+                    top = view;
+            }
+
+            return top;
+        }
+
+        private static void ApplyScaleAndShortening(TSD.View view, ViewPlan plan, ScaleChoice scale)
+        {
+            double denominator = 0;
+            if (scale != null && scale.Denominator > 0)
+                denominator = scale.Denominator;
+            else if (plan != null && plan.ScaleDenominator > 0)
+                denominator = plan.ScaleDenominator;
+
+            if (denominator > 0)
+                view.Attributes.Scale = denominator;
+
+            var shortening = plan != null ? plan.Shortening : null;
+            bool cut = shortening != null && shortening.Applied;
+            view.Attributes.Shortening.CutParts = cut;
+            view.Attributes.Shortening.CutSkewParts = false;
+            view.Attributes.Shortening.Offset = 1.0;
+            view.Attributes.Shortening.CutPartType = cut
+                ? View.ShorteningCutPartType.BothDirections
+                : view.Attributes.Shortening.CutPartType;
+            if (cut && shortening.MinimumLength > 0)
+                view.Attributes.Shortening.MinimumLength = shortening.MinimumLength;
+        }
+
+        private static void PlaceViewOnSheet(TSD.View view, ViewPlacement placement)
+        {
+            if (view == null || placement == null)
+                return;
+            view.Origin = new Point(placement.OriginX, placement.OriginY, 0);
+        }
+
+        private void ApplySheetSize(TSD.Drawing drawing, DrawingPlan plan)
+        {
+            if (drawing == null || plan == null)
+                return;
+
+            try
+            {
+                var sheet = SheetFormat.Parse(plan.SheetFormat, true);
+                if (drawing.Layout != null && drawing.Layout.SheetSize != null)
+                {
+                    bool sameSize =
+                        Math.Abs(drawing.Layout.SheetSize.Width - sheet.WidthMm) < 0.5 &&
+                        Math.Abs(drawing.Layout.SheetSize.Height - sheet.HeightMm) < 0.5;
+                    if (!sameSize)
+                    {
+                        drawing.Layout.SheetSize.Width = sheet.WidthMm;
+                        drawing.Layout.SheetSize.Height = sheet.HeightMm;
+                        drawing.Modify();
+                    }
+                }
+            }
+            catch (Exception)
+            {
+            }
+        }
+
+        private void AnnotateCreatedSections(DrawingPlan plan, DrawingRules rules)
+        {
+            if (plan == null || plan.Scale == null)
+                return;
+
+            foreach (var created in _createdSections)
+            {
+                if (created == null || created.View == null || created.Request == null)
+                    continue;
+
+                var sectionPlan = FindSectionPlan(plan, created.Request);
+                created.View.Attributes.Scale = plan.Scale.Denominator;
+                if (sectionPlan != null && sectionPlan.Placement != null)
+                    PlaceViewOnSheet(created.View, sectionPlan.Placement);
+                created.View.Modify();
+
+                if (sectionPlan == null)
+                    continue;
+
+                foreach (var row in sectionPlan.Dimensions)
+                    CreateDimension(created.View, row);
+                if (rules.IncludeHoleMarks)
+                {
+                    foreach (var mark in sectionPlan.HoleMarks)
+                        CreateHoleMark(created.View, mark);
+                }
+            }
+        }
+
+        private static ViewPlan FindSectionPlan(DrawingPlan plan, SectionRequest request)
+        {
+            if (plan == null || plan.Views == null || request == null)
+                return null;
+
+            foreach (var view in plan.Views)
+            {
+                if (view == null || view.Sections == null)
+                    continue;
+                if (!string.Equals(view.Role, "Section", StringComparison.OrdinalIgnoreCase))
+                    continue;
+                foreach (var section in view.Sections)
+                {
+                    if (section == null)
+                        continue;
+                    if (!string.IsNullOrEmpty(request.Signature) &&
+                        string.Equals(section.Signature, request.Signature, StringComparison.Ordinal))
+                        return view;
+                    if (Math.Abs(section.Position - request.Position) <= 1.0)
+                        return view;
+                }
+            }
+
+            return null;
+        }
+
+        private static List<SectionRequest> UniqueSections(List<SectionRequest> sections)
+        {
+            var unique = new List<SectionRequest>();
+            if (sections == null)
+                return unique;
+
+            foreach (var section in sections)
+            {
+                if (section == null)
+                    continue;
+                bool duplicate = false;
+                foreach (var existing in unique)
+                {
+                    if (!string.IsNullOrEmpty(section.Signature) &&
+                        string.Equals(existing.Signature, section.Signature, StringComparison.Ordinal))
+                    {
+                        duplicate = true;
+                        break;
+                    }
+                    if (Math.Abs(existing.Position - section.Position) <= 1.0)
+                    {
+                        duplicate = true;
+                        break;
+                    }
+                }
+                if (!duplicate)
+                    unique.Add(section);
+            }
+
+            return unique;
+        }
+
+        private static bool HasBoltMark(TSD.View view, int boltId)
+        {
+            if (view == null || boltId == 0)
+                return false;
+
+            var marks = view.GetAllObjects(typeof(TSD.Mark));
+            while (marks.MoveNext())
+            {
+                var mark = marks.Current as TSD.Mark;
+                if (mark == null)
+                    continue;
+                try
+                {
+                    mark.Select();
+                    var related = mark.GetRelatedObjects();
+                    while (related.MoveNext())
+                    {
+                        var bolt = related.Current as TSD.Bolt;
+                        if (bolt != null && bolt.ModelIdentifier != null && bolt.ModelIdentifier.ID == boltId)
+                            return true;
+                    }
+                }
+                catch (Exception)
+                {
+                }
+            }
+
+            return false;
+        }
+
+        private void ClearRebuildableContent(TSD.Drawing drawing, TSD.View frontView)
+        {
+            if (drawing == null)
+                return;
+
+            var views = new List<TSD.View>();
+            var enumerator = drawing.GetSheet().GetAllViews();
+            while (enumerator.MoveNext())
+            {
+                var view = enumerator.Current as TSD.View;
+                if (view != null)
+                    views.Add(view);
+            }
+
+            var longitudinal = FindLongitudinalView(drawing, frontView);
+            foreach (var view in views)
+            {
+                DeleteViewAnnotations(view);
+                bool keep = view == frontView || view == longitudinal
+                    || view.ViewType == TSD.View.ViewTypes.FrontView
+                    || view.ViewType == TSD.View.ViewTypes.TopView;
+                if (!keep)
+                {
+                    try { view.Delete(); }
+                    catch (Exception) { }
+                }
+            }
+
+            try { drawing.CommitChanges(); }
+            catch (Exception) { }
+        }
+
+        private static void DeleteViewAnnotations(TSD.View view)
+        {
+            if (view == null)
+                return;
+
+            DeleteObjectsOfType(view, typeof(StraightDimensionSet));
+            DeleteObjectsOfType(view, typeof(TSD.Mark));
+            DeleteObjectsOfType(view, typeof(TSD.SectionMark));
+        }
+
+        private static void DeleteObjectsOfType(TSD.View view, Type type)
+        {
+            var doomed = new List<TSD.DrawingObject>();
+            var objects = view.GetAllObjects(type);
+            while (objects.MoveNext())
+            {
+                var obj = objects.Current as TSD.DrawingObject;
+                if (obj != null)
+                    doomed.Add(obj);
+            }
+
+            foreach (var obj in doomed)
+            {
+                try { obj.Delete(); }
+                catch (Exception) { }
+            }
+        }
+
+        private string _resolvedFont;
+        private readonly List<CreatedSection> _createdSections = new List<CreatedSection>();
+
+        private sealed class CreatedSection
+        {
+            public SectionRequest Request;
+            public TSD.View View;
+        }
+
+        private string ResolveDrawingFont(TSD.Drawing drawing)
+        {
+            if (!string.IsNullOrEmpty(_resolvedFont))
+                return _resolvedFont;
+
+            string inherited = ReadInheritedFont(drawing);
+            _resolvedFont = DrawingFonts.Resolve(inherited);
+            return _resolvedFont;
+        }
+
+        private static string ReadInheritedFont(TSD.Drawing drawing)
+        {
+            if (drawing == null)
+                return null;
+
+            try
+            {
+                var views = drawing.GetSheet().GetAllViews();
+                while (views.MoveNext())
+                {
+                    var view = views.Current as TSD.View;
+                    if (view == null)
+                        continue;
+
+                    var dimensions = view.GetAllObjects(typeof(StraightDimensionSet));
+                    while (dimensions.MoveNext())
+                    {
+                        var set = dimensions.Current as StraightDimensionSet;
+                        if (set == null)
+                            continue;
+                        try
+                        {
+                            set.Select();
+                            string name = set.Attributes != null && set.Attributes.Text != null && set.Attributes.Text.Font != null
+                                ? set.Attributes.Text.Font.Name
+                                : null;
+                            if (DrawingFonts.IsGostFont(name))
+                                return name;
+                        }
+                        catch (Exception)
+                        {
+                        }
+                    }
+
+                    var marks = view.GetAllObjects(typeof(TSD.Mark));
+                    while (marks.MoveNext())
+                    {
+                        var mark = marks.Current as TSD.Mark;
+                        if (mark == null)
+                            continue;
+                        try
+                        {
+                            mark.Select();
+                            string name = FindFontName(mark.Attributes != null ? mark.Attributes.Content : null);
+                            if (DrawingFonts.IsGostFont(name))
+                                return name;
+                        }
+                        catch (Exception)
+                        {
+                        }
+                    }
+                }
+            }
+            catch (Exception)
+            {
+            }
+
+            return null;
+        }
+
+        private static string FindFontName(ContainerElement content)
+        {
+            if (content == null)
+                return null;
+
+            foreach (var item in content)
+            {
+                var text = item as TextElement;
+                if (text != null && text.Font != null && !string.IsNullOrWhiteSpace(text.Font.Name))
+                    return text.Font.Name;
+                var nested = item as ContainerElement;
+                if (nested != null)
+                {
+                    string nestedName = FindFontName(nested);
+                    if (!string.IsNullOrEmpty(nestedName))
+                        return nestedName;
+                }
+            }
+
+            return null;
+        }
+
+        private static FontAttributes CreateGostFont(string fontName)
+        {
+            var font = new FontAttributes();
+            font.Name = DrawingFonts.Resolve(fontName);
+            font.Height = DrawingFonts.DefaultMarkHeightMm;
+            return font;
+        }
+
+        private static void ApplyGostFont(StraightDimensionSet.StraightDimensionSetAttributes attributes, string fontName)
+        {
+            if (attributes == null || attributes.Text == null || attributes.Text.Font == null)
+                return;
+            attributes.Text.Font.Name = DrawingFonts.Resolve(fontName);
+            if (attributes.Text.Font.Height <= 0)
+                attributes.Text.Font.Height = DrawingFonts.DefaultMarkHeightMm;
+        }
+
+        private static void LoadStandardMarkAttributes(TSD.Mark drawingMark, TSD.Bolt drawingBolt)
+        {
+            if (drawingMark == null)
+                return;
+
+            try
+            {
+                drawingMark.Attributes = new Mark.MarkAttributes(drawingBolt, "standard");
+                return;
+            }
+            catch (Exception)
+            {
+            }
+
+            try
+            {
+                drawingMark.Attributes.LoadAttributes("standard");
+            }
+            catch (Exception)
+            {
+            }
+        }
+
+        private static SymbolElement FindDiameterSymbol(ContainerElement content)
+        {
+            if (content == null)
+                return null;
+
+            foreach (var item in content)
+            {
+                var symbol = item as SymbolElement;
+                if (symbol != null)
+                    return symbol;
+                var nested = item as ContainerElement;
+                if (nested != null)
+                {
+                    var nestedSymbol = FindDiameterSymbol(nested);
+                    if (nestedSymbol != null)
+                        return nestedSymbol;
+                }
+            }
+
+            return null;
         }
     }
 }

@@ -65,12 +65,18 @@ namespace TeklaDrawer
             }
 
             Flatten(plan);
+            ApplyUniformScale(plan);
+            PlaceHoleMarks(plan);
+            SheetLayout.Apply(plan, rules);
 
             if (!rules.IncludeHoleMarks)
                 plan.HoleMarks.Clear();
 
             if (plan.Scale == null)
                 plan.Warnings.Add("Не удалось выбрать масштаб ГОСТ 2.302.");
+
+            if (!plan.ViewsInsideFreeArea)
+                plan.Warnings.Add("Компоновка видов не поместилась в свободную область листа.");
 
             return plan;
         }
@@ -473,10 +479,10 @@ namespace TeklaDrawer
             double left = view.ModelBounds.Valid ? view.ModelBounds.Left : 0;
             double right = view.ModelBounds.Valid ? Math.Max(view.ModelBounds.Right, left + beam.Length) : left + beam.Length;
 
-            var overall = Chain(Axis.X, new[] { left, right }, 28, "A", "Front", WebSide.Unknown, ReferenceKind.Face);
+            var overall = Chain(Axis.X, new[] { left, right }, 28, "A", "Front", WebSide.Unknown, ReferenceKind.Face, top);
             view.Dimensions.Add(overall);
 
-            var height = Chain(Axis.Y, new[] { y, top }, -18, "A", "Front", WebSide.Unknown, ReferenceKind.Face);
+            var height = Chain(Axis.Y, new[] { y, top }, -18, "A", "Front", WebSide.Unknown, ReferenceKind.Face, left);
             view.Dimensions.Add(height);
 
             var assemblyStations = CollectAssemblyStations(beam, rules.StationToleranceMm, left, right);
@@ -493,7 +499,8 @@ namespace TeklaDrawer
                     "C",
                     "Front",
                     WebSide.Unknown,
-                    ReferenceKind.Axis));
+                    ReferenceKind.Axis,
+                    top));
             }
 
             AddEndDetails(view, beam, left, right, y, top, rules);
@@ -517,8 +524,8 @@ namespace TeklaDrawer
             double bottom = view.ModelBounds.Valid ? view.ModelBounds.Bottom : 0;
             double top = view.ModelBounds.Valid ? view.ModelBounds.Top : beam.Height;
 
-            view.Dimensions.Add(Chain(Axis.X, new[] { left, right }, 28, "A", "Longitudinal", WebSide.Unknown, ReferenceKind.Face));
-            view.Dimensions.Add(Chain(Axis.Y, new[] { bottom, top }, -18, "A", "Longitudinal", WebSide.Unknown, ReferenceKind.Face));
+            view.Dimensions.Add(Chain(Axis.X, new[] { left, right }, 28, "A", "Longitudinal", WebSide.Unknown, ReferenceKind.Face, top));
+            view.Dimensions.Add(Chain(Axis.Y, new[] { bottom, top }, -18, "A", "Longitudinal", WebSide.Unknown, ReferenceKind.Face, left));
 
             var near = CollectSideStations(beam, WebSide.Near, rules.StationToleranceMm);
             var far = CollectSideStations(beam, WebSide.Far, rules.StationToleranceMm);
@@ -527,12 +534,12 @@ namespace TeklaDrawer
 
             if (near.Count >= 2)
             {
-                view.Dimensions.Add(Chain(Axis.X, near, 12, "C", "Longitudinal", WebSide.Near, ReferenceKind.Axis));
+                view.Dimensions.Add(Chain(Axis.X, near, 12, "C", "Longitudinal", WebSide.Near, ReferenceKind.Axis, top));
             }
 
             if (far.Count >= 2)
             {
-                view.Dimensions.Add(Chain(Axis.X, far, -12, "C", "Longitudinal", WebSide.Far, ReferenceKind.Axis));
+                view.Dimensions.Add(Chain(Axis.X, far, -12, "C", "Longitudinal", WebSide.Far, ReferenceKind.Axis, bottom));
             }
 
             var assembly = CollectAssemblyStations(beam, rules.StationToleranceMm, left, right);
@@ -604,7 +611,8 @@ namespace TeklaDrawer
                     "C",
                     "Section",
                     request.Side,
-                    ReferenceKind.Axis));
+                    ReferenceKind.Axis,
+                    0));
             }
 
             if (vertical.Count >= 2)
@@ -616,7 +624,8 @@ namespace TeklaDrawer
                     "C",
                     "Section",
                     request.Side,
-                    ReferenceKind.Face));
+                    ReferenceKind.Face,
+                    view.ModelBounds.Right));
             }
 
             if (channel)
@@ -628,7 +637,8 @@ namespace TeklaDrawer
                     "A",
                     "Section",
                     WebSide.Unknown,
-                    ReferenceKind.Face));
+                    ReferenceKind.Face,
+                    height));
             }
             else
             {
@@ -639,7 +649,8 @@ namespace TeklaDrawer
                     "A",
                     "Section",
                     WebSide.Unknown,
-                    ReferenceKind.Face));
+                    ReferenceKind.Face,
+                    height));
             }
 
             return view;
@@ -663,6 +674,7 @@ namespace TeklaDrawer
                 if (IsSameSpan(a, b, left, right, rules.StationToleranceMm))
                     continue;
 
+                double face = view.ModelBounds.Valid ? view.ModelBounds.Top : y;
                 view.Dimensions.Add(Chain(
                     Axis.X,
                     new[] { a, b },
@@ -670,7 +682,8 @@ namespace TeklaDrawer
                     "B",
                     view.Role,
                     WebSide.Unknown,
-                    ReferenceKind.Face));
+                    ReferenceKind.Face,
+                    face));
             }
         }
 
@@ -703,7 +716,8 @@ namespace TeklaDrawer
                     "B",
                     "Front",
                     part.Side,
-                    ReferenceKind.Face));
+                    ReferenceKind.Face,
+                    top));
             }
 
             foreach (var bolt in beam.Bolts)
@@ -720,7 +734,8 @@ namespace TeklaDrawer
                 var ys = UniqueSorted(bolt.Centers.Select(c => c.Y), rules.StationToleranceMm);
                 if (ys.Count >= 2)
                 {
-                    view.Dimensions.Add(Chain(Axis.Y, ys, atLeft(minX, left, right) ? -12 : 12, "C", "Front", bolt.Side, ReferenceKind.Axis));
+                    double faceX = atLeft(minX, left, right) ? left : right;
+                    view.Dimensions.Add(Chain(Axis.Y, ys, atLeft(minX, left, right) ? -12 : 12, "C", "Front", bolt.Side, ReferenceKind.Axis, faceX));
                 }
             }
         }
@@ -751,9 +766,13 @@ namespace TeklaDrawer
             mark.Count = count;
             mark.Diameter = diameter;
             mark.BoltId = bolt.Id;
-            mark.Text = count.ToString(CultureInfo.InvariantCulture) + " отв. Ø" + FormatDiameter(diameter);
+            mark.Text = DrawingFonts.FormatHoleMark(count, diameter);
             if (bolt.Centers != null && bolt.Centers.Count > 0)
+            {
                 mark.Location = bolt.Centers[0];
+                mark.LeaderStart = mark.Location;
+                mark.Insertion = mark.Location;
+            }
             return mark;
         }
 
@@ -774,7 +793,7 @@ namespace TeklaDrawer
         {
             var candidates = new List<SectionRequest>();
 
-            candidates.Add(MakeSection(beam.Length * 0.0 + FirstStation(beam), "Торец", 100, SignatureAt(beam, FirstStation(beam), rules), WebSide.Unknown));
+            candidates.Add(MakeSection(FirstStation(beam), "Торец", 100, SignatureAt(beam, FirstStation(beam), rules), WebSide.Unknown));
 
             foreach (var part in beam.Parts)
             {
@@ -794,19 +813,25 @@ namespace TeklaDrawer
                 candidates.Add(MakeSection(x, "Отверстия", 80, SignatureAt(beam, x, rules), bolt.Side));
             }
 
-            if (beam.Length > 0)
+            bool hasDetailSection = candidates.Exists(c => c != null && c.Score >= 60);
+            if (beam.Length > 0 && !hasDetailSection)
             {
-                double mid = beam.Length * 0.5;
+                double mid = (beam.Front != null && beam.Front.Bounds.Valid)
+                    ? beam.Front.Bounds.CenterX
+                    : beam.Length * 0.5;
                 candidates.Add(MakeSection(mid, "Профиль", 40, SignatureAt(beam, mid, rules), WebSide.Center));
             }
 
             var unique = new List<SectionRequest>();
             var seen = new HashSet<string>(StringComparer.Ordinal);
+            double positionTol = Math.Max(rules.StationToleranceMm * 8, 20);
             foreach (var candidate in candidates.OrderByDescending(c => c.Score).ThenBy(c => c.Position))
             {
                 if (string.IsNullOrEmpty(candidate.Signature))
                     continue;
                 if (!seen.Add(candidate.Signature))
+                    continue;
+                if (HasNearbySection(unique, candidate.Position, positionTol))
                     continue;
                 unique.Add(candidate);
             }
@@ -992,6 +1017,19 @@ namespace TeklaDrawer
             WebSide side,
             ReferenceKind reference)
         {
+            return Chain(axis, stations, offset, tier, viewRole, side, reference, 0);
+        }
+
+        private static DimensionRow Chain(
+            Axis axis,
+            IEnumerable<double> stations,
+            double offset,
+            string tier,
+            string viewRole,
+            WebSide side,
+            ReferenceKind reference,
+            double face)
+        {
             var row = new DimensionRow();
             row.Axis = axis;
             row.Offset = offset;
@@ -1002,8 +1040,45 @@ namespace TeklaDrawer
             row.Reference = reference;
             row.Style = DimensionStyle.Chain;
             row.AttributeFile = "standard";
-            row.Points.AddRange(DimensionGeometry.ChainPoints(axis, stations));
+            row.Points.AddRange(DimensionGeometry.ChainPoints(axis, stations, face));
             return row;
+        }
+
+        private static bool HasNearbySection(List<SectionRequest> sections, double position, double tolerance)
+        {
+            foreach (var section in sections)
+            {
+                if (section != null && Math.Abs(section.Position - position) <= tolerance)
+                    return true;
+            }
+            return false;
+        }
+
+        private static void ApplyUniformScale(DrawingPlan plan)
+        {
+            if (plan == null || plan.Views == null)
+                return;
+
+            double denominator = plan.Scale != null ? plan.Scale.Denominator : 0;
+            foreach (var view in plan.Views)
+            {
+                if (view != null)
+                    view.ScaleDenominator = denominator;
+            }
+        }
+
+        private static void PlaceHoleMarks(DrawingPlan plan)
+        {
+            if (plan == null || plan.Views == null)
+                return;
+
+            foreach (var view in plan.Views)
+            {
+                if (view == null || view.HoleMarks == null)
+                    continue;
+                foreach (var mark in view.HoleMarks)
+                    HoleMarkPlacement.Place(mark, view.ModelBounds, HoleMarkPlacement.DefaultOffsetMm);
+            }
         }
 
         private static double AssociationTolerance(DrawingRules rules)
@@ -1079,8 +1154,10 @@ namespace TeklaDrawer
             }
             if (source.Centers == null)
                 yield break;
+            double minY = beam.Front != null && beam.Front.Bounds.Valid ? beam.Front.Bounds.Bottom : 0;
+            double maxY = beam.Front != null && beam.Front.Bounds.Valid ? beam.Front.Bounds.Top : height;
             foreach (var c in source.Centers)
-                yield return Clamp(c.Y, 0, height);
+                yield return Clamp(c.Y, minY, maxY);
         }
 
         private static IEnumerable<double> SectionPartHorizontalStations(BeamAssembly beam, PartInfo part)
