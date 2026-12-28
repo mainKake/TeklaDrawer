@@ -63,6 +63,11 @@ namespace TeklaDrawer
 
         public static List<XY> ChainPoints(Axis axis, IEnumerable<double> stations)
         {
+            return ChainPoints(axis, stations, 0);
+        }
+
+        public static List<XY> ChainPoints(Axis axis, IEnumerable<double> stations, double face)
+        {
             var points = new List<XY>();
             if (stations == null)
                 return points;
@@ -72,11 +77,96 @@ namespace TeklaDrawer
             foreach (var station in ordered)
             {
                 if (axis == Axis.X)
-                    points.Add(new XY(station, 0));
+                    points.Add(new XY(station, face));
                 else
-                    points.Add(new XY(0, station));
+                    points.Add(new XY(face, station));
             }
             return points;
+        }
+
+        public static double RoundMm(double value)
+        {
+            return Math.Round(value, MidpointRounding.AwayFromZero);
+        }
+
+        public static List<double> RoundStations(IEnumerable<double> stations)
+        {
+            var raw = new List<double>();
+            if (stations == null)
+                return raw;
+            foreach (var station in stations)
+                raw.Add(station);
+            if (raw.Count == 0)
+                return raw;
+
+            raw.Sort();
+            double rawMin = raw[0];
+            double roundedMin = RoundMm(rawMin);
+            var rounded = new List<double>();
+            foreach (var station in raw)
+            {
+                double value = roundedMin + RoundMm(station - rawMin);
+                if (rounded.Count == 0 || rounded[rounded.Count - 1] != value)
+                    rounded.Add(value);
+            }
+            return rounded;
+        }
+
+        public static double ViewDistanceFromPaper(double paperMm, double scaleDenominator)
+        {
+            double scale = scaleDenominator > 0 ? scaleDenominator : 1.0;
+            return Math.Abs(paperMm) * scale;
+        }
+
+        public static List<double> ClampStations(IEnumerable<double> stations, double left, double right, double tolerance)
+        {
+            var result = new List<double>();
+            if (stations == null)
+                return result;
+
+            double min = Math.Min(left, right);
+            double max = Math.Max(left, right);
+            double tol = tolerance > 0 ? tolerance : 0;
+            foreach (var station in stations)
+            {
+                if (station < min - tol || station > max + tol)
+                    continue;
+                double clamped = station;
+                if (clamped < min) clamped = min;
+                if (clamped > max) clamped = max;
+                result.Add(clamped);
+            }
+            return UniqueSorted(result, tol);
+        }
+
+        public static bool SpanWithin(DimensionRow row, double maxSpan, double tolerance)
+        {
+            if (row == null || row.Points == null || row.Points.Count < 2)
+                return false;
+            double span = row.Axis == Axis.X
+                ? Math.Abs(row.Points[row.Points.Count - 1].X - row.Points[0].X)
+                : Math.Abs(row.Points[row.Points.Count - 1].Y - row.Points[0].Y);
+            return span <= maxSpan + (tolerance > 0 ? tolerance : 0);
+        }
+
+        public static bool PointsNearBounds(DimensionRow row, Bounds2 bounds, double neighbourhoodMm)
+        {
+            if (row == null || row.Points == null || row.Points.Count == 0)
+                return false;
+            if (!bounds.Valid)
+                return true;
+
+            double pad = neighbourhoodMm > 0 ? neighbourhoodMm : 1.0;
+            foreach (var point in row.Points)
+            {
+                if (!point.IsValid)
+                    return false;
+                if (point.X < bounds.Left - pad || point.X > bounds.Right + pad)
+                    return false;
+                if (point.Y < bounds.Bottom - pad || point.Y > bounds.Top + pad)
+                    return false;
+            }
+            return true;
         }
 
         public static List<double> UniqueSorted(IEnumerable<double> values, double tolerance)

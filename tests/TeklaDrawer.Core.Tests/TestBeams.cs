@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 
 namespace TeklaDrawer.Core.Tests
@@ -85,6 +86,53 @@ namespace TeklaDrawer.Core.Tests
             return beam;
         }
 
+        public static BeamAssembly ChannelI3()
+        {
+            var beam = new BeamAssembly
+            {
+                Name = "и-3",
+                Mark = "и-3",
+                Profile = "[ 20П",
+                Length = 2310,
+                Height = 200,
+                FlangeWidth = 76,
+                SheetFormat = "A3"
+            };
+
+            var web = CreateMain(1, "и-3", new Bounds2(0, 0, 2310, 200));
+            web.Profile = "[ 20П";
+            beam.MainParts.Add(web);
+            beam.Parts.Add(web);
+            beam.Parts.Add(Plate(10, "1284", new Bounds2(0, 0, 10, 200), WebSide.Center));
+            beam.Parts.Add(Plate(11, "1284", new Bounds2(2300, 0, 2310, 200), WebSide.Center));
+            beam.Bolts.Add(Holes(100, 14, WebSide.Near, new XY(40, 60), new XY(40, 140)));
+            beam.Bolts.Add(Holes(101, 14, WebSide.Far, new XY(2270, 100)));
+
+            var front = new ViewGeometry
+            {
+                Bounds = new Bounds2(0, 0, 2310, 200),
+                MainPartId = 1,
+                ViewRole = "Front"
+            };
+            front.MainPartIds.Add(1);
+            front.Parts.AddRange(beam.Parts);
+            front.Bolts.AddRange(beam.Bolts);
+
+            var longitudinal = new ViewGeometry
+            {
+                Bounds = new Bounds2(0, 0, 2310, 76),
+                MainPartId = 1,
+                ViewRole = "Longitudinal"
+            };
+            longitudinal.MainPartIds.Add(1);
+            longitudinal.Parts.Add(CreateMain(1, "и-3", new Bounds2(0, 0, 2310, 76)));
+            longitudinal.Bolts.Add(Holes(100, 14, WebSide.Near, new XY(40, 20), new XY(40, 50)));
+
+            beam.Front = front;
+            beam.Longitudinal = longitudinal;
+            return beam;
+        }
+
         public static ViewGeometry SampleView()
         {
             return SampleKmdBeam().Front;
@@ -100,6 +148,16 @@ namespace TeklaDrawer.Core.Tests
             {
                 if (part.IsMain)
                     part.Bounds = new Bounds2(0, 0, 1800, 200);
+                else if (part.Bounds.Valid && part.Bounds.Right > 1800)
+                    part.Bounds = new Bounds2(Math.Min(part.Bounds.Left, 1775), part.Bounds.Bottom, 1800, part.Bounds.Top);
+            }
+            foreach (var bolt in beam.Bolts)
+            {
+                for (int i = 0; i < bolt.Centers.Count; i++)
+                {
+                    if (bolt.Centers[i].X > 1800)
+                        bolt.Centers[i] = new XY(1788, bolt.Centers[i].Y);
+                }
             }
             return beam;
         }
@@ -116,6 +174,8 @@ namespace TeklaDrawer.Core.Tests
             {
                 if (part.IsMain)
                     part.Bounds = new Bounds2(0, 0, 1800, 600);
+                else if (part.Bounds.Valid && part.Bounds.Right > 1800)
+                    part.Bounds = new Bounds2(Math.Min(part.Bounds.Left, 1775), part.Bounds.Bottom, 1800, Math.Min(part.Bounds.Top, 600));
             }
             return beam;
         }
@@ -130,6 +190,10 @@ namespace TeklaDrawer.Core.Tests
             {
                 if (part.IsMain)
                     part.Bounds = new Bounds2(0, 0, 18000, 200);
+                else if (part.Bounds.Valid && part.Bounds.Right > 4254)
+                    part.Bounds = new Bounds2(part.Bounds.Left, part.Bounds.Bottom, 18000, part.Bounds.Top);
+                else if (part.IsPlate && part.Bounds.Left > 4000)
+                    part.Bounds = new Bounds2(17975, part.Bounds.Bottom, 18000, part.Bounds.Top);
             }
             return beam;
         }

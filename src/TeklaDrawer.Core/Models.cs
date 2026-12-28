@@ -94,6 +94,11 @@ namespace TeklaDrawer
         public WebSide Side;
         public string Role;
         public double Thickness;
+        public double HeelX;
+        public bool HasHeel;
+        public double MinZ;
+        public double MaxZ;
+        public bool HasZBounds;
     }
 
     public sealed class BoltInfo
@@ -107,6 +112,13 @@ namespace TeklaDrawer
         public int Count;
         public WebSide Side;
         public string Position;
+        public double NormalX;
+        public double NormalY;
+        public double NormalZ;
+        public bool NormalKnown;
+        public double FrontNormal;
+        public bool FrontNormalKnown;
+        public bool IsMainPartBolt;
     }
 
     public sealed class ViewGeometry
@@ -117,6 +129,7 @@ namespace TeklaDrawer
         public int MainPartId;
         public List<int> MainPartIds = new List<int>();
         public string ViewRole;
+        public double FlangeWidth;
     }
 
     public sealed class DimensionRow
@@ -141,6 +154,8 @@ namespace TeklaDrawer
         public string Signature;
         public string Label;
         public WebSide Side;
+        public double SheetX;
+        public double SheetY;
     }
 
     public sealed class HoleMark
@@ -149,6 +164,8 @@ namespace TeklaDrawer
         public double Diameter;
         public string Text;
         public XY Location;
+        public XY LeaderStart;
+        public XY Insertion;
         public int BoltId;
     }
 
@@ -184,6 +201,8 @@ namespace TeklaDrawer
         public List<SectionRequest> Sections = new List<SectionRequest>();
         public List<HoleMark> HoleMarks = new List<HoleMark>();
         public ViewShortening Shortening;
+        public ViewPlacement Placement;
+        public double ScaleDenominator;
     }
 
     public sealed class DrawingPlan
@@ -199,6 +218,10 @@ namespace TeklaDrawer
         public bool ShorteningApplied;
         public ViewShortening Shortening;
         public string RulesName;
+        public SheetRect FreeArea;
+        public double SheetWidthMm;
+        public double SheetHeightMm;
+        public bool ViewsInsideFreeArea;
     }
 
     public sealed class BeamAssembly
@@ -231,7 +254,7 @@ namespace TeklaDrawer
             beam.Length = view.Bounds.Valid ? view.Bounds.Width : 0;
             beam.MainPartLength = beam.Length;
             beam.Height = view.Bounds.Valid ? view.Bounds.Height : 0;
-            beam.FlangeWidth = beam.Height;
+            beam.FlangeWidth = view.FlangeWidth > 0 ? view.FlangeWidth : 0;
 
             if (view.Parts != null)
             {
