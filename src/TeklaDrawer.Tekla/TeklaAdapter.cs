@@ -511,6 +511,9 @@ namespace TeklaDrawer.Tekla
                 }
 
                 var beam = BeamAssembly.FromView(geometry);
+                double profileWidth = ReadMainPartWidth(assembly);
+                if (profileWidth > 0)
+                    beam.FlangeWidth = profileWidth;
                 var longitudinalView = FindLongitudinalView(drawing, frontView);
                 if (longitudinalView != null)
                 {
@@ -518,7 +521,8 @@ namespace TeklaDrawer.Tekla
                     if (longitudinalGeometry != null && longitudinalGeometry.Bounds.Valid)
                     {
                         beam.Longitudinal = longitudinalGeometry;
-                        if (longitudinalGeometry.Bounds.Height > 0)
+                        CopyLongitudinalSectionGeometry(beam, longitudinalGeometry);
+                        if (beam.FlangeWidth <= 0 && longitudinalGeometry.Bounds.Height > 0)
                             beam.FlangeWidth = longitudinalGeometry.Bounds.Height;
                     }
                 }
@@ -764,6 +768,36 @@ namespace TeklaDrawer.Tekla
 
             if (any)
                 geometry.Bounds = new Bounds2(min.X, min.Y, max.X, max.Y);
+        }
+
+        private static double ReadMainPartWidth(TSM.Assembly assembly)
+        {
+            if (assembly == null)
+                return 0;
+            var main = assembly.GetMainPart() as TSM.Part;
+            if (main == null)
+                return 0;
+            TrySelect(main);
+            double width = 0;
+            if (main.GetReportProperty("WIDTH", ref width) && width > 0)
+                return width;
+            if (main.GetReportProperty("PROFILE.WIDTH", ref width) && width > 0)
+                return width;
+            return 0;
+        }
+
+        private static void CopyLongitudinalSectionGeometry(BeamAssembly beam, ViewGeometry longitudinal)
+        {
+            if (beam == null || longitudinal == null || longitudinal.Parts == null)
+                return;
+            foreach (var part in longitudinal.Parts)
+            {
+                if (part == null || !part.Bounds.Valid)
+                    continue;
+                part.MinZ = part.Bounds.Bottom;
+                part.MaxZ = part.Bounds.Top;
+                part.HasZBounds = true;
+            }
         }
 
         private static void TrySelect(TSM.ModelObject modelObject)

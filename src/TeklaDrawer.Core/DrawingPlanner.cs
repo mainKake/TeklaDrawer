@@ -69,6 +69,8 @@ namespace TeklaDrawer
             SanitizeDimensions(plan);
             PlaceHoleMarks(plan);
             SheetLayout.Apply(plan, rules);
+            if (!plan.ViewsInsideFreeArea)
+                plan = FitOnLargerSheet(beam, plan, rules);
 
             if (!rules.IncludeHoleMarks)
                 plan.HoleMarks.Clear();
@@ -80,6 +82,27 @@ namespace TeklaDrawer
                 plan.Warnings.Add("Компоновка видов не поместилась в свободную область листа.");
 
             return plan;
+        }
+
+        private static DrawingPlan FitOnLargerSheet(BeamAssembly beam, DrawingPlan failed, DrawingRules rules)
+        {
+            var formats = SheetFormat.FormatsFrom(failed.SheetFormat);
+            for (int i = 1; i < formats.Count; i++)
+            {
+                var nextRules = DrawingRules.DefaultBeamV1();
+                nextRules.SheetFormat = formats[i];
+                nextRules.Landscape = rules.Landscape;
+                nextRules.PreferredScaleDenominator = rules.PreferredScaleDenominator;
+                nextRules.ForcedScaleDenominator = rules.ForcedScaleDenominator;
+                nextRules.DimensionReserveMm = rules.DimensionReserveMm;
+                nextRules.IncludeHoleMarks = rules.IncludeHoleMarks;
+                nextRules.StationToleranceMm = rules.StationToleranceMm;
+                var retry = PlanBeam(beam, nextRules);
+                if (retry.ViewsInsideFreeArea)
+                    return retry;
+                failed = retry;
+            }
+            return failed;
         }
 
         private static void NormalizeBeam(BeamAssembly beam)
@@ -136,13 +159,86 @@ namespace TeklaDrawer
 
             if (beam.FlangeWidth <= 0)
             {
-                if (beam.Longitudinal != null && beam.Longitudinal.Bounds.Valid && beam.Longitudinal != beam.Front)
+                if (HasDistinctLongitudinal(beam) && beam.Longitudinal.Bounds.Valid)
                     beam.FlangeWidth = beam.Longitudinal.Bounds.Height;
                 else
-                    beam.FlangeWidth = beam.Height;
+                    beam.FlangeWidth = InferFlangeWidth(beam);
             }
 
+            CopyLongitudinalSides(beam);
             InferMissingSides(beam);
+        }
+
+        private static double InferFlangeWidth(BeamAssembly beam)
+        {
+            string profile = beam.Profile;
+            if (string.IsNullOrEmpty(profile) && beam.MainParts != null)
+            {
+                foreach (var part in beam.MainParts)
+                {
+                    if (part != null && !string.IsNullOrEmpty(part.Profile))
+                    {
+                        profile = part.Profile;
+                        break;
+                    }
+                }
+            }
+
+            double parsed = ProfileWidth(profile);
+            if (parsed > 0)
+                return parsed;
+            if (beam.Height > 0)
+                return beam.Height;
+            return 0;
+        }
+
+        private static double ProfileWidth(string profile)
+        {
+            if (string.IsNullOrEmpty(profile))
+                return 0;
+            if (profile.StartsWith("L", StringComparison.OrdinalIgnoreCase))
+            {
+                int i = 1;
+                while (i < profile.Length && (char.IsDigit(profile[i]) || profile[i] == '.'))
+                    i++;
+                double width;
+                if (i > 1 && double.TryParse(profile.Substring(1, i - 1), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out width))
+                    return width;
+            }
+            return 0;
+        }
+
+        private static void CopyLongitudinalSides(BeamAssembly beam)
+        {
+            if (!HasDistinctLongitudinal(beam) || beam.Longitudinal.Parts == null)
+                return;
+
+            var byId = new Dictionary<int, PartInfo>();
+            foreach (var part in beam.Longitudinal.Parts)
+            {
+                if (part != null)
+                    byId[part.Id] = part;
+            }
+
+            foreach (var part in beam.Parts)
+            {
+                PartInfo source;
+                if (part == null || !byId.TryGetValue(part.Id, out source) || source == null)
+                    continue;
+                if (source.Bounds.Valid)
+                {
+                    part.MinZ = source.Bounds.Bottom;
+                    part.MaxZ = source.Bounds.Top;
+                    part.HasZBounds = true;
+                }
+                if (source.Side != WebSide.Unknown)
+                    part.Side = source.Side;
+                if (source.HasHeel)
+                {
+                    part.HeelX = source.HeelX;
+                    part.HasHeel = true;
+                }
+            }
         }
 
         private static void EnsureMainParts(BeamAssembly beam)
@@ -186,6 +282,10 @@ namespace TeklaDrawer
             else if (beam.Height > 0)
                 axisY = beam.Height * 0.5;
 
+            double axisZ = 0;
+            if (HasDistinctLongitudinal(beam) && beam.Longitudinal.Bounds.Valid)
+                axisZ = IsChannel(beam) || IsAngleProfile(beam.Profile) ? beam.Longitudinal.Bounds.Bottom : beam.Longitudinal.Bounds.CenterY;
+
             foreach (var part in beam.Parts)
             {
                 if (part == null || part.Side != WebSide.Unknown)
@@ -193,6 +293,16 @@ namespace TeklaDrawer
                 if (part.IsMain)
                 {
                     part.Side = WebSide.Center;
+                    continue;
+                }
+
+                if (part.HasZBounds)
+                {
+                    double cz = (part.MinZ + part.MaxZ) * 0.5;
+                    if (Math.Abs(cz - axisZ) <= 1.0)
+                        part.Side = WebSide.Both;
+                    else
+                        part.Side = cz >= axisZ ? WebSide.Near : WebSide.Far;
                     continue;
                 }
 
@@ -287,7 +397,7 @@ namespace TeklaDrawer
         {
             double reserve = rules.DimensionReserveMm;
             double frontH = Math.Max(beam.Height, 1);
-            double longH = Math.Max(beam.Height, 1);
+            double longH = Math.Max(beam.FlangeWidth, 1);
             double sectionH = Math.Max(beam.Height, beam.FlangeWidth);
             double gap = 40;
 
@@ -538,38 +648,70 @@ namespace TeklaDrawer
             var view = new ViewPlan();
             view.Role = "Longitudinal";
             view.Title = "1-1";
-            var source = beam.Longitudinal ?? beam.Front;
-            view.ModelBounds = source != null && source.Bounds.Valid
-                ? source.Bounds
-                : new Bounds2(0, 0, beam.Length, beam.Height);
+            var assemblyBounds = AssemblySolidBounds(beam);
+            var mainBounds = MainPartBounds(beam);
+            double left = assemblyBounds.Valid ? assemblyBounds.Left : 0;
+            double right = assemblyBounds.Valid ? assemblyBounds.Right : left + beam.Length;
+            double flange = Math.Max(beam.FlangeWidth, 1);
+            bool channel = IsChannel(beam) || IsAngleProfile(beam.Profile);
+            double bottom = channel ? 0 : -flange * 0.5;
+            double top = channel ? flange : flange * 0.5;
+            view.ModelBounds = new Bounds2(left, bottom, right, top);
 
-            double left = view.ModelBounds.Valid ? view.ModelBounds.Left : 0;
-            double right = view.ModelBounds.Valid ? Math.Max(view.ModelBounds.Right, left + beam.Length) : left + beam.Length;
-            double bottom = view.ModelBounds.Valid ? view.ModelBounds.Bottom : 0;
-            double top = view.ModelBounds.Valid ? view.ModelBounds.Top : beam.Height;
-
-            view.Dimensions.Add(Chain(Axis.X, new[] { left, right }, 32, "A", "Longitudinal", WebSide.Unknown, ReferenceKind.Face, bottom));
+            var overall = new List<double> { left, right };
+            if (mainBounds.Valid)
+            {
+                if (mainBounds.Left > left + 0.5 && mainBounds.Left < right - 0.5)
+                    overall.Add(mainBounds.Left);
+                if (mainBounds.Right > left + 0.5 && mainBounds.Right < right - 0.5)
+                    overall.Add(mainBounds.Right);
+            }
+            view.Dimensions.Add(Chain(Axis.X, overall, 32, "A", "Longitudinal", WebSide.Unknown, ReferenceKind.Face, bottom));
             view.Dimensions.Add(Chain(Axis.Y, new[] { bottom, top }, -18, "A", "Longitudinal", WebSide.Unknown, ReferenceKind.Face, left));
 
-            var near = ClampStations(CollectSideStations(beam, WebSide.Near, rules.StationToleranceMm), left, right, rules.StationToleranceMm);
-            var far = ClampStations(CollectSideStations(beam, WebSide.Far, rules.StationToleranceMm), left, right, rules.StationToleranceMm);
-            EnsureEnds(near, left, right, rules.StationToleranceMm);
-            EnsureEnds(far, left, right, rules.StationToleranceMm);
+            var near = CollectLongitudinalSideStations(beam, WebSide.Near, left, right, mainBounds);
+            var far = CollectLongitudinalSideStations(beam, WebSide.Far, left, right, mainBounds);
 
             if (near.Count >= 2)
-            {
-                view.Dimensions.Add(Chain(Axis.X, near, 12, "C", "Longitudinal", WebSide.Near, ReferenceKind.Axis, top));
-            }
-
+                view.Dimensions.Add(Chain(Axis.X, near, 12, "C", "Longitudinal", WebSide.Near, ReferenceKind.Face, top));
             if (far.Count >= 2)
-            {
-                view.Dimensions.Add(Chain(Axis.X, far, -12, "C", "Longitudinal", WebSide.Far, ReferenceKind.Axis, bottom));
-            }
+                view.Dimensions.Add(Chain(Axis.X, far, -12, "C", "Longitudinal", WebSide.Far, ReferenceKind.Face, bottom));
 
-            var assembly = ClampStations(CollectAssemblyStations(beam, rules.StationToleranceMm, left, right), left, right, rules.StationToleranceMm);
-            AddDedupedAssemblyDimensions(view, assembly, left, right, bottom, rules);
             AddHoleMarks(view, beam, rules);
             return view;
+        }
+
+        private static List<double> CollectLongitudinalSideStations(
+            BeamAssembly beam,
+            WebSide side,
+            double left,
+            double right,
+            Bounds2 mainBounds)
+        {
+            var stations = new List<double> { left, right };
+            if (mainBounds.Valid)
+            {
+                if (mainBounds.Left > left + 0.5 && mainBounds.Left < right - 0.5)
+                    stations.Add(mainBounds.Left);
+                if (mainBounds.Right > left + 0.5 && mainBounds.Right < right - 0.5)
+                    stations.Add(mainBounds.Right);
+            }
+
+            foreach (var part in beam.Parts)
+            {
+                if (part == null || part.IsMain || !part.Bounds.Valid)
+                    continue;
+                if (part.Side != side && part.Side != WebSide.Both)
+                    continue;
+                if (part.Bounds.Left <= left + 0.5 && part.Bounds.Right >= right - 0.5)
+                    continue;
+                if (IsAnglePart(part))
+                    stations.Add(AngleHeelX(beam, part));
+                else
+                    stations.Add(part.Bounds.Left);
+            }
+
+            return DimensionGeometry.RoundStations(stations);
         }
 
         private static List<ViewPlan> PlanCrossSections(BeamAssembly beam, DrawingRules rules)
@@ -593,22 +735,26 @@ namespace TeklaDrawer
             view.Title = request.Label ?? "Сечение";
             double halfFlange = Math.Max(beam.FlangeWidth, 1) * 0.5;
             double height = Math.Max(beam.Height, 1);
-            bool channel = IsChannel(beam);
-            if (channel)
-                view.ModelBounds = new Bounds2(0, 0, Math.Max(beam.FlangeWidth, 1), height);
-            else
-                view.ModelBounds = new Bounds2(-halfFlange, 0, halfFlange, height);
+            bool heelProfile = IsChannel(beam) || IsAngleProfile(beam.Profile);
+            double zMin = heelProfile ? 0 : -halfFlange;
+            double zMax = heelProfile ? Math.Max(beam.FlangeWidth, 1) : halfFlange;
             view.Sections.Add(request);
 
-            double webAxis = channel ? 0 : 0;
-            var horizontal = new List<double> { webAxis };
+            double zReference = 0;
+            var horizontal = new List<double>();
             var vertical = new List<double> { 0, height };
             double nearTol = AssociationTolerance(rules);
+            bool anyHole = false;
 
             foreach (var bolt in BoltsNear(beam, request.Position, nearTol))
             {
-                foreach (var station in SectionHorizontalStations(beam, bolt))
+                anyHole = true;
+                foreach (var station in SectionHoleZStations(beam, bolt, heelProfile))
+                {
                     horizontal.Add(station);
+                    if (station < zMin) zMin = station;
+                    if (station > zMax) zMax = station;
+                }
                 foreach (var station in SectionVerticalStations(beam, bolt, height))
                     vertical.Add(station);
 
@@ -616,30 +762,19 @@ namespace TeklaDrawer
                     view.HoleMarks.Add(MakeHoleMark(bolt));
             }
 
-            foreach (var part in PartsNear(beam, request.Position, nearTol))
-            {
-                if (part.IsMain || !part.Bounds.Valid) continue;
-                foreach (var station in SectionPartHorizontalStations(beam, part))
-                    horizontal.Add(station);
-            }
+            view.ModelBounds = new Bounds2(zMin, 0, zMax, height);
+            vertical = DimensionGeometry.RoundStations(vertical);
+            view.Dimensions.Add(Chain(
+                Axis.Y,
+                new[] { 0, height },
+                -18,
+                "A",
+                "Section",
+                WebSide.Unknown,
+                ReferenceKind.Face,
+                view.ModelBounds.Left));
 
-            horizontal = ClampStations(horizontal, view.ModelBounds.Left, view.ModelBounds.Right, rules.StationToleranceMm);
-            vertical = ClampStations(vertical, view.ModelBounds.Bottom, view.ModelBounds.Top, rules.StationToleranceMm);
-
-            if (horizontal.Count >= 2)
-            {
-                view.Dimensions.Add(Chain(
-                    Axis.X,
-                    horizontal,
-                    -12,
-                    "C",
-                    "Section",
-                    request.Side,
-                    ReferenceKind.Axis,
-                    0));
-            }
-
-            if (vertical.Count >= 2)
+            if (anyHole && vertical.Count >= 2)
             {
                 view.Dimensions.Add(Chain(
                     Axis.Y,
@@ -648,11 +783,11 @@ namespace TeklaDrawer
                     "C",
                     "Section",
                     request.Side,
-                    ReferenceKind.Face,
+                    ReferenceKind.Axis,
                     view.ModelBounds.Right));
             }
 
-            if (channel)
+            if (heelProfile)
             {
                 view.Dimensions.Add(Chain(
                     Axis.X,
@@ -677,7 +812,42 @@ namespace TeklaDrawer
                     height));
             }
 
+            var zTies = new List<double> { zReference };
+            foreach (var station in horizontal)
+            {
+                if (Math.Abs(station - zReference) > 0.5)
+                    zTies.Add(station);
+            }
+            zTies = DimensionGeometry.RoundStations(zTies);
+            if (zTies.Count >= 2)
+            {
+                view.Dimensions.Add(Chain(
+                    Axis.X,
+                    zTies,
+                    -12,
+                    "C",
+                    "Section",
+                    request.Side,
+                    ReferenceKind.Axis,
+                    0));
+            }
+
             return view;
+        }
+
+        private static IEnumerable<double> SectionHoleZStations(BeamAssembly beam, BoltInfo bolt, bool heelProfile)
+        {
+            if (HasDistinctLongitudinal(beam))
+            {
+                var match = FindBolt(beam.Longitudinal, bolt.Id);
+                if (match != null && match.Centers != null && match.Centers.Count > 0)
+                {
+                    double axis = LongitudinalWebAxis(beam);
+                    foreach (var c in match.Centers)
+                        yield return heelProfile ? c.Y - (beam.Longitudinal.Bounds.Valid ? beam.Longitudinal.Bounds.Bottom : 0) : c.Y - axis;
+                    yield break;
+                }
+            }
         }
 
         private static void AddDedupedAssemblyDimensions(
@@ -779,6 +949,8 @@ namespace TeklaDrawer
                 if (bolt == null) continue;
                 if (string.Equals(view.Role, "Front", StringComparison.OrdinalIgnoreCase) && !IsFrontWebHole(bolt, MainPartBounds(beam)))
                     continue;
+                if (string.Equals(view.Role, "Longitudinal", StringComparison.OrdinalIgnoreCase) && !IsLongitudinalFlangeHole(bolt))
+                    continue;
                 var mark = MakeHoleMark(bolt);
                 view.HoleMarks.Add(mark);
             }
@@ -818,14 +990,19 @@ namespace TeklaDrawer
         private static List<SectionRequest> UniqueSectionRequests(BeamAssembly beam, DrawingRules rules)
         {
             var candidates = new List<SectionRequest>();
-
-            candidates.Add(MakeSection(FirstStation(beam), "Торец", 100, SignatureAt(beam, FirstStation(beam), rules), WebSide.Unknown));
+            var assemblyBounds = AssemblySolidBounds(beam);
+            var mainBounds = MainPartBounds(beam);
+            bool protrudingEnds = assemblyBounds.Valid && mainBounds.Valid
+                && (mainBounds.Left > assemblyBounds.Left + 0.5 || mainBounds.Right < assemblyBounds.Right - 0.5);
+            bool endConnectionHoles = HasEndConnectionWebHoles(beam, assemblyBounds, mainBounds);
+            if (!(protrudingEnds && endConnectionHoles))
+                candidates.Add(MakeSection(FirstStation(beam), "Торец", 100, SignatureAt(beam, FirstStation(beam), rules), WebSide.Unknown));
 
             foreach (var part in beam.Parts)
             {
                 if (part == null || part.IsMain || !part.Bounds.Valid)
                     continue;
-                double x = part.Bounds.CenterX;
+                double x = SectionStationForPart(beam, part, rules);
                 string reason = part.IsRib ? "Ребро" : (part.IsPlate ? "Пластина" : "Узел");
                 int score = part.IsRib ? 70 : 60;
                 candidates.Add(MakeSection(x, reason, score, SignatureAt(beam, x, rules), part.Side));
@@ -835,9 +1012,10 @@ namespace TeklaDrawer
             {
                 if (bolt == null || bolt.Centers == null || bolt.Centers.Count == 0)
                     continue;
-                if (!IsFrontWebHole(bolt, MainPartBounds(beam)))
+                double holeX = bolt.Centers.Average(c => c.X);
+                double x = SectionStationForHole(beam, bolt, holeX, rules);
+                if (double.IsNaN(x))
                     continue;
-                double x = bolt.Centers.Average(c => c.X);
                 candidates.Add(MakeSection(x, "Отверстия", 80, SignatureAt(beam, x, rules), bolt.Side));
             }
 
@@ -857,15 +1035,16 @@ namespace TeklaDrawer
             {
                 if (string.IsNullOrEmpty(candidate.Signature))
                     continue;
-                if (!seen.Add(candidate.Signature))
+                if (!seen.Add(SectionDedupKey(candidate.Signature)))
                     continue;
                 if (HasNearbySection(unique, candidate.Position, positionTol))
+                    continue;
+                if (candidate.Score < 80 && (CoveredByHoleSection(beam, unique, candidate.Position, rules) || RepeatedPartAlreadySectioned(beam, unique, candidate)))
                     continue;
                 unique.Add(candidate);
             }
 
             unique.Sort((a, b) => a.Position.CompareTo(b.Position));
-            var assemblyBounds = AssemblySolidBounds(beam);
             if (assemblyBounds.Valid)
             {
                 unique.RemoveAll(s => s == null || s.Position < assemblyBounds.Left - 1.0 || s.Position > assemblyBounds.Right + 1.0);
@@ -1431,6 +1610,205 @@ namespace TeklaDrawer
             if (bolt == null) return 0;
             if (bolt.HoleDiameter > 0) return bolt.HoleDiameter;
             return bolt.Diameter;
+        }
+
+        private static string SectionDedupKey(string signature)
+        {
+            if (string.IsNullOrEmpty(signature))
+                return string.Empty;
+            var tokens = signature.Split('|');
+            for (int i = 0; i < tokens.Length; i++)
+            {
+                int split = tokens[i].IndexOf(':');
+                if (split > 0 && tokens[i].IndexOf("H:", StringComparison.Ordinal) != 0)
+                    tokens[i] = tokens[i].Substring(split + 1);
+            }
+            return string.Join("|", tokens);
+        }
+
+        private static bool CoveredByHoleSection(BeamAssembly beam, List<SectionRequest> unique, double position, DrawingRules rules)
+        {
+            double tol = AssociationTolerance(rules);
+            foreach (var section in unique)
+            {
+                if (section == null || section.Score < 80)
+                    continue;
+                foreach (var part in beam.Parts)
+                {
+                    if (part == null || part.IsMain || !part.Bounds.Valid)
+                        continue;
+                    if (position < part.Bounds.Left - tol || position > part.Bounds.Right + tol)
+                        continue;
+                    if (section.Position >= part.Bounds.Left - tol && section.Position <= part.Bounds.Right + tol)
+                        return true;
+                }
+            }
+            return false;
+        }
+
+        private static double SectionStationForHole(BeamAssembly beam, BoltInfo bolt, double holeX, DrawingRules rules)
+        {
+            double tol = AssociationTolerance(rules);
+            foreach (var part in beam.Parts)
+            {
+                if (part == null || part.IsMain || !part.Bounds.Valid || !IsAnglePart(part))
+                    continue;
+                if (holeX < part.Bounds.Left - tol || holeX > part.Bounds.Right + tol)
+                    continue;
+                return SectionStationForPart(beam, part, rules);
+            }
+
+            if (IsFrontWebHole(bolt, MainPartBounds(beam)))
+                return holeX;
+
+            foreach (var part in beam.Parts)
+            {
+                if (part == null || part.IsMain || !part.Bounds.Valid || !part.IsRib)
+                    continue;
+                if (holeX >= part.Bounds.Left - tol && holeX <= part.Bounds.Right + tol)
+                    return part.Bounds.CenterX;
+            }
+            return double.NaN;
+        }
+
+        private static bool RepeatedPartAlreadySectioned(BeamAssembly beam, List<SectionRequest> unique, SectionRequest candidate)
+        {
+            PartInfo part = null;
+            foreach (var item in beam.Parts)
+            {
+                if (item == null || item.IsMain || !item.Bounds.Valid)
+                    continue;
+                if (Math.Abs(SectionStationForPart(beam, item, null) - candidate.Position) <= 1.0
+                    || Math.Abs(item.Bounds.CenterX - candidate.Position) <= 1.0)
+                {
+                    part = item;
+                    break;
+                }
+            }
+            if (part == null || string.IsNullOrEmpty(part.Profile))
+                return false;
+
+            string token = part.Profile + ":" + (part.Role ?? string.Empty) + ":" + part.Side;
+            foreach (var section in unique)
+            {
+                if (section != null && (section.Signature ?? string.Empty).IndexOf(token, StringComparison.Ordinal) >= 0)
+                    return true;
+            }
+            return false;
+        }
+
+        private static string PartTypeKey(string signature)
+        {
+            if (string.IsNullOrEmpty(signature))
+                return string.Empty;
+            var parts = new List<string>();
+            foreach (var token in signature.Split('|'))
+            {
+                if (token.StartsWith("H:", StringComparison.Ordinal) || token.IndexOf(":M", StringComparison.Ordinal) >= 0)
+                    continue;
+                int split = token.IndexOf(':');
+                parts.Add(split > 0 ? token.Substring(split + 1) : token);
+            }
+            parts.Sort(StringComparer.Ordinal);
+            return string.Join("|", parts);
+        }
+
+        private static bool IsLongitudinalFlangeHole(BoltInfo bolt)
+        {
+            if (bolt == null || !bolt.NormalKnown || !bolt.IsMainPartBolt)
+                return false;
+            return Math.Abs(bolt.NormalY) >= 0.9;
+        }
+
+        private static bool HasEndConnectionWebHoles(BeamAssembly beam, Bounds2 assembly, Bounds2 main)
+        {
+            if (!assembly.Valid)
+                return false;
+            double leftLimit = main.Valid ? main.Left + 150 : assembly.Left + 150;
+            double rightLimit = main.Valid ? main.Right - 150 : assembly.Right - 150;
+            foreach (var bolt in beam.Bolts)
+            {
+                if (!IsFrontWebHole(bolt, main) || bolt.Centers == null || bolt.Centers.Count == 0)
+                    continue;
+                double x = bolt.Centers.Average(c => c.X);
+                if (x <= leftLimit || x >= rightLimit)
+                    return true;
+            }
+            return false;
+        }
+
+        private static double SectionStationForPart(BeamAssembly beam, PartInfo part, DrawingRules rules)
+        {
+            if (!IsAnglePart(part))
+                return part.Bounds.CenterX;
+
+            double heel = AngleHeelX(beam, part);
+            double thickness = part.Thickness > 0 ? part.Thickness : 9;
+            if (Math.Abs(heel - part.Bounds.Right) <= 1.0)
+                return part.Bounds.Right - thickness * 0.5;
+            if (Math.Abs(heel - part.Bounds.Left) <= 1.0)
+                return part.Bounds.Left + thickness * 0.5;
+
+            double holeX = NearestAngleHoleX(beam, part, rules);
+            if (!double.IsNaN(holeX))
+                return holeX;
+            return part.Bounds.CenterX;
+        }
+
+        private static double AngleHeelX(BeamAssembly beam, PartInfo part)
+        {
+            if (part.HasHeel)
+                return part.HeelX;
+
+            double holeX = NearestAngleHoleX(beam, part, null);
+            if (!double.IsNaN(holeX))
+            {
+                if (Math.Abs(holeX - part.Bounds.Right) <= Math.Abs(holeX - part.Bounds.Left))
+                    return part.Bounds.Right;
+                return part.Bounds.Left;
+            }
+            return part.Bounds.Left;
+        }
+
+        private static double NearestAngleHoleX(BeamAssembly beam, PartInfo part, DrawingRules rules)
+        {
+            double tol = rules != null ? AssociationTolerance(rules) : 20;
+            double best = double.NaN;
+            double bestDist = double.MaxValue;
+            foreach (var bolt in beam.Bolts)
+            {
+                if (bolt == null || bolt.Centers == null || bolt.Centers.Count == 0)
+                    continue;
+                double x = bolt.Centers.Average(c => c.X);
+                if (x < part.Bounds.Left - tol || x > part.Bounds.Right + tol)
+                    continue;
+                double dist = 0;
+                if (x < part.Bounds.Left)
+                    dist = part.Bounds.Left - x;
+                else if (x > part.Bounds.Right)
+                    dist = x - part.Bounds.Right;
+                if (dist < bestDist)
+                {
+                    bestDist = dist;
+                    best = x;
+                }
+            }
+            return best;
+        }
+
+        private static bool IsAnglePart(PartInfo part)
+        {
+            if (part == null)
+                return false;
+            return IsAngleProfile(part.Profile)
+                || (!string.IsNullOrEmpty(part.Name) && (
+                    part.Name.IndexOf("уголок", StringComparison.OrdinalIgnoreCase) >= 0
+                    || part.Name.IndexOf("angle", StringComparison.OrdinalIgnoreCase) >= 0));
+        }
+
+        private static bool IsAngleProfile(string profile)
+        {
+            return !string.IsNullOrEmpty(profile) && profile.StartsWith("L", StringComparison.OrdinalIgnoreCase);
         }
 
         private static bool IsChannel(BeamAssembly beam)

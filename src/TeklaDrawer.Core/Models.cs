@@ -94,6 +94,11 @@ namespace TeklaDrawer
         public WebSide Side;
         public string Role;
         public double Thickness;
+        public double HeelX;
+        public bool HasHeel;
+        public double MinZ;
+        public double MaxZ;
+        public bool HasZBounds;
     }
 
     public sealed class BoltInfo
@@ -248,7 +253,7 @@ namespace TeklaDrawer
             beam.Length = view.Bounds.Valid ? view.Bounds.Width : 0;
             beam.MainPartLength = beam.Length;
             beam.Height = view.Bounds.Valid ? view.Bounds.Height : 0;
-            beam.FlangeWidth = beam.Height;
+            beam.FlangeWidth = 0;
 
             if (view.Parts != null)
             {

@@ -130,10 +130,10 @@ namespace TeklaDrawer.Core.Tests
 
             Assert.True(top.Offset > 0);
             Assert.True(bottom.Offset < 0);
-            Assert.Contains(top.Points, p => Nearly(p.X, 1131));
-            Assert.Contains(bottom.Points, p => Nearly(p.X, 1674));
-            Assert.DoesNotContain(top.Points, p => Nearly(p.X, 1674));
-            Assert.DoesNotContain(bottom.Points, p => Nearly(p.X, 1131));
+            Assert.Contains(top.Points, p => Nearly(p.X, 1127));
+            Assert.Contains(bottom.Points, p => Nearly(p.X, 1670));
+            Assert.DoesNotContain(top.Points, p => Nearly(p.X, 1670));
+            Assert.DoesNotContain(bottom.Points, p => Nearly(p.X, 1127));
         }
 
         [Fact]
@@ -153,7 +153,7 @@ namespace TeklaDrawer.Core.Tests
 
             var withHoles = sections.FirstOrDefault(v => v.HoleMarks.Count > 0);
             Assert.NotNull(withHoles);
-            Assert.Contains(withHoles.Dimensions, d => d.Axis == Axis.X && d.Reference == ReferenceKind.Axis);
+            Assert.Contains(withHoles.Dimensions, d => d.Axis == Axis.X && d.Tier == "A");
         }
 
         [Fact]
