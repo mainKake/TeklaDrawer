@@ -1109,13 +1109,13 @@ namespace TeklaDrawer.Tekla
                 var faces = solid.GetFaceEnumerator();
                 while (faces.MoveNext())
                 {
-                    var face = faces.Current as Tekla.Structures.Solid.Face;
+                    var face = faces.Current as Face;
                     if (face == null)
                         continue;
                     var loops = face.GetLoopEnumerator();
                     while (loops.MoveNext())
                     {
-                        var loop = loops.Current as Tekla.Structures.Solid.Loop;
+                        var loop = loops.Current as Loop;
                         if (loop == null)
                             continue;
                         var vertices = loop.GetVertexEnumerator();
